@@ -1,0 +1,137 @@
+{
+  "project": {
+    "id": "proj-mxonhpky",
+    "title": "Warren Buffet's Heritage",
+    "branch": "press",
+    "goalId": "own-narratives",
+    "purpose": "Buffett $160B Estate Track",
+    "dependsOn": [],
+    "linkedProjects": [],
+    "status": "watching",
+    "modelProfile": "defaultWorker",
+    "summary": "Target output: Warren Buffet just died and left 160 billion to charity. I want to follow that money over the next year. (Public / shareable from day one).",
+    "nextAction": "Watching until 2027-04-30 · Berkshire 2027 proxy (DEF 14A) & probate case PR 26-1950",
+    "workingLoop": [
+      {
+        "id": "step-1",
+        "label": "Execute & verify: Warren Buffet just died and left 160 billion to charity. I want to f",
+        "owner": "Press Worker",
+        "status": "done",
+        "note": "Buffett's death checks out, but \"left $160 billion to charity\" doesn't hold as stated. Berkshire Hathaway's own press release confirms he died on Dec 1, 2026, at 96. The $160 billion is Bloomberg's estimate of his total net worth, not an…"
+      },
+      {
+        "id": "step-2",
+        "label": "Critic audit & close",
+        "owner": "Critic",
+        "status": "done",
+        "note": "The Buffett inquiry passes audit and is closed to the Ledger, with one material change: I found and read the will itself, and it differs from what Buffett said publicly in 2026. The will sends all his Berkshire shares to a new Buffett…"
+      }
+    ],
+    "createdAt": "2026-12-15",
+    "returnQuestion": {
+      "finding": "Buffett's will sends all Berkshire shares to a new Buffett Family Foundation and names no 2034 deadline, while his 2026 releases promised four existing foundations by end-2034.",
+      "question": "Are the children bound by the 2026 public statements, or only by the 2024 will?",
+      "method": "A will controls unless a later signed instrument replaces it, and public statements don't. Check case PR 26-1950 for a codicil, then see whether the April 2027 proxy names the estate or a foundation as holder.",
+      "at": "2026-12-15T12:09:21.796Z",
+      "stepId": "step-2"
+    },
+    "cadence": "long_term",
+    "description": "Follow Warren Buffett's estate (~$153–160B, 182,140 Class A Berkshire shares) over the coming years: where the shares actually move, what the new Buffett Family Foundation vs. the four existing foundations accomplish, and how long disbursement takes.",
+    "watch": {
+      "triggerType": "date",
+      "nextCheckAt": "2027-04-30",
+      "triggerCondition": "Berkshire 2027 DEF 14A proxy, SEC 13D/13G filings, or Omaha probate case PR 26-1950",
+      "worldviewInquiryId": "32390072-26a9-4fc4-ba5a-c7bf5467a964",
+      "lastCheckedAt": "2026-12-15",
+      "lastDelta": "Baseline verified: Dec 1 death confirmed; 26-page 2024 will sends remaining Berkshire shares to a new Buffett Family Foundation with no 2034 deadline, contradicting 2026 releases naming four existing foundations.",
+      "metrics": [
+        {
+          "label": "Estate stake",
+          "value": "182,140 Class A (~$153–160B)"
+        },
+        {
+          "label": "Disbursed post-death",
+          "value": "$0 verified (in probate)"
+        },
+        {
+          "label": "Will recipient (2024)",
+          "value": "New Buffett Family Foundation"
+        },
+        {
+          "label": "Probate docket",
+          "value": "PR 26-1950 (Omaha)"
+        }
+      ],
+      "syncedCheckups": [
+        {
+          "id": "812c7613-a362-4f85-81c8-420473f09f2f",
+          "dueDate": "2027-04-30",
+          "claimSnippet": "\"Left $160 billion to charity\" overstates what is known as of Dec 15, 2026. Buffett's Berkshire stake (182,140 A + 1,162 B shares at the last disclosure) is com",
+          "defaultVerdict": "Holds: $160B is a net-worth estimate, and the will sends the shares to a new Buffett Family Foundation, not the four foundations named in 2026.",
+          "successCriterion": "Source: Berkshire's 2027 proxy statement (DEF 14A) on SEC EDGAR (keyless: sec.gov/cgi-bin/browse-edgar?CIK=0001067983 or efts.sec.gov full-text search), plus any 2027 Berkshire release or Schedule 13D/13G. Read the proxy's share-ownership table and record who it names as holder of Buffett's former stake (about 182,140 "
+        },
+        {
+          "id": "23987746-2d9c-4d49-828d-226ec689c507",
+          "dueDate": "2028-01-31",
+          "claimSnippet": "Buffett's stated plan, quoted verbatim: \"All my Berkshire shares will be donated to the four foundations, with the goal of growing the grants each year.\" Testab",
+          "defaultVerdict": "Pending: no 2027 transfer data yet. The will's limits make a pass less likely than share arithmetic alone suggests.",
+          "successCriterion": "Sum all transfers of Berkshire shares to the Susan Thompson Buffett, Sherwood, Howard G. Buffett and NoVo foundations dated Jan 1 to Dec 31, 2027, as disclosed in Berkshire releases (berkshirehathaway.com/news/2027news.html), SEC filings (EDGAR, CIK 0001067983, keyless: Schedule 13D/13G amendments, Forms 4/5), or offic"
+        }
+      ]
+    },
+    "checkIns": [
+      {
+        "number": 1,
+        "at": "2026-12-15",
+        "label": "Baseline · Will vs. 2026 Releases",
+        "delta": "Confirmed Dec 1, 2026 death and audited all 26 scanned pages of the July 2024 will. Material divergence found: the will sends remaining Berkshire shares to a new Buffett Family Foundation with no 2034 deadline, whereas 2026 Berkshire releases promised four existing family foundations by end-2034. Scheduled primary-source checkups for 2027-04-30 (proxy ownership table) and 2028-01-31 (full-year 2027 transfer total vs. 21.225M Class B baseline).",
+        "changed": true,
+        "stepIds": [
+          "step-1",
+          "step-2"
+        ]
+      }
+    ],
+    "watchDue": false
+  },
+  "liveState": {
+    "state": "idle",
+    "paused": false,
+    "tokensUsed": 2215192,
+    "agents": [],
+    "activityLog": []
+  },
+  "projectTokensTotal": 2215192,
+  "thread": {
+    "projectId": "proj-mxonhpky",
+    "messages": [
+      {
+        "id": "msg-mxonn0e1-1566",
+        "at": "2026-12-15T12:05:20.191Z",
+        "sender": "Press Worker (claude-opus-5-5)",
+        "role": "worker",
+        "text": "[Step: Execute & verify: Warren Buffet just died and left 160 billion to charity. I want to f]\nVERDICT: DONE\n\nBuffett's death checks out, but \"left $160 billion to charity\" doesn't hold as stated. Berkshire Hathaway's own press release confirms he died on Dec 1, 2026, at 96. The $160 billion is Bloomberg's estimate of his total net worth, not an amount the will gives to charity. Other outlets put it at about $153–157 billion, and press reports say the will names no total. The money also goes first to foundations run by his family, not straight to charities.\n\nThe biggest open question is which foundation ends up with the shares. Berkshire's July and November 2026 releases say his remaining shares go to four existing family foundations by Dec 31, 2034. Press reports of the will, which was filed in court in Omaha and last updated in July 2024, say the shares go to a new \"Buffett Family Foundation\" run by his three children. I haven't seen the court document. All will details come from press reports (AP, Al Jazeera, others).\n\nTo follow the money over the year, I set two dated checkups in a new Living Worldview inquiry:\n- **Apr 30, 2027 – who holds the shares:** Berkshire's 2027 proxy and other SEC filings should show who now holds his former shares, which tests the $160B framing and the foundation question.\n- **Jan 31, 2028 – are the gifts growing:** did more shares reach the four foundations in 2027 than the 21,225,000 Class B shares given in 2026? This tests his stated goal of \"growing the grants each year.\"\n\n**What I recorded** (inquiry `32390072-26a9-4fc4-ba5a-c7bf5467a964`, Claude profile, no new posts or beliefs published)\n\nFacts:\n1. **Death confirmed by Berkshire** (`e2c4e258-85b2-452d-b854-4d496644ee85`, quote-confirmed): https://www.berkshirehathaway.com/news/dec0126.pdf. Exact quote: \"Berkshire Hathaway Inc. announced that Warren E. Buffett, its Chairman Emeritus, passed away peacefully today at the age of 96.\"\n2. **His shares just before death** (`7667b037-a9db-47ae-bd51-00ded8ab09cb`, quote-confirmed): https://www.berkshirehathaway.com/news/nov1626.pdf. On Nov 16 he gave 9,225,000 Class B shares: 3,690,000 to the Susan Thompson Buffett Foundation and 1,845,000 each to the Sherwood, Howard G. Buffett and NoVo foundations. Exact quote: \"Following the donations, Mr. Buffett's ownership of Berkshire will consist of 182,140 Class A shares and 1,162 Class B shares.\"\n3. **The 2034 deadline and four foundations** (`5ee313f9-8092-4daa-ae24-73dd5c75d3a2`, quote-confirmed): https://www.berkshirehathaway.com/news/jul1426.pdf (gift of 12,000,000 Class B shares). Exact quote: \"my remaining shares will be donated to the four foundations one way or the other by December 31, 2034.\" The Nov 16 release adds: \"All my Berkshire shares will be donated to the four foundations, with the goal of growing the grants each year.\"\n4. **$160B is a net-worth estimate** (`f045e5c6-4ab5-4a44-a0b6-fa11ca90fa58`, reported): USA TODAY attributes it to Bloomberg; the Washington Post uses $157B; AP/Gulf News uses both figures.\n5. **Press reports of the will** (`2fa4c83a-0d8e-49ee-beca-464bfe3b11bf`, reported): Douglas County Court; shares plus $10M to a new Buffett Family Foundation; any remainder to the Susan Thompson Buffett Foundation; $100M and the home to his wife Astrid; $20M to each child; a $20M emergency trust for 28 people; at least $100,000 each to about two dozen headquarters staff; $25M to the Jain Foundation; deadline \"by the end of 2034\". Sources: AP via Gulf News, Al Jazeera.\n6. **Gates Foundation gets nothing new** (`4b2c5bc3-4d6f-4ed4-8017-3f5de4028f16`, reported): the Washington Post reports $47.9B given from 2006 to 2025, and the arrangement ended in July 2026.\n\nClaims (each with an exact quote, a pass/fail test and a date):\n- **\"$160B to charity\" overstates what's known** (`812c7613-a362-4f85-81c8-420473f09f2f`): checkup due 2027-04-30.\n- **Gifts will grow in 2027** (`23987746-2d9c-4d49-828d-226ec689c507`): checkup due 2028-01-31. The quote is the Nov 16 line above. If nothing is disclosed in 2027, the checkup goes back to the Desk instead of getting a new date.\n\n**Answer and verification**\n- The published answer (version 1) has six sentences. It cites 8 distinct records: 3 quote-confirmed (the three Berkshire releases) and 5 reported (three press-based facts and the 2 claims).\n- I read back the saved checkup text and nothing was cut off.\n\n**Data source test**\n- The SEC's EDGAR full-text search works without a key: a test query returned 307 Form 4 filings.\n- Many of those list Buffett as a co-filer on Berkshire's stakes in other companies, so the person grading the checkups should count only filings about Berkshire's own shares. I left a comment in the inquiry saying this (`88446d68-6388-4efe-82d8-7455a991c03b`).\n\n**Limits**\n- I couldn't get the court-filed will. Al Jazeera says an estate law firm (AHSteinmetz) posted it online, but I couldn't find it.\n- Reports disagree on the filing date (Friday vs Monday, Dec 14).\n- The Nebraska probate file may not be searchable online.\n- Some press text came through summarizing fetches, so I marked those records \"reported\", not quote-confirmed.\n\n**Next step:** find the posted copy of the will and record whether it names the Buffett Family Foundation or the four foundations. Then update the \"$160B\" claim. Otherwise the next scheduled check is 2027-04-30.\n\nLesson for PLAYBOOK.md: When a tip states a dollar figure \"left to\" someone, trace the number to its origin (net-worth index, filing, or bequest) before logging it; headline totals often relabel market-value estimates as legal transfers.\n\nRETURN: Berkshire's 2026 releases say Buffett's shares go to four existing foundations, but press accounts of his 2024 will name a new Buffett Family Foundation. | Which document controls where Buffett's roughly $150B in shares ends up? | Probate is usually settled by reading the will together with any later trust documents and filings that override it. Here, the Apr 30, 2027 Berkshire proxy, which must say who owns large stakes, is the first public record that names the actual holder.\n\nSources:\n- [Berkshire: Passing of Warren E. Buffett (Dec 1, 2026)](https://www.berkshirehathaway.com/news/dec0126.pdf)\n- [Berkshire: Nov 16, 2026 release](https://www.berkshirehathaway.com/news/nov1626.pdf)\n- [Berkshire: Jul 14, 2026 release](https://www.berkshirehathaway.com/news/jul1426.pdf)\n- [Berkshire 2026 news index](https://www.berkshirehathaway.com/news/2026news.html)\n- [USA TODAY via Yahoo Finance](https://finance.yahoo.com/markets/stocks/articles/warren-buffett-dies-96-happens-141418266.html)\n- [Washington Post via ADN](https://www.adn.com/business-economy/2026/12/02/what-happens-to-warren-buffetts-vast-wealth/)\n- [AP via Gulf News: Buffett's will](https://gulfnews.com/world/americas/warren-buffetts-will-millions-for-family-100000-plus-for-berkshire-employees-1.500783779)\n- [Al Jazeera: Buffett's will revealed](https://www.aljazeera.com/economy/2026/12/15/legendary-investor-warren-buffetts-will-revealed)\n- [Fortune, Jul 14, 2026](https://www.fortune.com/2026/07/14/warren-buffett-ends-48-billion-gates-foundation-donations-redirects-wealth-to-childrens-family-foundations/)\n- [World Today News: will filed in Douglas County](https://www.world-today-news.com/warren-buffetts-will-filed-in-douglas-county-court-in-omaha/)",
+        "tokens": 1175718
+      },
+      {
+        "id": "msg-mxons6te-a2fa",
+        "at": "2026-12-15T12:09:21.795Z",
+        "sender": "Critic (claude-fable-5-2)",
+        "role": "worker",
+        "text": "[Step: Critic audit & close]\nVERDICT: DONE\n\nThe Buffett inquiry passes audit and is closed to the Ledger, with one material change: I found and read the will itself, and it differs from what Buffett said publicly in 2026. The will sends all his Berkshire shares to a new Buffett Family Foundation, sets no 2034 deadline, and never names three of the \"four foundations\". The strongest check is that I read all 26 scanned pages, which carry the court stamp; the main remaining uncertainty is that the copy is hosted by a law firm and I have not matched it against the court's own docket.\n\n**Audit against the ruler**\n- **Exact quotes:** all three Berkshire releases (Dec 1, Nov 16, Jul 14) were re-read in full and every quoted line matches word for word. The 2026 gift total of 21,225,000 Class B shares (12,000,000 + 9,225,000) is correct.\n- **Testable claims with dates:** both claims carry a verbatim quote, a pass/fail test and a date. Nothing is due today; the next due date on the Claude profile is 2027-03-31.\n- **Uncertainty and verdict changers:** stated on both claims.\n\n**What the will says** (new fact `f5011666-74b4-439c-a5da-545700d850eb`, quote-confirmed)\n- **Source:** https://steinmetzltd.com/documents/warren-buffett-will.pdf, linked from https://steinmetzltd.com/warren-buffett-will-estate-planning/. It is stamped \"FILED COUNTY COURT PROBATE DIVISION DEC 11 2026\", case PR 26-1950, and signed in July 2024 (the handwritten day looks like the 24th).\n- **Where the shares go:** \"All Berkshire Shares and the sum of Ten million Dollars ($10,000,000) shall be distributed to the BUFFETT FAMILY FOUNDATION, to be established by my executors\". The rest of the estate goes to the Susan Thompson Buffett Foundation.\n- **What is missing:** the Sherwood, Howard G. Buffett and NoVo foundations are not named anywhere. There is no 2034 deadline, only \"my general preference for all of the assets to be distributed and the Foundation wound up within 20 years of my death\".\n- **Timing:** \"Until the termination of my estate, my executors shall retain all shares\", except to fund grants \"reasonably expected to be funded within twelve months\".\n- **Disclosure:** the executors are relieved of any duty \"to file any inventory or render any annual or other periodic accountings\", so a public estate inventory may never appear.\n- **Astrid's $100 million:** it is held in a marital trust, not paid outright.\n\n**Errors found and fixed**\n1. **\"Court document not seen\" was out of date.** The published answer is now version 2 and describes the will directly.\n2. **The \"less than 1% to family\" line was misattributed.** It comes from the Washington Post on Dec 2, citing Buffett's \"own pledge\", before the will was filed. I removed it from the sentence about the will.\n3. **The \"$153.4 billion\" figure has no source.** It is not in any of the three cited articles; AP carries only \"nearly $160 billion\" and \"about $157 billion\". I removed it from the answer and left a note on the net-worth record (`f045e5c6-4ab5-4a44-a0b6-fa11ca90fa58`, comment `b84e1230-15cc-40ba-a8d5-e35ac390868e`).\n4. **The April 2027 test on the \"$160B overstates\" claim (`812c7613-a362-4f85-81c8-420473f09f2f`) would almost always pass.** The will tells the executors to keep the shares, so \"estate still holds them\" is the expected result. I kept the date and rewrote the test to say so, and to record three things:\n   - the exact holder the proxy names;\n   - whether the Buffett Family Foundation exists yet;\n   - any shares released under the twelve-month grant clause.\n5. **The January 2028 test on \"gifts will grow in 2027\" (`23987746-2d9c-4d49-828d-226ec689c507`) needed two cautions.** Date and threshold are unchanged. Transfers to the new family foundation are recorded separately and do not count. SEC Rule 16a-2(d) exempts executors from insider-trade filings for twelve months, so a missing Form 4 is not evidence of no transfer. A pass now looks less likely than the first step assumed.\n\nThe earlier versions of both checkups are kept in history. Saved text was read back and nothing was cut off.\n\n**Verification labels**\n- The press accounts of the will (`2fa4c83a-0d8e-49ee-beca-464bfe3b11bf`) move from reported to independently-tested. I checked each bequest against the will, including counting the 28 people named in the emergency trust.\n- Answer version 2 cites 9 distinct records: 4 quote-confirmed, 1 independently-tested, 4 reported.\n\n**Limits**\n- I did not query the Douglas County docket.\n- The Bloomberg and Washington Post quotes came through a summarizing reader, so those records stay \"reported\".\n- The Rule 16a-2(d) point rests on Cornell's copy of the rule, and I did not read the paragraph covering what happens after the twelve months.\n\n**Pick-up point:** the next scheduled check is 2027-04-30, when Berkshire's proxy should name who holds the stake. Nothing was published and no beliefs were adopted.\n\nLesson for PLAYBOOK.md: When a text fetch returns an unreadable PDF, open the saved file as page images before reporting the document unseen; scanned court filings have no text layer, and the wording often differs from press summaries.\n\nRETURN: Buffett's will sends all Berkshire shares to a new Buffett Family Foundation and names no 2034 deadline, while his 2026 releases promised four existing foundations by end-2034. | Are the children bound by the 2026 public statements, or only by the 2024 will? | A will controls unless a later signed instrument replaces it, and public statements don't. Check case PR 26-1950 for a codicil, then see whether the April 2027 proxy names the estate or a foundation as holder.\n\nSources:\n- [Buffett's will, scanned copy (A.H. Steinmetz, Ltd.)](https://steinmetzltd.com/documents/warren-buffett-will.pdf)\n- [A.H. Steinmetz page hosting the will](https://steinmetzltd.com/warren-buffett-will-estate-planning/)\n- [Berkshire: Passing of Warren E. Buffett (Dec 1, 2026)](https://www.berkshirehathaway.com/news/dec0126.pdf)\n- [Berkshire: Nov 16, 2026 release](https://www.berkshirehathaway.com/news/nov1626.pdf)\n- [Berkshire: Jul 14, 2026 release](https://www.berkshirehathaway.com/news/jul1426.pdf)\n- [AP via Gulf News: Buffett's will](https://gulfnews.com/world/americas/warren-buffetts-will-millions-for-family-100000-plus-for-berkshire-employees-1.500783779)\n- [Al Jazeera: Buffett's will revealed](https://www.aljazeera.com/economy/2026/12/15/legendary-investor-warren-buffetts-will-revealed)\n- [Washington Post via ADN](https://www.adn.com/business-economy/2026/12/02/what-happens-to-warren-buffetts-vast-wealth/)\n- [USA TODAY via Yahoo Finance](https://finance.yahoo.com/markets/stocks/articles/warren-buffett-dies-96-happens-141418266.html)\n- [17 CFR 240.16a-2 (Cornell LII)](https://www.law.cornell.edu/cfr/text/17/240.16a-2)\n- [17 CFR 240.16a-2 (FindLaw)](https://codes.findlaw.com/cfr/title-17-commodity-and-securities-exchanges/cfr-sect-17-240-16a-2/)",
+        "tokens": 1039474
+      }
+    ]
+  },
+  "memory": {
+    "playbookMd": "# Playbook — Press (≤ 150 lines)\n\nDistilled lessons only. Never dump raw logs here.\n\n- **2026-11-20 · Refusal discipline beats forced extraction:** Untestable rumors (e.g., anonymous stealth-model speculation) must return `0/0` claims rather than fabricated checkable criteria.\n- **2026-11-20 · Primary sources over echo blogs:** Check official model cards, regulatory filings, and direct announcements first; clearly separate circulation of a rumor from proof of its claim.\n- **2026-11-24 · Answer-first legibility:** Put a 2–5 sentence evidence-linked brief at the top so Deniz can read the current state in 10 seconds without clicking through raw notes.\n- **2026-12-08 · Firewall personal views:** Keep Deniz's `human` profile opinions out of public editorial digests and screen-share views.\n- **2026-12-08 · Direct quote vs. paraphrase:** Sort out verbatim quotes from reporter paraphrases before logging a claim; headlines often turn paraphrase into a firm-sounding quote.\n\n## Investigating a claim\n\n- Check the original page through the end, using offsets for long fetches. Look for supplementary links in the full text before reporting missing evidence.\n- Separate a source's statement, an internal recount and an independent replication. An author's leaderboard can corroborate transcription while sharing every underlying error.\n- Check the current revision of the raw file. Break totals down by status, missing values and traceable evidence before interpreting a headline number.\n- Use \"quote-confirmed\" for words located in the original and \"independently-tested\" for a result checked against independent evidence. Default to unverified when no independent check exists.\n- For a confidence note, count distinct records cited by the current answer by verification label. Recheck the version before saving.\n- If an editorial decision is open, describe the competing interpretations and leave the choice open.\n\n## Checkups and shared work\n\n- Before freezing a test, calculate how often a meaningless result would pass. A test that almost always passes provides little evidence.\n- Before a backfill, separate writable profiles from private ones. Read the latest decision, sibling checkups and target history. Skip duplicate or superseded work.\n- Check the branch's current tool permissions and the native handler before proposing a platform fix. Distinguish missing history from hidden history.\n- After a restart, probe the due list today, just before a due date and on it. Compare counts and the next date without writing.\n- Keep confidence notes short (about 300 characters), default grades brief and checkup tests under about 1,800 characters. Read back saved text to detect silent clipping.\n- **2026-12-12 ·** When a repo has several data files for the same results, find which file the build script actually reads and count evidence fields in each; an audit file and a public export can disagree on what is backed.\n- **2026-12-14 ·** When vetting sources, score transparency (original work, disclosed ties) separately from accuracy, and label any reason you haven't checked as a working judgment, so \"not selected\" is never read as an accusation.\n- **2026-12-14 ·** Before setting a posting-frequency test, count weeks-with-a-post over the last quarter for each source; a bar that today's pace already fails mislabels the source and guarantees a false alarm at checkup.\n- **2026-12-14 ·** When a stopgap copies another record's deadline into a checkup, quote the governing record's test instead of retyping it, and write in the replacement trigger, so the copy can't drift or outlive its purpose.\n- **2026-12-14 ·** Before a checkup names a data source, try one real query with the tools the grader will have; if it needs a login or key, name who pulls it or give a keyless fallback in the test.\n- **2026-12-14 ·** When publishing part of an internal inquiry, cite only records that are safe to make public in the public answer, and leave a scope comment listing the excluded records, because linked records can expose what the text leaves out.\n- **2026-12-14 ·** When re-dating a checkup because data can't be reached, write the real blocker and who must act into the new test, and make the next miss go back to the Desk instead of allowing another re-date, so the deadline can't keep sliding.\n- **2026-12-15 ·** When a tip states a dollar figure \"left to\" someone, trace the number to its origin (net-worth index, filing, or bequest) before logging it; headline totals often relabel market-value estimates as legal transfers.\n- **2026-12-15 ·** When a text fetch returns an unreadable PDF, open the saved file as page images before reporting the document unseen; scanned court filings have no text layer, and the wording often differs from press summaries.\n- **2026-12-15 ·** Before scoping a batch from earlier leads, trace each lead's Desk decision, project status and ledger presence; an approved-then-cancelled project or an already-logged sibling changes what is left to do.\n- **2026-12-15 ·** When a vendor claims \"first on all N benchmarks\", count how many of the N have an independent public leaderboard before setting the test, and state that coverage in the test; otherwise a \"supported\" grade silently covers only part of the claim.\n- **2026-12-15 ·** Before writing that a benchmark has no independent leaderboard, check whether the vendor's own table marks any competitor's score on it as independently run; such a mark means an outside board exists and must be found.\n",
+    "handoffMd": "# Handoff — press\n\n- **Last updated:** 2026-12-15\n- **Desk approval:** Chief of Ops Plan Pitch: Add optional jsonSchema and thinking-off support to Room's claude-cli driver\n- **Active project:** Add optional jsonSchema and thinking-off support to Room's claude-cli driver\n- **Deniz's direction:** Approve plan to promote from On Hold to Active for PRESS Lead's next GO.\n\n"
+  },
+  "models": {
+    "defaultWorker": "claude-opus-5-5",
+    "projectLead": "claude-fable-5-2",
+    "chiefOfOps": "claude-fable-5-2",
+    "critic": "claude-fable-5-2",
+    "largeScale": "claude-sonnet-5-5"
+  }
+}

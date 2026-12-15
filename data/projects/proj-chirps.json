@@ -1,0 +1,69 @@
+{
+  "project": {
+    "id": "proj-chirps",
+    "title": "The naked mole-rat who never existed",
+    "branch": "press",
+    "goalId": "fun-facts",
+    "kind": "project",
+    "status": "completed",
+    "purpose": "Seven-day trial",
+    "createdAt": "2026-12-11",
+    "completedAt": "2026-12-11",
+    "summary": "A classifier helped researchers design a stranger with a local accent. Naked mole-rats were more likely to answer it.",
+    "nextAction": "Compare with the fish choir.",
+    "workingLoop": [
+      {
+        "id": "trial",
+        "label": "The naked mole-rat who never existed",
+        "owner": "Codex",
+        "status": "done",
+        "note": "A classifier helped researchers design a stranger with a local accent. Naked mole-rats were more likely to answer it."
+      }
+    ],
+    "returnQuestion": {
+      "at": "2026-12-11T21:27:00Z",
+      "finding": "The naked mole-rats answered a synthetic local chirp more often. The surprising part was that they had accents in the first place.",
+      "question": "Where else could an artificial stranger help separate familiarity from recognition of a group?",
+      "method": "Stimulus control. Preserve the group signal while removing individual identity. In Room, try giving a new character the vocabulary of an existing group.",
+      "stepId": "trial"
+    }
+  },
+  "liveState": {
+    "state": "completed",
+    "paused": false,
+    "tokensUsed": 0,
+    "agents": [],
+    "activityLog": []
+  },
+  "projectTokensTotal": 0,
+  "thread": {
+    "projectId": "proj-chirps",
+    "messages": [
+      {
+        "id": "msg-741230ef83bc42688cea4048f923e286",
+        "at": "2026-12-11T21:32:42.829363+00:00",
+        "sender": "Codex",
+        "role": "worker",
+        "text": "[Step: The naked mole-rat who never existed]\nHow do you know an animal recognizes an accent if it might just recognize a friend?\n\nBarker and colleagues trained a random forest to tell which colony a naked mole-rat belonged to from its chirp. Then they designed a chirp the model assigned to a colony but that matched no known individual there. The animals responded more often to the synthetic local than to the synthetic outsider.\n\nThe researchers designed the sounds. Machine learning checked the dialect. The playback tested whether the difference mattered to the animals.\n\n[Original study](https://edoc.mdc-berlin.de/id/eprint/19928/1/19928oa.pdf) · Figures 2, 3D–E and S8. [Publication record](https://www.mdc-berlin.de/research/publications/cultural-transmission-vocal-dialect-naked-mole-rat)\n\nSelected for specificity, surprise and a documented role for machine learning. Compared with bee dance decoding, art projects and pet automation in a bounded web search. No claim to a worldwide superlative. Saved in Living Worldview under Research Partner. Deniz decides whether it beats the fish choir."
+      },
+      {
+        "id": "msg-mxjj0kbm-516d",
+        "at": "2026-12-11T21:57:03.587Z",
+        "sender": "Deniz",
+        "role": "Founder",
+        "text": "i am proper surprised, but more so that mole-rats have accents. still a perfectly valid answer tho. approved."
+      }
+    ]
+  },
+  "memory": {
+    "playbookMd": "# Playbook — Press (≤ 150 lines)\n\nDistilled lessons only. Never dump raw logs here.\n\n- **2026-11-20 · Refusal discipline beats forced extraction:** Untestable rumors (e.g., anonymous stealth-model speculation) must return `0/0` claims rather than fabricated checkable criteria.\n- **2026-11-20 · Primary sources over echo blogs:** Check official model cards, regulatory filings, and direct announcements first; clearly separate circulation of a rumor from proof of its claim.\n- **2026-11-24 · Answer-first legibility:** Put a 2–5 sentence evidence-linked brief at the top so Deniz can read the current state in 10 seconds without clicking through raw notes.\n- **2026-12-08 · Firewall personal views:** Keep Deniz's `human` profile opinions out of public editorial digests and screen-share views.\n- **2026-12-08 · Direct quote vs. paraphrase:** Sort out verbatim quotes from reporter paraphrases before logging a claim; headlines often turn paraphrase into a firm-sounding quote.\n\n## Investigating a claim\n\n- Check the original page through the end, using offsets for long fetches. Look for supplementary links in the full text before reporting missing evidence.\n- Separate a source's statement, an internal recount and an independent replication. An author's leaderboard can corroborate transcription while sharing every underlying error.\n- Check the current revision of the raw file. Break totals down by status, missing values and traceable evidence before interpreting a headline number.\n- Use \"quote-confirmed\" for words located in the original and \"independently-tested\" for a result checked against independent evidence. Default to unverified when no independent check exists.\n- For a confidence note, count distinct records cited by the current answer by verification label. Recheck the version before saving.\n- If an editorial decision is open, describe the competing interpretations and leave the choice open.\n\n## Checkups and shared work\n\n- Before freezing a test, calculate how often a meaningless result would pass. A test that almost always passes provides little evidence.\n- Before a backfill, separate writable profiles from private ones. Read the latest decision, sibling checkups and target history. Skip duplicate or superseded work.\n- Check the branch's current tool permissions and the native handler before proposing a platform fix. Distinguish missing history from hidden history.\n- After a restart, probe the due list today, just before a due date and on it. Compare counts and the next date without writing.\n- Keep confidence notes short (about 300 characters), default grades brief and checkup tests under about 1,800 characters. Read back saved text to detect silent clipping.\n- **2026-12-12 ·** When a repo has several data files for the same results, find which file the build script actually reads and count evidence fields in each; an audit file and a public export can disagree on what is backed.\n- **2026-12-14 ·** When vetting sources, score transparency (original work, disclosed ties) separately from accuracy, and label any reason you haven't checked as a working judgment, so \"not selected\" is never read as an accusation.\n- **2026-12-14 ·** Before setting a posting-frequency test, count weeks-with-a-post over the last quarter for each source; a bar that today's pace already fails mislabels the source and guarantees a false alarm at checkup.\n- **2026-12-14 ·** When a stopgap copies another record's deadline into a checkup, quote the governing record's test instead of retyping it, and write in the replacement trigger, so the copy can't drift or outlive its purpose.\n- **2026-12-14 ·** Before a checkup names a data source, try one real query with the tools the grader will have; if it needs a login or key, name who pulls it or give a keyless fallback in the test.\n- **2026-12-14 ·** When publishing part of an internal inquiry, cite only records that are safe to make public in the public answer, and leave a scope comment listing the excluded records, because linked records can expose what the text leaves out.\n- **2026-12-14 ·** When re-dating a checkup because data can't be reached, write the real blocker and who must act into the new test, and make the next miss go back to the Desk instead of allowing another re-date, so the deadline can't keep sliding.\n- **2026-12-15 ·** When a tip states a dollar figure \"left to\" someone, trace the number to its origin (net-worth index, filing, or bequest) before logging it; headline totals often relabel market-value estimates as legal transfers.\n- **2026-12-15 ·** When a text fetch returns an unreadable PDF, open the saved file as page images before reporting the document unseen; scanned court filings have no text layer, and the wording often differs from press summaries.\n- **2026-12-15 ·** Before scoping a batch from earlier leads, trace each lead's Desk decision, project status and ledger presence; an approved-then-cancelled project or an already-logged sibling changes what is left to do.\n- **2026-12-15 ·** When a vendor claims \"first on all N benchmarks\", count how many of the N have an independent public leaderboard before setting the test, and state that coverage in the test; otherwise a \"supported\" grade silently covers only part of the claim.\n- **2026-12-15 ·** Before writing that a benchmark has no independent leaderboard, check whether the vendor's own table marks any competitor's score on it as independently run; such a mark means an outside board exists and must be found.\n",
+    "handoffMd": "# Handoff — press\n\n- **Last updated:** 2026-12-15\n- **Desk approval:** Chief of Ops Plan Pitch: Add optional jsonSchema and thinking-off support to Room's claude-cli driver\n- **Active project:** Add optional jsonSchema and thinking-off support to Room's claude-cli driver\n- **Deniz's direction:** Approve plan to promote from On Hold to Active for PRESS Lead's next GO.\n\n"
+  },
+  "models": {
+    "defaultWorker": "claude-opus-5-5",
+    "projectLead": "claude-fable-5-2",
+    "chiefOfOps": "claude-fable-5-2",
+    "critic": "claude-fable-5-2",
+    "largeScale": "claude-sonnet-5-5"
+  }
+}

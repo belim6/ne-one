@@ -1,0 +1,86 @@
+{
+  "project": {
+    "id": "proj-mxfakq65",
+    "title": "what is the inspiration for the prominent frontier AI benchmarks? where do they originate from?",
+    "branch": "press",
+    "goalId": "frontier-ai-research",
+    "status": "on_hold",
+    "modelProfile": "defaultWorker",
+    "summary": "Target output: top 5 benchmarks relating to the question how \"good\" an ai is considered, their origin, history (Internal only).",
+    "nextAction": "add in diamond as well, make it top 6",
+    "workingLoop": [
+      {
+        "id": "step-1",
+        "label": "Scope & confirm baseline / sources",
+        "owner": "Project Lead",
+        "status": "queued",
+        "note": "Deniz on Desk: add in diamond as well, make it top 6"
+      },
+      {
+        "id": "step-2",
+        "label": "Produce artifact: top 5 benchmarks relating to the question how \"good\" an ai is considered",
+        "owner": "Press Worker",
+        "status": "pending",
+        "note": "solid timelines"
+      },
+      {
+        "id": "step-3",
+        "label": "Independent Critic objective check",
+        "owner": "Critic",
+        "status": "pending",
+        "note": "Verify against objective ruler."
+      },
+      {
+        "id": "step-4",
+        "label": "Cool-Down retro (HANDOFF & PLAYBOOK)",
+        "owner": "Project Lead",
+        "status": "pending",
+        "note": "Distill lessons and pitch to Desk."
+      }
+    ],
+    "createdAt": "2026-12-08",
+    "purpose": "Frontier AI Claims & Benchmarks",
+    "dependsOn": [],
+    "linkedProjects": [],
+    "kind": "project"
+  },
+  "liveState": {
+    "state": "idle",
+    "paused": false,
+    "tokensUsed": 485551,
+    "agents": [],
+    "activityLog": []
+  },
+  "projectTokensTotal": 485551,
+  "thread": {
+    "projectId": "proj-mxfakq65",
+    "messages": [
+      {
+        "id": "msg-mxfasp2z-0e39",
+        "at": "2026-12-08T22:55:54.876Z",
+        "sender": "Project Lead (claude-fable-5-2)",
+        "role": "worker",
+        "text": "[Step: Scope & confirm baseline / sources]\nVERDICT: BLOCKED\n\nScoping research is finished, but nothing was recorded in Living Worldview: both attempts to run `node agent.mjs create-inquiry` were rejected by the shell guard, so there are no inquiry or record IDs.\n\n## The blocker\n\n- **Error:** `Contains brace with quote character (expansion obfuscation)`, returned twice. The second attempt had all apostrophes and escaped quotes removed and still failed, so the guard appears to reject any JSON heredoc.\n- **Why there is no other route:** `agent.mjs` reads `create-inquiry`, `record-reasoning` and `write-answer` payloads only from stdin (`readFileSync(0)`); there is no flag form. Write is not on this branch's allowlist, so I could not use a payload file.\n- **What I did not do:** I stopped after the second rejection rather than reshape the command to get past the guard.\n- **What worked:** `node agent.mjs profiles` ran fine, so the server is up and read commands are allowed.\n- **To unblock, one of:**\n  1. Allow the heredoc JSON form for `node agent.mjs`.\n  2. Allow Write for a payload file, with `node agent.mjs ... < file`.\n  3. Add flag-based input to `agent.mjs`.\n\n## Proposed scope (not yet confirmed by Deniz)\n\nThe shortlist is my editorial pick. It is informed by one search summary of secondary sources, which said SWE-bench, GPQA Diamond and HLE appear most often in launch tables, with ARC-AGI and METR time horizons mainly in capability write-ups. I did not count launch-table appearances myself.\n\n| # | Benchmark | What \"good\" means here | Origin (verified on arXiv abstract page) |\n|---|---|---|---|\n| 1 | SWE-bench / SWE-bench Verified | Resolves real software issues | Jimenez, Yang, Wettig, Yao, Pei, Press, Narasimhan; v1 10 Oct 2023 |\n| 2 | ARC-AGI | Skill acquisition, not task skill | François Chollet, \"On the Measure of Intelligence\"; v1 5 Nov 2019 |\n| 3 | METR time horizon | Length of task completed, in human time | Kwa, West, … Barnes, Chan (26 authors); v1 18 Mar 2025 |\n| 4 | Humanity's Last Exam (HLE) | Expert-level closed-ended knowledge | \"Submitted on 24 Jan 2025\"; author list starts with Long Phan |\n| 5 | Chatbot Arena / LMArena | Human preference in blind pairwise votes | Chiang, Zheng, Sheng, Angelopoulos, Li, Li, Zhang, Zhu, Jordan, Gonzalez, Stoica; v1 7 Mar 2024 |\n\nAlternates, also verified on arXiv:\n- **GPQA:** Rein, Hou, Stickland, Petty, Pang, Dirani, Michael, Bowman; v1 20 Nov 2023.\n- **MMLU:** Hendrycks, Burns, Basart, Zou, Mazeika, Song, Steinhardt; v1 7 Sep 2020.\n- **FrontierMath:** Glazer, Erdil, Besiroglu and 21 others; v1 7 Nov 2024.\n\n## Verbatim motivation quotes (from arXiv abstract pages)\n\nMost are sentence fragments, as marked.\n\n- **SWE-bench:** \"Language models have outpaced our ability to evaluate them effectively\" (fragment); \"We find real-world software engineering to be a rich, sustainable, and challenging testbed\" (fragment).\n- **ARC:** \"We argue that solely measuring skill at any given task falls short of measuring intelligence\" (fragment); \"Finally, we present a benchmark closely following these guidelines, the Abstraction and Reasoning Corpus (ARC)\" (fragment).\n- **METR:** \"Despite rapid progress on AI benchmarks, the real-world meaning of benchmark performance remains unclear.\" (full sentence). The paper's title is \"Measuring AI Ability to Complete Long Software Tasks\".\n- **Chatbot Arena:** \"To address this issue, we introduce Chatbot Arena, an open platform for evaluating LLMs based on human preferences.\" (full sentence).\n- **GPQA:** \"we need to develop scalable oversight methods that enable humans to supervise their outputs\" (fragment).\n- **MMLU:** \"We propose a new test to measure a text model's multitask accuracy.\" (full sentence).\n- **HLE:** no verified quote. The page was truncated at roughly 40k of 104k characters. The abstract sentences, the exact timestamp and the roughly 1,100-author count came only from an auto-summary and must not be logged as verbatim.\n\n## Timeline anchors from search summaries only (pages not read)\n\nThe Worker must open each page before logging any of these as fact.\n\n- **SWE-bench Verified:** OpenAI post dated 13 Aug 2024; a 500-sample human-validated subset drawn from 1,699 screened samples.\n- **HLE call for questions:** Scale blog dated 16 Sep 2024, with a CAIS companion post; Hendrycks was named as CAIS director by press, not by a page I read.\n- **Chatbot Arena launch:** LMSYS blog dated 3 May 2023 by Zheng, Sheng, Chiang, Zhang, Gonzalez, Stoica, about ten months before the arXiv paper.\n- **ARC Prize 2024:** opened 11 Jun 2024 per its technical report. The launch post itself did not surface, and the grand-prize figure conflicts across sources ($500K vs $600K).\n- **Current scores and saturation figures (2026):** secondary only and excluded from the baseline.\n\n## Counts and limits\n\n- **Sources read:** 8 arXiv abstract pages fetched; 7 complete, 1 truncated (HLE).\n- **Searches:** 5 run. The anchors section draws on 4 of them, and its sources were not opened.\n- **Affiliations:** not shown on any arXiv abstract page, so institutional origin (Princeton, METR, CAIS/Scale, LMSYS/Berkeley, Epoch) still needs the paper PDFs or project sites.\n- **Lineage leads:** David Rein appears on both the GPQA and METR author lists (verified). An MMLU-to-HLE link via Hendrycks is plausible but unverified, because the HLE author list was truncated.\n- **Living Worldview records created:** 0.\n\nLesson for PLAYBOOK.md: Before researching, make one trial write to Living Worldview; the shell guard can reject JSON heredocs for agent.mjs, and a late failure leaves verified research unrecorded.\n\nDESK_PITCH: Unblock Press writes to Living Worldview | The shell guard rejects every JSON heredoc to agent.mjs (\"brace with quote character\"), and agent.mjs accepts payloads only on stdin, so Press cannot record inquiries, facts or answers. | Allow the heredoc form for node agent.mjs, or allow Write for payload files, then re-run step 1 recording.\n\nDESK_PITCH: Confirm top-5 benchmark shortlist | Proposed: SWE-bench Verified, ARC-AGI, METR time horizon, Humanity's Last Exam, Chatbot Arena/LMArena; alternates GPQA Diamond, MMLU, FrontierMath. | Approve, or swap GPQA Diamond in for Chatbot Arena if you want launch-table benchmarks only.\n\nSources:\n- [SWE-bench (arXiv 2310.06770)](https://arxiv.org/abs/2310.06770)\n- [On the Measure of Intelligence (arXiv 1911.01547)](https://arxiv.org/abs/1911.01547)\n- [Humanity's Last Exam (arXiv 2501.14249)](https://arxiv.org/abs/2501.14249)\n- [Measuring AI Ability to Complete Long Software Tasks (arXiv 2503.14499)](https://arxiv.org/abs/2503.14499)\n- [GPQA (arXiv 2311.12022)](https://arxiv.org/abs/2311.12022)\n- [MMLU (arXiv 2009.03300)](https://arxiv.org/abs/2009.03300)\n- [Chatbot Arena (arXiv 2403.04132)](https://arxiv.org/abs/2403.04132)\n- [FrontierMath (arXiv 2411.04872)](https://arxiv.org/abs/2411.04872)\n- [Introducing SWE-bench Verified (OpenAI)](https://openai.com/index/introducing-swe-bench-verified/)\n- [SWE-bench Verified project page](https://www.swebench.com/verified.html)\n- [Humanity's Last Exam (Scale blog)](https://www.scale.com/blog/humanitys-last-exam)\n- [Submit Your Toughest Questions for Humanity's Last Exam (CAIS)](https://safe.ai/blog/humanitys-last-exam)\n- [Chatbot Arena: Benchmarking LLMs in the Wild with Elo Ratings (LMSYS)](https://lmsys.org/blog/2023-05-03-arena)\n- [ARC Prize 2024: Technical Report (arXiv 2412.04604)](https://arxiv.org/abs/2412.04604)\n- [ARC Prize launch post](https://arcprize.org/blog/launch)\n- [METR time horizons](https://metr.org/time-horizons/)\n- [Epoch AI benchmarks](https://epoch.ai/benchmarks)\n- [LLM Benchmarks, the Fine Line between Science and Marketing](https://codepointer.substack.com/p/llm-benchmarks-the-fine-line-between)",
+        "tokens": 485551
+      },
+      {
+        "id": "msg-mxfvtuo3-6c4f",
+        "at": "2026-12-09T08:44:40.707Z",
+        "sender": "Deniz",
+        "role": "Founder",
+        "text": "Approved Desk item: Chief of Ops Plan Pitch: what is the inspiration for the prominent frontier AI benchmarks? where do they originate from?\n\nDeniz's direction / inputs:\nadd in diamond as well, make it top 6"
+      }
+    ]
+  },
+  "memory": {
+    "playbookMd": "# Playbook — Press (≤ 150 lines)\n\nDistilled lessons only. Never dump raw logs here.\n\n- **2026-11-20 · Refusal discipline beats forced extraction:** Untestable rumors (e.g., anonymous stealth-model speculation) must return `0/0` claims rather than fabricated checkable criteria.\n- **2026-11-20 · Primary sources over echo blogs:** Check official model cards, regulatory filings, and direct announcements first; clearly separate circulation of a rumor from proof of its claim.\n- **2026-11-24 · Answer-first legibility:** Put a 2–5 sentence evidence-linked brief at the top so Deniz can read the current state in 10 seconds without clicking through raw notes.\n- **2026-12-08 · Firewall personal views:** Keep Deniz's `human` profile opinions out of public editorial digests and screen-share views.\n- **2026-12-08 · Direct quote vs. paraphrase:** Sort out verbatim quotes from reporter paraphrases before logging a claim; headlines often turn paraphrase into a firm-sounding quote.\n\n## Investigating a claim\n\n- Check the original page through the end, using offsets for long fetches. Look for supplementary links in the full text before reporting missing evidence.\n- Separate a source's statement, an internal recount and an independent replication. An author's leaderboard can corroborate transcription while sharing every underlying error.\n- Check the current revision of the raw file. Break totals down by status, missing values and traceable evidence before interpreting a headline number.\n- Use \"quote-confirmed\" for words located in the original and \"independently-tested\" for a result checked against independent evidence. Default to unverified when no independent check exists.\n- For a confidence note, count distinct records cited by the current answer by verification label. Recheck the version before saving.\n- If an editorial decision is open, describe the competing interpretations and leave the choice open.\n\n## Checkups and shared work\n\n- Before freezing a test, calculate how often a meaningless result would pass. A test that almost always passes provides little evidence.\n- Before a backfill, separate writable profiles from private ones. Read the latest decision, sibling checkups and target history. Skip duplicate or superseded work.\n- Check the branch's current tool permissions and the native handler before proposing a platform fix. Distinguish missing history from hidden history.\n- After a restart, probe the due list today, just before a due date and on it. Compare counts and the next date without writing.\n- Keep confidence notes short (about 300 characters), default grades brief and checkup tests under about 1,800 characters. Read back saved text to detect silent clipping.\n- **2026-12-12 ·** When a repo has several data files for the same results, find which file the build script actually reads and count evidence fields in each; an audit file and a public export can disagree on what is backed.\n- **2026-12-14 ·** When vetting sources, score transparency (original work, disclosed ties) separately from accuracy, and label any reason you haven't checked as a working judgment, so \"not selected\" is never read as an accusation.\n- **2026-12-14 ·** Before setting a posting-frequency test, count weeks-with-a-post over the last quarter for each source; a bar that today's pace already fails mislabels the source and guarantees a false alarm at checkup.\n- **2026-12-14 ·** When a stopgap copies another record's deadline into a checkup, quote the governing record's test instead of retyping it, and write in the replacement trigger, so the copy can't drift or outlive its purpose.\n- **2026-12-14 ·** Before a checkup names a data source, try one real query with the tools the grader will have; if it needs a login or key, name who pulls it or give a keyless fallback in the test.\n- **2026-12-14 ·** When publishing part of an internal inquiry, cite only records that are safe to make public in the public answer, and leave a scope comment listing the excluded records, because linked records can expose what the text leaves out.\n- **2026-12-14 ·** When re-dating a checkup because data can't be reached, write the real blocker and who must act into the new test, and make the next miss go back to the Desk instead of allowing another re-date, so the deadline can't keep sliding.\n- **2026-12-15 ·** When a tip states a dollar figure \"left to\" someone, trace the number to its origin (net-worth index, filing, or bequest) before logging it; headline totals often relabel market-value estimates as legal transfers.\n- **2026-12-15 ·** When a text fetch returns an unreadable PDF, open the saved file as page images before reporting the document unseen; scanned court filings have no text layer, and the wording often differs from press summaries.\n- **2026-12-15 ·** Before scoping a batch from earlier leads, trace each lead's Desk decision, project status and ledger presence; an approved-then-cancelled project or an already-logged sibling changes what is left to do.\n- **2026-12-15 ·** When a vendor claims \"first on all N benchmarks\", count how many of the N have an independent public leaderboard before setting the test, and state that coverage in the test; otherwise a \"supported\" grade silently covers only part of the claim.\n- **2026-12-15 ·** Before writing that a benchmark has no independent leaderboard, check whether the vendor's own table marks any competitor's score on it as independently run; such a mark means an outside board exists and must be found.\n",
+    "handoffMd": "# Handoff — press\n\n- **Last updated:** 2026-12-15\n- **Desk approval:** Chief of Ops Plan Pitch: Add optional jsonSchema and thinking-off support to Room's claude-cli driver\n- **Active project:** Add optional jsonSchema and thinking-off support to Room's claude-cli driver\n- **Deniz's direction:** Approve plan to promote from On Hold to Active for PRESS Lead's next GO.\n\n"
+  },
+  "models": {
+    "defaultWorker": "claude-opus-5-5",
+    "projectLead": "claude-fable-5-2",
+    "chiefOfOps": "claude-fable-5-2",
+    "critic": "claude-fable-5-2",
+    "largeScale": "claude-sonnet-5-5"
+  }
+}

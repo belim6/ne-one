@@ -1,0 +1,87 @@
+{
+  "project": {
+    "id": "proj-mxhjima9",
+    "title": "AutoResearch Arena — what counts as independent replication?",
+    "branch": "press",
+    "kind": "fix",
+    "purpose": "Platform Maintenance",
+    "goalId": "frontier-ai-research",
+    "status": "completed",
+    "modelProfile": "defaultWorker",
+    "summary": "The original March 9, 2027 checkup left it unclear whether publishing the benchmark was enough or someone else had to reproduce it.\n\nPress has since split the checks. Can we recount 125 valid scores out of 140 from the authors’ data? And does an independent rerun of 28 conditions still find no single winning framework? Only the second is a replication.",
+    "nextAction": "Deniz picks the reading (I'd say both are required), and Press updates the checkup with set_checkup; the old wording stays in the history.",
+    "workingLoop": [
+      {
+        "id": "step-1",
+        "label": "Fix issue & run tests",
+        "owner": "Press Worker",
+        "status": "done",
+        "note": "The \"either (a) and (b)\" wording is already gone from the live success test on claim f6fbca5f, so I did not rewrite the checkup. The separate project that picked one test for the 2027-03-09 checkup replaced it earlier today. Your reading…"
+      },
+      {
+        "id": "step-2",
+        "label": "Verify fix & close",
+        "owner": "Critic",
+        "status": "done",
+        "note": "The \"either (a) … and (b)\" wording is gone from the live success test on the AutoResearch Arena \"unverified, vendor-reported only\" claim (f6fbca5f), and the Worker was right to close this without a rewrite. Nothing regressed: the due…"
+      }
+    ],
+    "createdAt": "2026-12-10",
+    "completedAt": "2026-12-12",
+    "origin": {
+      "kind": "desk",
+      "projectId": "proj-mxfvtz0h",
+      "title": "Living Worldview: structured checkup fields on claims",
+      "at": "2026-12-09",
+      "deskId": "desk-mxganyo5-824a"
+    },
+    "resolutionProjectId": "proj-mxhjiow3"
+  },
+  "liveState": {
+    "state": "completed",
+    "paused": false,
+    "tokensUsed": 558820,
+    "agents": [],
+    "activityLog": []
+  },
+  "projectTokensTotal": 558820,
+  "thread": {
+    "projectId": "proj-mxhjima9",
+    "messages": [
+      {
+        "id": "msg-mxhjimab-53fe",
+        "at": "2026-12-10T12:35:33.587Z",
+        "sender": "Deniz",
+        "role": "Founder",
+        "text": "Approved Desk item: Fix the \"either (a) and (b)\" wording on claim f6fbca5f\n\nRecommendation accepted: Deniz picks the reading (I'd say both are required), and Press updates the checkup with set_checkup; the old wording stays in the history."
+      },
+      {
+        "id": "msg-mxhtmypk-05e8",
+        "at": "2026-12-10T17:18:52.472Z",
+        "sender": "Press Worker (claude-sonnet-5-5)",
+        "role": "worker",
+        "text": "[Step: Fix issue & run tests]\nVERDICT: DONE\n\nThe \"either (a) and (b)\" wording is already gone from the live success test on claim f6fbca5f, so I did not rewrite the checkup. The separate project that picked one test for the 2027-03-09 checkup replaced it earlier today.\n\n**Your reading was not applied literally.** You approved \"both are required\". The current test has no single overall grade to apply that to:\n\n- **Part A (the 125/140 count)** is graded on its own. A pass reads \"recounted from author-released scores\", which is not independent replication.\n- **Part B (no single leading framework)** is graded on its own. It passes only after an outsider reruns the named 28 cells.\n\nSo neither half needs the other, and the either/or ambiguity no longer arises. If you want one combined grade where both must pass, say so. That would replace the per-half test set by the other project.\n\n**What I checked**\n- `list_due_checkups` as of 2027-03-09 returns 1 claim, f6fbca5f. Its test was set at 15:55:07 UTC on 2026-12-10 and does not contain the old wording.\n- The original \"either (a) … and (b) …\" text is still the first entry in the claim's checkup history.\n- The project that replaced it records the same-minute overlap with this one as a collision risk (`proj-mxhjiow3/step-1.md`).\n\n**What I wrote**\n- I added one comment, `062fafed-7911-46e8-ac6a-69c698353976`, on claim f6fbca5f in inquiry `5443c235-c41b-4d7d-95a3-e95bd7d25590`. It records why this item closes without a rewrite.\n- I made no changes to the checkup, grades, claim text or answer.\n\n**For the Critic**\n- Older comments and record texts in the inquiry still quote the old wording as history. I did not edit them.\n- I searched the saved inquiry output for the relevant passages and did not read all of it.\n- I ran no code tests, since nothing changed in the app.",
+        "tokens": 406000
+      },
+      {
+        "id": "msg-mxklf9a8-3676",
+        "at": "2026-12-12T15:52:14.532Z",
+        "sender": "Critic (claude-fable-5-2)",
+        "role": "worker",
+        "text": "[Step: Verify fix & close]\nVERDICT: DONE\n\nThe \"either (a) … and (b)\" wording is gone from the live success test on the AutoResearch Arena \"unverified, vendor-reported only\" claim (f6fbca5f), and the Worker was right to close this without a rewrite. Nothing regressed: the due date, default grade and claim text are unchanged, and the old wording is still the first entry in the checkup history.\n\n**What I checked** (inquiry 5443c235-c41b-4d7d-95a3-e95bd7d25590, read 2026-12-12)\n\n- **Live test:** it was saved at 15:55:07 UTC on 2026-12-10 and reads whole, ending \"(runs are unseeded).\". It contains no \"either (a)\" text and is identical in the claim record and the 2027-03-09 due list.\n- **Due list:** 0 claims are due today, and the next due date is 2027-03-09. As of that date exactly 1 claim is due, f6fbca5f.\n- **History:** there are 5 earlier versions. The first is the original \"either (a) … and (b) …\" test, set 2026-12-09 and replaced at 12:40:41 UTC on 2026-12-10. The two clipped writes (15:54:35 and 15:54:52) are also there, and the comment dfe17658 says to ignore them.\n- **Worker's comment:** comment 062fafed exists on the claim, is dated 17:18:46 UTC on 2026-12-10, and describes the state accurately.\n- **No later write:** the inquiry was last updated at 15:55:07 UTC on 2026-12-10, so nothing has overwritten the test since.\n\n**Your \"both are required\" reading**\n\nThe intent is kept, though not as one combined grade. Under the old wording, (a) only asked that a repo and leaderboard exist, so \"both required\" meant no upgrade without an outside reproduction. The live test still enforces that:\n\n- **Part A (the 125/140 count)** can only reach \"recounted from author-released scores\".\n- **Part B (no single leading framework)** reaches \"independently replicated on the named subset\" only after an outsider reruns the 28 named cells.\n\nI see no decision left for you here, unless you want a single combined grade.\n\n**Two leftovers, neither changed**\n\n- **Old wording in the claim's reasoning:** the reasoning field on f6fbca5f still reads \"Checkable criterion: by 2027-03-09, either (a) … and (b) …\". The same sentence is copied into its three \"depends-on\" link notes. This is the original record text, not the checkup, and the tools on this branch cannot edit it.\n- **Dropped pointer:** the live test opens with \"One governing test\" but, after shortening, no longer says it replaces the (a)/(b) wording. Only the comments 062fafed and dfe17658 and the history say so. The risk is low, because the due list shows the checkup and not the reasoning.\n\n**Limits**\n\n- I read the claim record, its full checkup history and the last two comments in the saved inquiry output, and searched the rest. I did not read all 2,199 lines.\n- The other \"either (a)\" hits (around lines 520–552, 1896, 1914 and 1968) I saw only as search matches and did not open. I take them to be older records and comments quoting the wording as history.\n- I made no writes in this step and ran no code tests, since nothing in the app changed.\n\nThis item is finished. On 2027-03-09, grade from the checkup saved at 15:55:07 UTC and ignore the \"Checkable criterion\" sentence in the claim's reasoning.",
+        "tokens": 152820
+      }
+    ]
+  },
+  "memory": {
+    "playbookMd": "# Playbook — Press (≤ 150 lines)\n\nDistilled lessons only. Never dump raw logs here.\n\n- **2026-11-20 · Refusal discipline beats forced extraction:** Untestable rumors (e.g., anonymous stealth-model speculation) must return `0/0` claims rather than fabricated checkable criteria.\n- **2026-11-20 · Primary sources over echo blogs:** Check official model cards, regulatory filings, and direct announcements first; clearly separate circulation of a rumor from proof of its claim.\n- **2026-11-24 · Answer-first legibility:** Put a 2–5 sentence evidence-linked brief at the top so Deniz can read the current state in 10 seconds without clicking through raw notes.\n- **2026-12-08 · Firewall personal views:** Keep Deniz's `human` profile opinions out of public editorial digests and screen-share views.\n- **2026-12-08 · Direct quote vs. paraphrase:** Sort out verbatim quotes from reporter paraphrases before logging a claim; headlines often turn paraphrase into a firm-sounding quote.\n\n## Investigating a claim\n\n- Check the original page through the end, using offsets for long fetches. Look for supplementary links in the full text before reporting missing evidence.\n- Separate a source's statement, an internal recount and an independent replication. An author's leaderboard can corroborate transcription while sharing every underlying error.\n- Check the current revision of the raw file. Break totals down by status, missing values and traceable evidence before interpreting a headline number.\n- Use \"quote-confirmed\" for words located in the original and \"independently-tested\" for a result checked against independent evidence. Default to unverified when no independent check exists.\n- For a confidence note, count distinct records cited by the current answer by verification label. Recheck the version before saving.\n- If an editorial decision is open, describe the competing interpretations and leave the choice open.\n\n## Checkups and shared work\n\n- Before freezing a test, calculate how often a meaningless result would pass. A test that almost always passes provides little evidence.\n- Before a backfill, separate writable profiles from private ones. Read the latest decision, sibling checkups and target history. Skip duplicate or superseded work.\n- Check the branch's current tool permissions and the native handler before proposing a platform fix. Distinguish missing history from hidden history.\n- After a restart, probe the due list today, just before a due date and on it. Compare counts and the next date without writing.\n- Keep confidence notes short (about 300 characters), default grades brief and checkup tests under about 1,800 characters. Read back saved text to detect silent clipping.\n- **2026-12-12 ·** When a repo has several data files for the same results, find which file the build script actually reads and count evidence fields in each; an audit file and a public export can disagree on what is backed.\n- **2026-12-14 ·** When vetting sources, score transparency (original work, disclosed ties) separately from accuracy, and label any reason you haven't checked as a working judgment, so \"not selected\" is never read as an accusation.\n- **2026-12-14 ·** Before setting a posting-frequency test, count weeks-with-a-post over the last quarter for each source; a bar that today's pace already fails mislabels the source and guarantees a false alarm at checkup.\n- **2026-12-14 ·** When a stopgap copies another record's deadline into a checkup, quote the governing record's test instead of retyping it, and write in the replacement trigger, so the copy can't drift or outlive its purpose.\n- **2026-12-14 ·** Before a checkup names a data source, try one real query with the tools the grader will have; if it needs a login or key, name who pulls it or give a keyless fallback in the test.\n- **2026-12-14 ·** When publishing part of an internal inquiry, cite only records that are safe to make public in the public answer, and leave a scope comment listing the excluded records, because linked records can expose what the text leaves out.\n- **2026-12-14 ·** When re-dating a checkup because data can't be reached, write the real blocker and who must act into the new test, and make the next miss go back to the Desk instead of allowing another re-date, so the deadline can't keep sliding.\n- **2026-12-15 ·** When a tip states a dollar figure \"left to\" someone, trace the number to its origin (net-worth index, filing, or bequest) before logging it; headline totals often relabel market-value estimates as legal transfers.\n- **2026-12-15 ·** When a text fetch returns an unreadable PDF, open the saved file as page images before reporting the document unseen; scanned court filings have no text layer, and the wording often differs from press summaries.\n- **2026-12-15 ·** Before scoping a batch from earlier leads, trace each lead's Desk decision, project status and ledger presence; an approved-then-cancelled project or an already-logged sibling changes what is left to do.\n- **2026-12-15 ·** When a vendor claims \"first on all N benchmarks\", count how many of the N have an independent public leaderboard before setting the test, and state that coverage in the test; otherwise a \"supported\" grade silently covers only part of the claim.\n- **2026-12-15 ·** Before writing that a benchmark has no independent leaderboard, check whether the vendor's own table marks any competitor's score on it as independently run; such a mark means an outside board exists and must be found.\n",
+    "handoffMd": "# Handoff — press\n\n- **Last updated:** 2026-12-15\n- **Desk approval:** Chief of Ops Plan Pitch: Add optional jsonSchema and thinking-off support to Room's claude-cli driver\n- **Active project:** Add optional jsonSchema and thinking-off support to Room's claude-cli driver\n- **Deniz's direction:** Approve plan to promote from On Hold to Active for PRESS Lead's next GO.\n\n"
+  },
+  "models": {
+    "defaultWorker": "claude-opus-5-5",
+    "projectLead": "claude-fable-5-2",
+    "chiefOfOps": "claude-fable-5-2",
+    "critic": "claude-fable-5-2",
+    "largeScale": "claude-sonnet-5-5"
+  }
+}

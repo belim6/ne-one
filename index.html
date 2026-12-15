@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NE·ONE — AI R&D Workbench & Agent Operating System (Deniz Yüksel)</title>
+  <meta name="description" content="Read-only interactive showcase of NE·ONE: Deniz Yüksel's solo-built AI R&D workbench with 5 autonomous departments, preregistered benchmarks, independent Critic verification, and real run replays.">
+  <script>
+    // Theme: a stored toggle choice wins; otherwise follow the browser's light/dark setting.
+    (function () {
+      var stored = null;
+      try { stored = localStorage.getItem('neone-theme'); } catch (e) {}
+      var dark = stored === 'dark' || (stored !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand-group">
+        <div class="brand-title-row">
+          <span class="brand-mark" id="company-name">NE·ONE</span>
+          <span class="other-office" aria-label="Read-only public showcase">SHOWCASE</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Workspace navigation">
+        <button class="nav-tab active" data-view="home" role="tab" aria-selected="true">Home</button>
+        <button class="nav-tab" data-view="desk" role="tab" aria-selected="false">Desk <span class="nav-count" id="nav-desk-count">0</span></button>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <button class="nav-tab" data-view="lab" role="tab" aria-selected="false">Lab</button>
+        <button class="nav-tab" data-view="press" role="tab" aria-selected="false">Press</button>
+        <button class="nav-tab" data-view="studio" role="tab" aria-selected="false">Studio</button>
+        <button class="nav-tab" data-view="room" role="tab" aria-selected="false">Room</button>
+        <button class="nav-tab" data-view="design" role="tab" aria-selected="false">Design</button>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <button class="nav-tab" data-view="weeks" role="tab" aria-selected="false">Weeks</button>
+        <button class="nav-tab" data-view="ledger" role="tab" aria-selected="false">Ledger</button>
+        <button class="nav-tab" data-view="org" role="tab" aria-selected="false">Org</button>
+      </nav>
+
+      <div class="header-actions">
+        <button id="btn-public" class="pill-btn public-on" title="Toggle Public Safe / Local Full mode">
+          <span class="shield-dot"></span>
+          <span id="public-label">Public Safe</span>
+        </button>
+        <button id="btn-theme" class="icon-btn" title="Toggle Light / Dark theme" aria-label="Toggle theme">◐</button>
+        <button id="btn-refresh" class="icon-btn" title="Reload lab records" aria-label="Refresh">↻</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell" id="app-root">
+    <section id="view-home" class="view"><div id="return"></div><div id="home-work"></div></section>
+    <section id="view-desk" class="view" hidden></section>
+    <section id="view-lab" class="view" hidden></section>
+    <section id="view-press" class="view" hidden></section>
+    <section id="view-studio" class="view" hidden></section>
+    <section id="view-room" class="view" hidden></section>
+    <section id="view-design" class="view" hidden></section>
+    <section id="view-weeks" class="view" hidden></section>
+    <section id="view-ledger" class="view" hidden></section>
+    <section id="view-org" class="view" hidden></section>
+  </main>
+
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="evidence-drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-eyebrow" id="drawer-eyebrow">RECORD</div>
+        <h2 class="drawer-title" id="drawer-title">Details</h2>
+      </div>
+      <button id="drawer-close" class="icon-btn" aria-label="Close">✕</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <div id="focus-modal-backdrop" class="drawer-backdrop" hidden></div>
+  <div id="focus-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="focus-modal-title" hidden>
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-eyebrow">WEEKLY FOCUS</div>
+        <h2 class="drawer-title" id="focus-modal-title">Edit Mode &amp; Focus</h2>
+      </div>
+      <button id="focus-modal-close" class="icon-btn" aria-label="Close">✕</button>
+    </div>
+    <form id="focus-form" class="modal-form">
+      <label class="field-label">
+        Mode
+        <select id="focus-mode-input" class="field-input">
+          <option value="directed">Directed Week</option>
+          <option value="spare-quota">Spare-Quota / Vacation Mode</option>
+        </select>
+      </label>
+      <label class="field-label">
+        Weekly Focus
+        <input id="focus-headline-input" class="field-input" type="text" maxlength="180" required>
+      </label>
+      <label class="field-label">
+        Note
+        <textarea id="focus-subline-input" class="field-input" rows="3" maxlength="320"></textarea>
+      </label>
+      <div class="modal-actions">
+        <button type="button" id="focus-cancel" class="btn-secondary">Cancel</button>
+        <button type="submit" class="btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="intake-modal-backdrop" class="drawer-backdrop" hidden></div>
+  <div id="intake-modal" class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="intake-modal-title" hidden>
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-eyebrow">CHIEF OF OPS · INTAKE BEFORE PLAN PITCH</div>
+        <h2 class="drawer-title" id="intake-modal-title">Clarify before I sketch the plan</h2>
+      </div>
+      <button id="intake-modal-close" class="icon-btn" aria-label="Close">✕</button>
+    </div>
+    <div id="intake-chat-lead" class="intake-lead"></div>
+    <form id="intake-form" class="modal-form">
+      <input type="hidden" id="intake-idea-id">
+      <label class="field-label">
+        1. Which goal does this project belong to?
+        <select id="intake-goal-input" class="field-input"></select>
+      </label>
+      <label class="field-label">
+        2. Shared Purpose (pick a past purpose or type a new one)
+        <input id="intake-purpose-input" class="field-input" type="text" maxlength="80" list="purpose-options" placeholder="e.g., Model Steerability">
+        <div id="intake-purpose-picks" class="purpose-picks"></div>
+      </label>
+      <datalist id="purpose-options"></datalist>
+      <label class="field-label">
+        Horizon
+        <select id="intake-cadence-input" class="field-input">
+          <option value="sprint">Sprint — finish &amp; archive to Ledger</option>
+          <option value="long_term">Long-Term Watch — sleep at 0 tokens between check-ins</option>
+        </select>
+      </label>
+      <div id="intake-watch-fields" class="watch-subbox" hidden>
+        <div class="watch-subgrid">
+          <label class="field-label">
+            Wake trigger
+            <select id="intake-watch-trigger" class="field-input">
+              <option value="date">On a specific date</option>
+              <option value="cadence">Recurring cadence</option>
+              <option value="event">Event / manual wake</option>
+            </select>
+          </label>
+          <label class="field-label" id="intake-watch-date-wrap">
+            Next check-in date
+            <input id="intake-watch-date" class="field-input" type="date">
+          </label>
+          <label class="field-label" id="intake-watch-interval-wrap" hidden>
+            Repeat every (days)
+            <input id="intake-watch-interval" class="field-input" type="number" min="1" max="365" value="30">
+          </label>
+        </div>
+        <label class="field-label">
+          What should wake it / what are we watching for?
+          <input id="intake-watch-condition" class="field-input" type="text" maxlength="220" placeholder="e.g., Berkshire 2027 proxy, court docket PR 26-1950, or next Claude model drop">
+        </label>
+      </div>
+      <label class="field-label">
+        3. Depends on an existing project finishing first? (optional)
+        <select id="intake-depends-input" class="field-input">
+          <option value="">None — can start immediately in parallel</option>
+        </select>
+      </label>
+      <label class="field-label">
+        4. General description / brief (optional — spaces &amp; new lines preserved)
+        <textarea id="intake-description-input" class="field-input smart-textarea" rows="3" maxlength="1600" placeholder="Context, angle, or what you want explored… (Enter adds a new line)"></textarea>
+      </label>
+      <label class="field-label">
+        5. What concrete artifact should come back to you?
+        <input id="intake-outcome-input" class="field-input" type="text" maxlength="260" placeholder="e.g., A 20-case comparison table with costs and failure modes" required>
+      </label>
+      <label class="field-label">
+        6. Any cap or hard constraint? (quota, time, no mock data, etc.)
+        <input id="intake-constraint-input" class="field-input" type="text" maxlength="200" placeholder="e.g., Real data only, stop after 30 min or 500k tokens">
+      </label>
+      <label class="field-label">
+        7. Visibility target?
+        <select id="intake-audience-input" class="field-input">
+          <option value="Internal first, public once verified">Internal first, public once verified</option>
+          <option value="Internal only">Internal only</option>
+          <option value="Public / shareable from day one">Public / shareable from day one</option>
+        </select>
+      </label>
+      <div class="modal-actions">
+        <button type="button" id="intake-cancel" class="btn-secondary">Later</button>
+        <button type="submit" class="btn-primary">Stage On Hold &amp; Pitch to Desk →</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="false"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span><strong>NE·ONE</strong> · Built by Deniz Yüksel · Viewing-only public showcase (not the live interactive app), synced from real local runs</span>
+      <span class="mono-muted">Privacy-audited static build · zero live keys or private records included</span>
+    </div>
+  </footer>
+
+  <script>window.__NEONE_STATIC__ = true;</script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

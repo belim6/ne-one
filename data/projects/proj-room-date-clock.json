@@ -1,0 +1,95 @@
+{
+  "project": {
+    "id": "proj-room-date-clock",
+    "title": "Date Room prompt-style & long-horizon drift comparison",
+    "branch": "room",
+    "goalId": "prompt-style-comparisons",
+    "status": "on_hold",
+    "modelProfile": "largeScale",
+    "summary": "Compare realistic texting prompt styles over 600 turns with realistic time gaps.",
+    "nextAction": "Keep queued behind Experiment 7 for the next Spare-Quota cycle.",
+    "workingLoop": [
+      {
+        "id": "step-1",
+        "label": "Merge time-passing clock branch",
+        "owner": "Room Worker",
+        "status": "done",
+        "note": "192/192 unit tests passing on branch."
+      },
+      {
+        "id": "step-2",
+        "label": "Finalize 2-style comparison plan",
+        "owner": "Project Lead",
+        "status": "queued",
+        "note": "Approved on Desk by Deniz — Keep queued behind Experiment 7 for the next Spare-Quota cycle."
+      },
+      {
+        "id": "step-3",
+        "label": "Run bounded simulation trials",
+        "owner": "Room Worker",
+        "status": "pending",
+        "note": "Sonnet 5.5 for high turn volume."
+      },
+      {
+        "id": "step-4",
+        "label": "Blind read & Cool-Down",
+        "owner": "Critic",
+        "status": "pending",
+        "note": "Keep keys sealed until Deniz reads blind."
+      }
+    ],
+    "createdAt": "2026-12-08",
+    "purpose": "Long-Horizon Simulation",
+    "dependsOn": [
+      "proj-rostock-bench"
+    ],
+    "linkedProjects": [],
+    "kind": "project"
+  },
+  "liveState": {
+    "state": "idle",
+    "paused": false,
+    "tokensUsed": 0,
+    "agents": [],
+    "activityLog": []
+  },
+  "projectTokensTotal": 0,
+  "thread": {
+    "projectId": "proj-room-date-clock",
+    "messages": [
+      {
+        "id": "msg-mxfvdozd-ca34",
+        "at": "2026-12-09T08:32:06.841Z",
+        "sender": "Deniz",
+        "role": "Founder",
+        "text": "Approved Desk item: Merge Date Room time-passing clock and review 600-message plan\n\nRecommendation accepted: Keep queued behind Experiment 7 for the next Spare-Quota cycle."
+      },
+      {
+        "id": "msg-mxg08egh-2e83",
+        "at": "2026-12-09T10:47:58.007Z",
+        "sender": "Deniz",
+        "role": "Founder",
+        "text": "can you tell me where we're at in this project? there should be some serious gaps between current standing and goal since this is an inherited ancient project"
+      },
+      {
+        "id": "msg-mxg09fwx-c61b",
+        "at": "2026-12-09T10:48:46.545Z",
+        "sender": "Project Lead (claude-fable-5-2)",
+        "role": "lead",
+        "text": "**Short version:** the prompt-style half finished on 2026-10-20, the long-horizon half has not run a single message, and the working loop on the Desk doesn't match what's on disk.\n\n**What exists**\n- **Prompt-style comparison:** done. v1 is the frozen baseline (your \"v1 all the way\", critic GO), scoped to one checkpoint and to ultrafast.\n- **Long-run plan:** `work/date-room/date-room-long-runs-plan.md`, 2 rooms × 300 messages, driver and measure scripts written and tested on a keyless demo instance. Its status is still \"ON HOLD for the time mechanism\", dated 2026-10-27.\n- **Clock spec:** your 12-gap Jev mechanism, revised after the critic's \"go with changes\" on 2026-11-03.\n- **Clock code:** one commit on `claude/quizzical-euler-0b96ba`, dated 2026-11-04.\n- **Runs:** none. `long-runs/` holds only the checkpoint file.\n\n**Gaps against the loop**\n1. **Step 1 is marked done but the clock is not merged.** The commit is on no branch but its own, and `main` has no `clock.ts`. I did not rerun the 192/192 test count.\n2. **The merge is not clean to do today.** `main` has 23 uncommitted files, including `tests/workbench.test.ts` and `src/workbench/generation.ts`; the branch touches that same test file and `engine.ts`.\n3. **Step 2's \"2-style comparison plan\" has no file behind it.** The plan on disk has one style (v1) in two identical rooms, differing only by sampling. Nothing on disk describes a second style arm.\n4. **The plan was never revised for the clock.** The critic's numbers (598 gap decisions, 658-attempt cap, about 1.46× input tokens) are not in it, the driver still stops on any non-character message, and the run's critic packet was never sent.\n5. **Step 3 says Sonnet 5.5; the baseline is frozen on ultrafast.** Switching the model breaks the plan's byte-for-byte fingerprint check and makes it a different experiment.\n6. **Step 4 assumes a blind read; the plan says none** unless a decision comes out of it.\n7. **The queue blocker is itself frozen.** Experiment 7 has been on hold since 2026-12-04 \"until further notice\", so \"queued behind Experiment 7\" currently means indefinitely.\n\nThe Room server on `:4317` is also unreachable right now, so I couldn't check the workbench's own experiment records; everything above is from the repo.\n\n**Proposed loop**\n1. Commit or park the dirty `main` tree, then merge the clock branch and run `npm run test:workbench` and `npx tsc --noEmit`.\n2. Revise the long-run plan with the clock inputs and the critic's caps, then send the critic the spend-and-stops packet.\n3. Run segment 1 (2 × 100 messages) on ultrafast under your spend cap, after a reviewer check of the driver.\n4. You decide on continuing to 300; a blind read only if a decision hangs on it.\n\n**Decisions for you**\n- **One style or two?** A second style arm doubles the run and needs a second frozen template; I'd keep v1 only, since the style question is already answered.\n- **Ultrafast or Sonnet 5.5?** I'd stay on ultrafast to keep the frozen baseline; Sonnet would be a separate, later arm.\n- **Still wait behind Experiment 7?** Steps 1 and 2 cost nothing and could go now; only step 3 spends.",
+        "tokens": 204659
+      }
+    ]
+  },
+  "memory": {
+    "playbookMd": "# Playbook — Room (≤ 150 lines)\n\nDistilled lessons only.\n\n- **2026-10-20 · Detailed register prompts beat short prompts for natural voice:** Cut defective texting replies from 12–18% to 0–7% and eliminated em-dashes (33–70% → 0%).\n- **2026-10-27 · Always run negative/false-positive calibrations on triggers:** The agreement-based location trigger passed on clear cases but failed 7/47 false openings and was parked before shipping.\n- **2026-10-28 · Gate on the concrete proposal, not vague turn state:** Direct state-based Jev gates inverted (`ρ = −0.495 / −0.423`), while gating on the spirit's own proposed whisper reached `AUC 0.874`.\n- **2026-12-08 · Never open `[private-keys]` or `[private-data]` in public dashboards:** Keep blind keys and raw transcripts sealed.\n",
+    "handoffMd": "# Handoff — room\n\n- **Last updated:** 2026-12-15\n- **Desk approval:** Approve one live claude-cli test call for the new structured-output and thinking-off settings\n- **Active project:** Add optional jsonSchema and thinking-off support to Room's claude-cli driver\n- **Deniz's direction:** Approve a single subscription call on a throwaway data directory, after a reviewer reads the diff, before this is committed or deployed to stable.\n\n"
+  },
+  "models": {
+    "defaultWorker": "claude-opus-5-5",
+    "projectLead": "claude-fable-5-2",
+    "chiefOfOps": "claude-fable-5-2",
+    "critic": "claude-fable-5-2",
+    "largeScale": "claude-sonnet-5-5"
+  }
+}

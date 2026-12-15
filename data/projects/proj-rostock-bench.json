@@ -1,0 +1,104 @@
+{
+  "project": {
+    "id": "proj-rostock-bench",
+    "title": "Rostock civic ticket routing benchmark (LLMs vs. kNN-3)",
+    "branch": "lab",
+    "goalId": "benchmarking",
+    "status": "on_hold",
+    "modelProfile": "largeScale",
+    "summary": "Compare Sonnet & Opus against simple lookup and geographic kNN-3 baselines on real Rostock open data.",
+    "nextAction": "Opus H: 50/89   Sonnet H: 43/89    Opus E: 168/200  Sonnet E: 160/200. knn H: 0/89 ??\nH1: 5/10  H2:5/10",
+    "workingLoop": [
+      {
+        "id": "step-1",
+        "label": "Lock dataset & non-LLM baselines",
+        "owner": "Lab Worker",
+        "status": "done",
+        "note": "289 fresh reports hashed; lookup & kNN-3 locked."
+      },
+      {
+        "id": "step-2",
+        "label": "Patch reading rules A1–A3 (Checker)",
+        "owner": "Project Lead",
+        "status": "queued",
+        "note": "Deniz on Desk: Opus H: 50/89   Sonnet H: 43/89    Opus E: 168/200  Sonnet E: 160/200. knn H: 0/89 ??\nH1: 5/10  H2:5/10"
+      },
+      {
+        "id": "step-3",
+        "label": "Run 3 replicates (Sonnet & Opus)",
+        "owner": "Lab Worker",
+        "status": "pending",
+        "note": "Subscription tokens within Appetite cap."
+      },
+      {
+        "id": "step-4",
+        "label": "Critic audit & Cool-Down retro",
+        "owner": "Critic",
+        "status": "pending",
+        "note": "Verify leakage, counts, and update PLAYBOOK.md."
+      }
+    ],
+    "createdAt": "2026-12-08",
+    "purpose": "Real-Data Evaluation Benchmarks",
+    "dependsOn": [],
+    "linkedProjects": [
+      "proj-mxfcgznx",
+      "proj-mxfcgmut"
+    ],
+    "kind": "project"
+  },
+  "liveState": {
+    "state": "idle",
+    "paused": false,
+    "tokensUsed": 335518,
+    "agents": [],
+    "activityLog": []
+  },
+  "projectTokensTotal": 335518,
+  "thread": {
+    "projectId": "proj-rostock-bench",
+    "messages": [
+      {
+        "id": "msg-desk-exp7-approved",
+        "at": "2026-12-08T19:58:07.475Z",
+        "sender": "Deniz",
+        "role": "Founder",
+        "text": "Approved Desk item: Resolve Checker reading rules (A1–A3) and place blind bets for Experiment 7\nRecommendation: Fix A1–A3 in the plan, record blind bets first, then authorize 3 replicates within the 140-call cap."
+      },
+      {
+        "id": "msg-mxf7rb32-8775",
+        "at": "2026-12-08T21:30:51.230Z",
+        "sender": "Project Lead (claude-fable-5-2)",
+        "role": "blocked",
+        "text": "[Step: Patch reading rules A1–A3 (Checker)]\nVERDICT: NEEDS_INPUT\n\nThe reading rule is patched for A1–A3 in the Experiment 7 plan, but the run is not authorised: both blind bets are still empty and Deniz's must come first. No model call, no free check, no score sheet opened, kit untouched; nothing spent of the 140-call / 1.5M-token cap.\n\n**File changed:** `Experiment Station/experiments/experiment-7-office-routing-full-test.md` (only this file; no commit made).\n\n## What Deniz needs to do\n\n1. **Place the seven blind bets**, given directly, before anyone else's:\n   - Opus right on H, out of 89\n   - Sonnet right on H, out of 89\n   - Opus right on E, out of 200\n   - Sonnet right on E, out of 200\n   - kNN-3 right on H, out of 89\n   - H1 held? out of 10\n   - H2 held? out of 10\n2. **Accept or change two choices I made in the patch** (below). They affect what \"held\" means, so they should be settled before you bet.\n\nThe Lead's bets go in after yours, without seeing yours. Step 3 (the replicates) must not start until both columns are filled.\n\n## The patch\n\n- **A1 (H1 turns on which 200 easy reports were drawn):** I took the Checker's second option. E stays at 200 and H1 carries an exact 95% interval for the draw.\n  - Held: median pool estimate is 920 or more and the interval's lower end is above 910.\n  - Not held: median is 910 or less and the upper end is below 920.\n  - Inconclusive: everything else.\n  - Scoring all 882 easy reports was ruled out because it needs 196 calls, over the cap.\n- **A2 (undefined terms):**\n  - Run *r* is the *r*-th scored reply of every batch, in call order.\n  - The probe's 40 enter as the model's mean right count over Part 1's claude-cli runs only.\n  - Nothing is rounded before comparing with 910 and 920.\n  - After a top-up, the median of 6 is the mean of the middle two, and H2's \"all 3 runs\" becomes all 6.\n  - Nothing is read until every batch has 3 scored replies per model (this also answers the Checker's B7).\n- **A3 (H2's two lines disagreed):** the admission line now matches the reading rule. H2 is wrong only if kNN-3 is level or ahead; a lead of 1 to 4, or 5 or more with one run level or behind, is inconclusive.\n- **Record:** the original wording of all three changed lines is kept verbatim in the plan's log, and the hold banner now reads \"lifted in part\".\n\n## Choices that are mine, for you to confirm\n\n- **H1 will likely read inconclusive.** The plan now says so before the bets. The Checker's figure: the draw alone moves the pool estimate by about ±11 reports, against a band of 10 between held and not held. The plan also says no top-up is asked for on H1's account alone, since more runs of the same 200 reports don't narrow the interval.\n- **For the bets, inconclusive counts as not held.** I added this line to the Predictions section so a bet \"out of 10\" has one meaning. It was not in the Checker's note.\n\n## Still open\n\n- **Checker reread:** the Checker has not reviewed the patch. I could not request it from this branch (only file tools were allowed). The hypergeometric interval wording is the part most worth a second pair of eyes.\n- **B1–B6 of the Checker's note:** untouched, as out of this step's scope. Three matter before any call:\n  - B1: Part 1 mixes harnesses.\n  - B2/B3: the free check's findings need writing into the plan.\n  - B4: the free check's two replies must stay unscored and unread.\n- **Project artifacts directory:** `[local-path]` did not exist when I looked, so I read nothing from it.\n\nDESK_PITCH: Place blind bets for Experiment 7 (reading rule now patched) | A1–A3 are fixed in the plan: H1 carries a 95% interval for the 200-report draw and is likely to read inconclusive; H2's two lines now agree. Both bet columns are empty and no call has been made. | Deniz gives the seven bets directly and confirms that inconclusive counts as not held for the bet; then the Lead bets blind, the Checker rereads the patch, and the 3 replicates start within the 140-call cap.\n\nLesson for PLAYBOOK.md: 2026-12-08 · When a pool estimate reweights a sample (here 882/200 = 4.41 pool reports per miss), write the sampling interval into the reading rule before bets — replicates measure call noise, not draw noise, and a top-up cannot fix it.",
+        "tokens": 132986
+      },
+      {
+        "id": "msg-mxf84qng-84db",
+        "at": "2026-12-08T21:41:17.932Z",
+        "sender": "Project Lead (claude-fable-5-2)",
+        "role": "worker",
+        "text": "[Step: Patch reading rules A1–A3 (Checker)]\nVERDICT: NEEDS_INPUT\n\nThe A1–A3 patch is in the Experiment 7 plan, but the run cannot start until Deniz places his 7 blind bets and confirms that \"inconclusive\" counts as \"not held\" for the bet. No model call, no free check, no score sheet opened, and the kit is untouched.\n\n## What I need from Deniz\n\n1. **Seven blind bets**, given directly, before the Lead writes its own:\n   - Opus, hard set H, right out of 89\n   - Sonnet, hard set H, right out of 89\n   - Opus, easy set E, right out of 200\n   - Sonnet, easy set E, right out of 200\n   - kNN-3, hard set H, right out of 89\n   - H1 held? Bet out of 10\n   - H2 held? Bet out of 10\n2. **Confirm or change:** inconclusive counts as \"not held\" when scoring the two \"held?\" bets. The plan currently says it does, and also says H1 is likely to read inconclusive on this sample.\n3. **Authorisation of the 3 replicates** within the existing cap of 140 calls / 1.5M tokens, once both sets of bets are in.\n\n## State of the patch\n\nFile: `Experiment Station/experiments/experiment-7-office-routing-full-test.md`\n\nI read the patch against the Checker's note (`team/notes/2026-12-04-1808-checker-to-station-lead-experiment-7-plan-and-kit-review.md`) and it covers all three points:\n\n- **A1 (H1 can flip on the draw of 200):** the plan takes the Checker's second way out. E stays at 200 and H1 carries an exact 95% hypergeometric interval for the draw.\n  - Held: median pool estimate is 920 or more and the lower bound is above 910.\n  - Not held: median is 910 or less and the upper bound is below 920.\n  - Inconclusive: everything else.\n  - Scoring all 882 easy reports was rejected because it needs 70 more calls (196 total), over the cap.\n- **A2 (median run undefined):** all four of the Checker's lines are now written.\n  - Run *r* is the *r*-th scored reply of every batch in call order.\n  - The probe's 40 enter as the mean over Part 1's claude-cli runs only.\n  - Nothing is rounded before comparison with 910 and 920.\n  - The median of 6 after a top-up is the mean of the two middle values.\n  - Nothing is read until all 15 batches have 3 scored replies per model.\n- **A3 (H2 admission line disagreed with the reading rule):** the admission line now matches. H2 is wrong only if kNN-3 is level or ahead; a lead of 1 to 4, or 5 or more with one run level or behind, is inconclusive.\n\nThe first wording of H1 and H2 is kept in the plan's log.\n\n## One edit I made this pass\n\nThe Predictions section said \"Counts are for the median run\", which was ambiguous because H1 and H2 take their medians separately. It now reads:\n\n- Each count row is scored against the middle of that count's own three values over runs 1 to 3, each row on its own.\n- kNN-3's count on H is one fixed number.\n- A top-up doesn't change the count rows; the two \"held?\" rows follow the reading rule's final verdict.\n\nThis was done before any bet, is logged in the plan under 8 Dec, and leaves the reading rule and hypotheses unchanged.\n\n## Still open\n\n- **The Checker has not reread the patch**, nor my Predictions edit. This branch only has file tools, so I could not send it; it should happen before the hypotheses lock.\n- **The Checker's B points are still open** (the plan's log says B1–B6; B7 is answered by the A2 patch). Three of them matter before the run:\n  - B1: Part 1's \"10 runs\" mixes the OpenGateway run with 9 claude-cli runs.\n  - B2/B3: thinking default, output limit and CLI version are unknown until the free check, as is whether the harness sends more than the prompt.\n  - B4: the free check's two replies to hard batch 04 must stay unscored and unread.\n- **The artifacts directory** `[local-path]` does not exist yet; I worked from the plan and the Checker's note directly.\n\nDESK_PITCH: Place 7 blind bets for Experiment 7 | A1–A3 are patched in the plan; the bet table is empty and the run is not authorised. H1 is likely to read inconclusive on 200 easy reports. | Give the 7 bets directly, confirm inconclusive counts as not held, then authorise 3 replicates within 140 calls / 1.5M tokens after the Checker rereads the patch.\n\nLesson for PLAYBOOK.md: 2026-12-08 · Define what each blind-bet row is scored against (which run, which median, before or after a top-up) in the same patch as the reading rule; \"the median run\" is ambiguous when two hypotheses take separate medians.",
+        "tokens": 202532
+      },
+      {
+        "id": "msg-mxfvps9t-d168",
+        "at": "2026-12-09T08:41:30.977Z",
+        "sender": "Deniz",
+        "role": "Founder",
+        "text": "Approved Desk item: Place 7 blind bets for Experiment 7\n\nDeniz's direction / inputs:\nOpus H: 50/89   Sonnet H: 43/89    Opus E: 168/200  Sonnet E: 160/200. knn H: 0/89 ??\nH1: 5/10  H2:5/10"
+      }
+    ]
+  },
+  "memory": {
+    "playbookMd": "# Playbook — Lab (≤ 150 lines)\n\nDistilled lessons only. Never dump raw logs here. When approaching 150 lines, merge or drop weaker rules.\n\n- **2026-12-12 · Inspectable ranking experiments.** All Room and conversation-history trials must use Room’s native experiment runner. Require native trial and attempt IDs. Only for separately authorized standalone rankings, keep Station as the record. Save exact submitted prompts in a kit (bands, blocks with block, arm_order, prompts), hash each prompt at call time and retain each raw reply, argv without secrets, model usage, timing and tokens as in scripts/call-mudhoney-mention.mjs. Use block-N-arm as Station prompt ID. After recording results, and again after audit, run `node ../LOVEME/scripts/room-trials.mjs experiment-N proj-ID Target kit.json output-directory` from Experiment Station with the actual IDs and paths. Verify the logs in Room and link them in the report. Report missing evidence explicitly. Never rerun to fill gaps or export secrets.\n\n- **2026-11-23 · Measure bytes/token before sizing long-context arms:** Real filler averaged 4.73 bytes/token (not 4.0) and `codex exec` rejects single inputs > 1,048,576 chars. Always calibrate before running scored trials.\n- **2026-11-23 · Check cumulative thread usage reporting:** Multi-turn CLI resumes can report cumulative token totals per turn—never sum them blindly or token counts double-count.\n- **2026-11-24 · Avoid ceiling tasks:** If the baseline/empty-context arm scores 20/20, the benchmark cannot separate models or context lengths. Pilot difficulty first.\n- **2026-11-29 · Always run a boring non-LLM baseline first:** On Rostock civic ticket routing, a 30-line geographic kNN-3 baseline tied Opus 5.5 (19/20 random, 9/20 hard) without reading any text.\n- **2026-12-04 · Lock reading rules before blind bets:** Checker review catches ambiguous verdict rules before any quota is spent.\n- **2026-12-08 ·** 2026-12-08 · Define what each blind-bet row is scored against (which run, which median, before or after a top-up) in the same patch as the reading rule; \"the median run\" is ambiguous when two hypotheses take separate med\n- **2026-12-08 ·** 2026-12-09 · Station MCP \"reads\" are not read-only: get_status and compare_runs each append a tool_call audit record to the live journal (and may expire overdue runs); for a truly zero-write look, read the dashboard or t\n- **2026-12-08 ·** 2026-12-09 · Before pitching a Station change, check it against docs/station-spec.md as well as CLAUDE.md: read journalling is specified (\"Every tool call is logged as an event\"), so the bug was the readOnlyHint annotati\n- **2026-12-08 ·** 2026-12-09 · To measure Station tool output with zero live writes, copy station.jsonl to a scratch folder under the app root (Station refuses data dirs outside it, so os.tmpdir() fails), run Station on the copy, then del\n- **2026-12-12 ·** Before trusting a scorer, run it on prompt-independent baselines (expect zero effect) and on a planted effect with one corrupted reply; it should detect the effect and turn comparisons using the corrupted reply inconclusive rather than score them.\n- **2026-12-12 ·** When Deniz bets in a different unit than the plan's reading rule (effect sizes vs held/not-held odds), relay the bets verbatim, pre-register how they're scored, and still ask for the 0–10 bet per hypothesis the Station requires; never convert their numbers into confidence for them.\n- **2026-12-12 ·** Compare input tokens with the prompt's length before calling a system prompt empty; a CLI can add hundreds of unseen tokens. If it does, record that as a limit and store the full text the model received.\n- **2026-12-12 ·** Before registering a plan with a comparison-only version, check that Station's verdict check can record it. \"held\" and \"not held\" need the primary measure on every version, so give that version a measure or leave it out of the plan's version list.\n- **2026-12-12 ·** For a single-change rerun, build the new kit from the old locked kit, check the old kit's hash, and confirm that undoing the change gives back each old prompt exactly. That proves only one thing changed, and each round can be paired with the old run.\n- **2026-12-12 ·** Before recording a held or not-held verdict for a design with one call per block and arm, file each call as its own scoring group in Station. Otherwise Station refuses the verdict because every settings group has only one run.\n- **2026-12-13 ·** Before a write-up calls a replayed conversation real, check the setup's design note turn by turn and state which turns are original, which were edited and which were written by hand.\n- **2026-12-14 ·** When every arm sits at the best or worst possible score, report \"no measurable difference under a ceiling\", not \"the manipulated factor doesn't matter\"; and keep claims about what was changed in the prompt separate from claims about the model's motives.\n- **2026-12-15 ·** If a batch recorder fails, confirm in the Station summary that it wrote nothing before falling back to start_run and record_outcome per trial, then check Station's token total against the evidence file before recording a verdict.\n- **2026-12-15 ·** When scoring one item's rank across prompt versions, also compare the full orderings. If the other items reorder towards the user's stated taste, the model changed whose criterion it applies, and the target's rank shift is not evidence about its own judgement.\n",
+    "handoffMd": "# Handoff — lab\n\n- **Last updated:** 2026-12-15\n- **Desk approval:** Blocked: Authorize 10-passage pilot for Experiment 5 (binary pass/fail vs. 1–5 LLM judge)\n- **Active project:** Authorize 10-passage pilot for Experiment 5 (binary pass/fail vs. 1–5 LLM judge)\n- **Deniz's direction:** build the harness inside room, you are authorized to use it\n\n"
+  },
+  "models": {
+    "defaultWorker": "claude-opus-5-5",
+    "projectLead": "claude-fable-5-2",
+    "chiefOfOps": "claude-fable-5-2",
+    "critic": "claude-fable-5-2",
+    "largeScale": "claude-sonnet-5-5"
+  }
+}

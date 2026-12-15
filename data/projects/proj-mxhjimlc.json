@@ -1,0 +1,120 @@
+{
+  "project": {
+    "id": "proj-mxhjimlc",
+    "title": "Backfill checkups on the other 22 claims",
+    "branch": "press",
+    "kind": "project",
+    "purpose": "Platform Upgrades (Station, Worldview & Design)",
+    "goalId": "frontier-ai-research",
+    "status": "completed",
+    "modelProfile": "defaultWorker",
+    "summary": "Only claim f6fbca5f has a checkup, so the due list shows one claim on 2027-03-09 and nothing else. The other 22 claims still keep any re-check date in free text, or have none.",
+    "nextAction": "accept re-date",
+    "workingLoop": [
+      {
+        "id": "step-1",
+        "label": "Scope & inspect baseline / code",
+        "owner": "Project Lead",
+        "status": "done",
+        "note": "Scoping is complete: of the 22 claims without a checkup, only 1 states its own date and test and is ready for set_checkup; I set nothing in this step and made no writes to Living Worldview. The other 21 break down as follows (1 + 1 + 4 +…"
+      },
+      {
+        "id": "step-2",
+        "label": "Implement approved work & verify",
+        "owner": "Press Worker",
+        "status": "done",
+        "note": "The two predictions due this month will now show up on the due lists, through a stopgap. Neither appeared on any list before. I added a checkup to each of the 4 explanation claims linked to those predictions. Each one uses the…"
+      },
+      {
+        "id": "step-3",
+        "label": "Independent Critic review",
+        "owner": "Critic",
+        "status": "done",
+        "note": "[internal topic hidden in Public Safe]"
+      },
+      {
+        "id": "step-4",
+        "label": "Cool-Down & Desk summary",
+        "owner": "Project Lead",
+        "status": "done",
+        "note": "The two predictions due this month now appear on the due lists, and the backfill is closed with 4 checkups set and 18 claims deliberately left without one. Before this project the lists showed a single claim on 2027-03-09 and nothing…"
+      },
+      {
+        "id": "step-5",
+        "label": "[internal topic hidden in Public Safe]",
+        "owner": "Press Worker",
+        "status": "done",
+        "note": "[internal topic hidden in Public Safe]"
+      }
+    ],
+    "createdAt": "2026-12-10",
+    "origin": {
+      "kind": "desk",
+      "projectId": "proj-mxfvtz0h",
+      "title": "Living Worldview: structured checkup fields on claims",
+      "at": "2026-12-09",
+      "deskId": "desk-mxganyo4-5230"
+    },
+    "completedAt": "2026-12-14"
+  },
+  "liveState": {
+    "state": "completed",
+    "paused": false,
+    "tokensUsed": 1892178,
+    "agents": [],
+    "activityLog": []
+  },
+  "projectTokensTotal": 1892178,
+  "thread": {
+    "projectId": "proj-mxhjimlc",
+    "messages": [
+      {
+        "id": "msg-mxhjimlf-436f",
+        "at": "2026-12-10T12:35:33.987Z",
+        "sender": "Deniz",
+        "role": "Founder",
+        "text": "Approved Desk item: Backfill checkups on the other 22 claims\n\nRecommendation accepted: Have Press go through the 22 claims, set a checkup with set_checkup where the reasoning already states a date and a test, and list the ones that have none for Deniz to decide."
+      },
+      {
+        "id": "msg-mxhk7lac-94dd",
+        "at": "2026-12-10T12:54:58.692Z",
+        "sender": "Deniz",
+        "role": "Founder",
+        "text": "Approved Desk item: Predictions never appear on the due list\n\nRecommendation accepted: Have the Worldview branch include active, unsuperseded predictions in list_due_checkups by their \"by\" date, or approve mirroring those dates onto the 4 linked explanation claims as a stopgap."
+      },
+      {
+        "id": "msg-mxhtmyki-a9e7",
+        "at": "2026-12-10T17:18:52.290Z",
+        "sender": "Press Worker (claude-opus-5-5)",
+        "role": "worker",
+        "text": "[Step: Implement approved work & verify]\nVERDICT: NEEDS_INPUT\n\nI made no writes this step. The one checkup I was told to set would clash with a decision you've already made, and Press can't do the code change that puts predictions on the due list.\n\n**1. Claim a661599f: not set, because it would undo your decision.**\nThe scoping step said to give a661599f its own checkup, using the 2027-03-09 test written in that claim's own reasoning. Before writing, I re-read the current state. The checkup on f6fbca5f was rewritten at 2026-12-10T15:55:07Z, after scoping was done, and its test now begins: \"One governing test (Chief Editor 2026-12-10; supersedes tests in 2986353c, a661599f; B tightened 2026-12-10).\"\n\nSo you have already ruled that a661599f's own test is replaced. Setting it now would cause two problems:\n- **Conflicting tests:** a661599f's test grades the \"125 of 140\" figure by a recount that applies the paper's Appendix A.1 exclusions. f6fbca5f's Part A grades the same quote by a cell-by-cell match of `results/leaderboard.csv` against Table 6. Their pass grades differ too: \"independently recounted\" or \"recountable from released files, vendor data\" versus \"recounted from author-released scores\".\n- **Duplicate entry:** the same re-check would show up twice on the 2027-03-09 due list, which is why scoping held back 2986353c.\n\nThat leaves none of the 22 claims ready to set. Scoping's earlier question about 2986353c, whether f6fbca5f's test means (a) AND (b), looks settled by the same rewrite, since the test is now split into Part A and Part B.\n\n**2. Predictions on the due list: approved, but it's a code change Press can't make.**\nI read `dueCheckups` in `lib/inquiry-engine.mjs` (lines 45–83). It still only lists active claim records that have a checkup date, so predictions don't appear. Press has no edit tools, so this has to go to the Worldview branch. The change would be to also list active, unsuperseded prediction records by their \"by\" date. I'd suggest returning a field that marks each row as a claim checkup or a prediction, but that's my suggestion, not something you approved.\n\nTwo sealed predictions come due before then and won't appear on any due list:\n- b22e04dd on 2026-12-21, Research Partner profile, inquiry 9c7ef14d\n- dff6783e on 2026-12-31, Claude profile, inquiry 16c732f6\n\nYour approval allowed the code fix \"or\" copying those dates onto the 4 linked claims as a stopgap. I didn't copy them, for two reasons:\n- The fix was the first choice, and if both happen, each re-check appears twice.\n- `set_checkup` can replace a checkup but can't remove one. Stopgap checkups would stay on the due list until someone replaces them.\n\n**Live state now (read-only)**\n- Research Partner due list, as of 2027-12-31: 1 entry (f6fbca5f, due 2027-03-09), next due date none. This is unchanged from scoping.\n- Claim a661599f is active and has no checkup.\n- The checkup on f6fbca5f was set at 2026-12-10T15:55:07Z.\n\n**Decisions for you**\n1. **a661599f:** leave it without a checkup (I recommend this, as f6fbca5f's test now covers it), or tell me to set it anyway as a second entry.\n2. **Predictions:** send the due-list change to the Worldview branch only, or also have me add stopgap checkups on the 4 linked claims (8e13cd58 and 5097e2a8 due 2026-12-21; c0a0f82a and 2726703e due 2026-12-31) now, using scoping's draft tests. If the code fix ships before 2026-12-21, no stopgap is needed.\n3. **The other groups** (6 claims with no date or test, 10 in your own profile): untouched, still waiting on you as listed in the scoping step.\n\nLiving Worldview IDs: inquiry 5443c235-c41b-4d7d-95a3-e95bd7d25590; records a661599f-938d-4b8e-b853-b57f1df13672 (no checkup) and f6fbca5f-c2be-47b9-8019-6f558a34931f (governing checkup). No records were created or changed.\n\n**Limits:** `get_inquiry` on 5443c235 was too large to return in one piece (205,000 characters). I read only the a661599f record (lines 730–774) and searched the rest for checkup fields: the only one is f6fbca5f's, with its history entries.\n\nLesson for PLAYBOOK.md: Before carrying out a scoped write, re-read the target and its sibling checkups; on 5443c235 the Chief Editor rewrote f6fbca5f's test to supersede a661599f's own test hours after scoping, which turned the scoping's only \"ready to set\" claim into a duplicate.",
+        "tokens": 244769
+      },
+      {
+        "id": "msg-mxnt6o5v-c915",
+        "at": "2026-12-14T21:52:49.364Z",
+        "sender": "Deniz",
+        "role": "Founder",
+        "text": "Approved Desk item: Needs input: Backfill checkups on the other 22 claims\n\nRecommendation accepted: Open the project drawer to inspect the full report, or type your decision here and click Approve & Send to unblock."
+      },
+      {
+        "id": "msg-mxnu260y-a6a0",
+        "at": "2026-12-14T22:17:18.851Z",
+        "sender": "Deniz",
+        "role": "Founder",
+        "text": "can you summarize the verdict and anything left to do here?"
+      }
+    ]
+  },
+  "memory": {
+    "playbookMd": "# Playbook — Press (≤ 150 lines)\n\nDistilled lessons only. Never dump raw logs here.\n\n- **2026-11-20 · Refusal discipline beats forced extraction:** Untestable rumors (e.g., anonymous stealth-model speculation) must return `0/0` claims rather than fabricated checkable criteria.\n- **2026-11-20 · Primary sources over echo blogs:** Check official model cards, regulatory filings, and direct announcements first; clearly separate circulation of a rumor from proof of its claim.\n- **2026-11-24 · Answer-first legibility:** Put a 2–5 sentence evidence-linked brief at the top so Deniz can read the current state in 10 seconds without clicking through raw notes.\n- **2026-12-08 · Firewall personal views:** Keep Deniz's `human` profile opinions out of public editorial digests and screen-share views.\n- **2026-12-08 · Direct quote vs. paraphrase:** Sort out verbatim quotes from reporter paraphrases before logging a claim; headlines often turn paraphrase into a firm-sounding quote.\n\n## Investigating a claim\n\n- Check the original page through the end, using offsets for long fetches. Look for supplementary links in the full text before reporting missing evidence.\n- Separate a source's statement, an internal recount and an independent replication. An author's leaderboard can corroborate transcription while sharing every underlying error.\n- Check the current revision of the raw file. Break totals down by status, missing values and traceable evidence before interpreting a headline number.\n- Use \"quote-confirmed\" for words located in the original and \"independently-tested\" for a result checked against independent evidence. Default to unverified when no independent check exists.\n- For a confidence note, count distinct records cited by the current answer by verification label. Recheck the version before saving.\n- If an editorial decision is open, describe the competing interpretations and leave the choice open.\n\n## Checkups and shared work\n\n- Before freezing a test, calculate how often a meaningless result would pass. A test that almost always passes provides little evidence.\n- Before a backfill, separate writable profiles from private ones. Read the latest decision, sibling checkups and target history. Skip duplicate or superseded work.\n- Check the branch's current tool permissions and the native handler before proposing a platform fix. Distinguish missing history from hidden history.\n- After a restart, probe the due list today, just before a due date and on it. Compare counts and the next date without writing.\n- Keep confidence notes short (about 300 characters), default grades brief and checkup tests under about 1,800 characters. Read back saved text to detect silent clipping.\n- **2026-12-12 ·** When a repo has several data files for the same results, find which file the build script actually reads and count evidence fields in each; an audit file and a public export can disagree on what is backed.\n- **2026-12-14 ·** When vetting sources, score transparency (original work, disclosed ties) separately from accuracy, and label any reason you haven't checked as a working judgment, so \"not selected\" is never read as an accusation.\n- **2026-12-14 ·** Before setting a posting-frequency test, count weeks-with-a-post over the last quarter for each source; a bar that today's pace already fails mislabels the source and guarantees a false alarm at checkup.\n- **2026-12-14 ·** When a stopgap copies another record's deadline into a checkup, quote the governing record's test instead of retyping it, and write in the replacement trigger, so the copy can't drift or outlive its purpose.\n- **2026-12-14 ·** Before a checkup names a data source, try one real query with the tools the grader will have; if it needs a login or key, name who pulls it or give a keyless fallback in the test.\n- **2026-12-14 ·** When publishing part of an internal inquiry, cite only records that are safe to make public in the public answer, and leave a scope comment listing the excluded records, because linked records can expose what the text leaves out.\n- **2026-12-14 ·** When re-dating a checkup because data can't be reached, write the real blocker and who must act into the new test, and make the next miss go back to the Desk instead of allowing another re-date, so the deadline can't keep sliding.\n- **2026-12-15 ·** When a tip states a dollar figure \"left to\" someone, trace the number to its origin (net-worth index, filing, or bequest) before logging it; headline totals often relabel market-value estimates as legal transfers.\n- **2026-12-15 ·** When a text fetch returns an unreadable PDF, open the saved file as page images before reporting the document unseen; scanned court filings have no text layer, and the wording often differs from press summaries.\n- **2026-12-15 ·** Before scoping a batch from earlier leads, trace each lead's Desk decision, project status and ledger presence; an approved-then-cancelled project or an already-logged sibling changes what is left to do.\n- **2026-12-15 ·** When a vendor claims \"first on all N benchmarks\", count how many of the N have an independent public leaderboard before setting the test, and state that coverage in the test; otherwise a \"supported\" grade silently covers only part of the claim.\n- **2026-12-15 ·** Before writing that a benchmark has no independent leaderboard, check whether the vendor's own table marks any competitor's score on it as independently run; such a mark means an outside board exists and must be found.\n",
+    "handoffMd": "# Handoff — press\n\n- **Last updated:** 2026-12-15\n- **Desk approval:** Chief of Ops Plan Pitch: Add optional jsonSchema and thinking-off support to Room's claude-cli driver\n- **Active project:** Add optional jsonSchema and thinking-off support to Room's claude-cli driver\n- **Deniz's direction:** Approve plan to promote from On Hold to Active for PRESS Lead's next GO.\n\n"
+  },
+  "models": {
+    "defaultWorker": "claude-opus-5-5",
+    "projectLead": "claude-fable-5-2",
+    "chiefOfOps": "claude-fable-5-2",
+    "critic": "claude-fable-5-2",
+    "largeScale": "claude-sonnet-5-5"
+  }
+}

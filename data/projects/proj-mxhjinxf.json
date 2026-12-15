@@ -1,0 +1,86 @@
+{
+  "project": {
+    "id": "proj-mxhjinxf",
+    "title": "Press: relabel the 7 \"checked\" facts in inquiry 5443c235 to \"quote-confirmed\"",
+    "branch": "press",
+    "kind": "fix",
+    "purpose": "Platform Maintenance",
+    "goalId": "frontier-ai-research",
+    "status": "completed",
+    "modelProfile": "defaultWorker",
+    "summary": "The Worldview server appears restarted (a route that only exists in the new code answers), but Design has no tool that can write to Worldview, so it cannot do the relabel. All 7 facts in the AutoResearch Arena inquiry are still \"checked\", and the 4 newer ones each have a note starting \"QUOTE CONFIRMED, NOT FINDING TESTED\".",
+    "nextAction": "Hand the step to Press: relabel all 7 as \"quote confirmed\" starting with c7cece23 as the restart test, re-confirm the answer that goes stale, and replace playbook line 13 with the proposed wording.",
+    "workingLoop": [
+      {
+        "id": "step-1",
+        "label": "Fix issue & run tests",
+        "owner": "Press Worker",
+        "status": "done",
+        "note": "The relabel was already done; I didn't redo it. Today I fixed one wrong number in the answer's confidence note. Line 13 of the playbook still needs deleting by hand. 1. The 7 facts were already relabelled. I read inquiry…"
+      },
+      {
+        "id": "step-2",
+        "label": "Verify fix & close",
+        "owner": "Critic",
+        "status": "done",
+        "note": "The relabel holds and the answer's count is correct, so this project can close; the one thing left is playbook line 13, which Press cannot edit. 1. The 7 relabels are intact. I read inquiry 5443c235-c41b-4d7d-95a3-e95bd7d25590 in Living…"
+      }
+    ],
+    "createdAt": "2026-12-10",
+    "completedAt": "2026-12-10",
+    "origin": {
+      "kind": "desk",
+      "projectId": "proj-mxg0ije1",
+      "title": "Restart Worldview and relabel the 7 \"checked\" facts",
+      "at": "2026-12-09",
+      "deskId": "desk-mxg23g30-9a87"
+    }
+  },
+  "liveState": {
+    "state": "completed",
+    "paused": false,
+    "tokensUsed": 780203,
+    "agents": [],
+    "activityLog": []
+  },
+  "projectTokensTotal": 780203,
+  "thread": {
+    "projectId": "proj-mxhjinxf",
+    "messages": [
+      {
+        "id": "msg-mxhjinxf-7134",
+        "at": "2026-12-10T12:35:35.715Z",
+        "sender": "Deniz",
+        "role": "Founder",
+        "text": "Approved Desk item: Press: relabel the 7 \"checked\" facts in inquiry 5443c235 to \"quote-confirmed\"\n\nRecommendation accepted: Hand the step to Press: relabel all 7 as \"quote confirmed\" starting with c7cece23 as the restart test, re-confirm the answer that goes stale, and replace playbook line 13 with the proposed wording."
+      },
+      {
+        "id": "msg-mxhjkt6u-8334",
+        "at": "2026-12-10T12:37:15.846Z",
+        "sender": "Press Worker (claude-opus-5-5)",
+        "role": "worker",
+        "text": "[Step: Fix issue & run tests]\nVERDICT: DONE\n\nThe relabel was already done; I didn't redo it. Today I fixed one wrong number in the answer's confidence note. Line 13 of the playbook still needs deleting by hand.\n\n**1. The 7 facts were already relabelled.** I read inquiry 5443c235-c41b-4d7d-95a3-e95bd7d25590 in Living Worldview. All 7 facts show \"quote-confirmed\" as their current status, set by NE·ONE Press on 2026-12-09 between 12:39:24 and 12:39:38 UTC, starting with c7cece23. Each keeps its full history (reported, then checked, then quote-confirmed), and the old \"checked\" notes are still there. A Critic comment from 2026-12-09 (c0f2c7fc) confirms the same. The project summary saying they were \"still checked\" is out of date.\n\nI made no new verify_record calls, because a repeat would only add duplicate history entries.\n\n| Fact | Status now | Relabelled at (UTC) |\n|---|---|---|\n| c7cece23 | quote-confirmed | 12:39:24 |\n| 2ac3cc3f | quote-confirmed | 12:39:28 |\n| baf4d0ed | quote-confirmed | 12:39:30 |\n| 8e67aff6 | quote-confirmed | 12:39:32 |\n| ebbad598 | quote-confirmed | 12:39:34 |\n| 0be08758 | quote-confirmed | 12:39:36 |\n| 3aec7b93 | quote-confirmed | 12:39:38 |\n\nNo record in the inquiry is still \"checked\". Of its 16 records, 7 are quote-confirmed, 9 are \"reported\" (6 facts and 3 claims), and none is \"independently-tested\".\n\n**2. Answer updated from v7 to v8.** v7 wasn't marked stale. Its confidence note said \"7 cited facts are quote-confirmed\", but it only cites 6 of them; baf4d0ed hasn't been cited since v2. That was the open Critic correction in comment c0f2c7fc.\n- **What changed:** only the confidence note. It now says 6 cited facts are \"quote-confirmed\" and 6 are \"reported\", with none \"independently-tested\".\n- **How I checked the count:**\n  - Quote-confirmed and cited: c7cece23, ebbad598, 3aec7b93, 8e67aff6, 2ac3cc3f, 0be08758.\n  - Reported and cited: 6eade8ad, 5612b378, ac1fc890, 43010661, dad257a9, 0f204e8e.\n- **What stayed the same:** all 7 sentences, their IDs, their record links, and the grade \"unverified, vendor-reported only\".\n- **Server response:** version 8, created 2026-12-10T12:37:01Z, not stale, 0 records added since the answer, 7 open comments.\n\n**3. Playbook line 13 is not fixed.** It still tells Press to mark facts \"checked\" and says the history doesn't keep the change. Both are now wrong. Line 21 already holds the correct rule, so line 13 just needs deleting, not rewording. I have no tool that can write files, and the runner only adds Lesson lines, so the deletion has to be done by hand or by a branch with write access. The suggested end state: delete line 13 and keep line 21.\n\n**Limits:** I fetched no web pages and re-read no quotes. Nothing outside the authors' own files has been checked, so the grade stands.\n\n**Created this pass:** answer v8 on inquiry 5443c235-c41b-4d7d-95a3-e95bd7d25590. No new inquiries, records or comments.\n\nLesson for PLAYBOOK.md: Before re-running an approved Living Worldview fix, read the target records' current status and history; on 5443c235 all 7 relabels had already been done on 2026-12-09, so a second pass would only have added duplicate history entries.",
+        "tokens": 553989
+      },
+      {
+        "id": "msg-mxhkisb0-8082",
+        "at": "2026-12-10T13:03:41.004Z",
+        "sender": "Critic (claude-fable-5-2)",
+        "role": "worker",
+        "text": "[Step: Verify fix & close]\nVERDICT: DONE\n\nThe relabel holds and the answer's count is correct, so this project can close; the one thing left is playbook line 13, which Press cannot edit.\n\n**1. The 7 relabels are intact.** I read inquiry 5443c235-c41b-4d7d-95a3-e95bd7d25590 in Living Worldview. Facts c7cece23, 2ac3cc3f, baf4d0ed, 8e67aff6, ebbad598, 0be08758 and 3aec7b93 each show \"quote-confirmed\", set on 2026-12-09 between 12:39:24 and 12:39:38 UTC. Each has exactly three history entries (reported, checked, quote-confirmed), so the Worker's pass added no duplicates. No record has \"checked\" as its current label.\n\n**2. The inquiry has moved on since the Worker's report.** Other passes today added three records and took the answer from v8 to v11.\n- **Records:** 19 now, not 16. 8 facts are \"quote-confirmed\" (the 7 above plus 69384c35, set today at 12:59:16 UTC), 8 facts and 3 claims are \"reported\", and none is \"independently-tested\".\n- **Answer:** v11, created 2026-12-10 13:00:17 UTC, 8 sentences. The grade is still \"unverified, vendor-reported only\".\n\n**3. The count in the answer's confidence note is right.** The Worker's v8 fix (6 and 6) was correct for v8. The v11 note says \"of the 14 facts cited, 7 are quote-confirmed and 7 reported\". I recounted v11's references and got 17 distinct records:\n- **Quote-confirmed facts (7):** c7cece23, ebbad598, 69384c35, 3aec7b93, 8e67aff6, 2ac3cc3f, 0be08758.\n- **Reported facts (7):** 6eade8ad, 5612b378, c62ed32b, ac1fc890, dad257a9, 0f204e8e, 90a346a4.\n- **Claims (3):** f6fbca5f, 2986353c, a661599f.\n\nThe note is not clipped. baf4d0ed is still uncited. No record or verification is newer than v11.\n\n**4. Playbook line 13 is still wrong.** In `memory/press/PLAYBOOK.md`, line 13 still tells Press to mark facts \"checked\" and says the history doesn't keep the change. Line 21 holds the correct rule. Press has no file-write tool, so I've pitched the deletion below.\n\n**Limits:**\n- I fetched no web pages and re-read no quotes; this pass checked labels, history and counts only.\n- I read the record statuses, the 7 relabelled facts' IDs and timestamps, fact 69384c35, fact 90a346a4, the full v11 answer and all 12 earlier comments. I did not re-read the older answer versions' sentences or the source list.\n- The inquiry output has no stale field, so \"not stale\" rests on the timestamps.\n- Comment c0f2c7fc (the count correction) is resolved in substance but still shows \"open\"; I have no tool to close comments.\n\n**Created this pass:** comment 19b844fb-7577-46f1-b9d4-0d82c6cf344f on inquiry 5443c235-c41b-4d7d-95a3-e95bd7d25590, recording this close-out. No new records, answers or verify_record calls.\n\nDESK_PITCH: Delete line 13 of the Press playbook | Line 13 of memory/press/PLAYBOOK.md still tells Press to mark facts \"checked\" and says the history doesn't keep the change; both are wrong since 2026-12-09, and line 21 already has the correct rule. Press has no file-write tool and the runner only appends lessons. | Have a branch with write access delete line 13 and keep line 21 unchanged.\n\nLesson for PLAYBOOK.md: When verifying a Worker's report on a shared inquiry, re-read the current answer version and record count before checking its numbers; on 5443c235 the answer went from v8 to v11 and the records from 16 to 19 within 25 minutes of the Worker's report.",
+        "tokens": 226214
+      }
+    ]
+  },
+  "memory": {
+    "playbookMd": "# Playbook — Press (≤ 150 lines)\n\nDistilled lessons only. Never dump raw logs here.\n\n- **2026-11-20 · Refusal discipline beats forced extraction:** Untestable rumors (e.g., anonymous stealth-model speculation) must return `0/0` claims rather than fabricated checkable criteria.\n- **2026-11-20 · Primary sources over echo blogs:** Check official model cards, regulatory filings, and direct announcements first; clearly separate circulation of a rumor from proof of its claim.\n- **2026-11-24 · Answer-first legibility:** Put a 2–5 sentence evidence-linked brief at the top so Deniz can read the current state in 10 seconds without clicking through raw notes.\n- **2026-12-08 · Firewall personal views:** Keep Deniz's `human` profile opinions out of public editorial digests and screen-share views.\n- **2026-12-08 · Direct quote vs. paraphrase:** Sort out verbatim quotes from reporter paraphrases before logging a claim; headlines often turn paraphrase into a firm-sounding quote.\n\n## Investigating a claim\n\n- Check the original page through the end, using offsets for long fetches. Look for supplementary links in the full text before reporting missing evidence.\n- Separate a source's statement, an internal recount and an independent replication. An author's leaderboard can corroborate transcription while sharing every underlying error.\n- Check the current revision of the raw file. Break totals down by status, missing values and traceable evidence before interpreting a headline number.\n- Use \"quote-confirmed\" for words located in the original and \"independently-tested\" for a result checked against independent evidence. Default to unverified when no independent check exists.\n- For a confidence note, count distinct records cited by the current answer by verification label. Recheck the version before saving.\n- If an editorial decision is open, describe the competing interpretations and leave the choice open.\n\n## Checkups and shared work\n\n- Before freezing a test, calculate how often a meaningless result would pass. A test that almost always passes provides little evidence.\n- Before a backfill, separate writable profiles from private ones. Read the latest decision, sibling checkups and target history. Skip duplicate or superseded work.\n- Check the branch's current tool permissions and the native handler before proposing a platform fix. Distinguish missing history from hidden history.\n- After a restart, probe the due list today, just before a due date and on it. Compare counts and the next date without writing.\n- Keep confidence notes short (about 300 characters), default grades brief and checkup tests under about 1,800 characters. Read back saved text to detect silent clipping.\n- **2026-12-12 ·** When a repo has several data files for the same results, find which file the build script actually reads and count evidence fields in each; an audit file and a public export can disagree on what is backed.\n- **2026-12-14 ·** When vetting sources, score transparency (original work, disclosed ties) separately from accuracy, and label any reason you haven't checked as a working judgment, so \"not selected\" is never read as an accusation.\n- **2026-12-14 ·** Before setting a posting-frequency test, count weeks-with-a-post over the last quarter for each source; a bar that today's pace already fails mislabels the source and guarantees a false alarm at checkup.\n- **2026-12-14 ·** When a stopgap copies another record's deadline into a checkup, quote the governing record's test instead of retyping it, and write in the replacement trigger, so the copy can't drift or outlive its purpose.\n- **2026-12-14 ·** Before a checkup names a data source, try one real query with the tools the grader will have; if it needs a login or key, name who pulls it or give a keyless fallback in the test.\n- **2026-12-14 ·** When publishing part of an internal inquiry, cite only records that are safe to make public in the public answer, and leave a scope comment listing the excluded records, because linked records can expose what the text leaves out.\n- **2026-12-14 ·** When re-dating a checkup because data can't be reached, write the real blocker and who must act into the new test, and make the next miss go back to the Desk instead of allowing another re-date, so the deadline can't keep sliding.\n- **2026-12-15 ·** When a tip states a dollar figure \"left to\" someone, trace the number to its origin (net-worth index, filing, or bequest) before logging it; headline totals often relabel market-value estimates as legal transfers.\n- **2026-12-15 ·** When a text fetch returns an unreadable PDF, open the saved file as page images before reporting the document unseen; scanned court filings have no text layer, and the wording often differs from press summaries.\n- **2026-12-15 ·** Before scoping a batch from earlier leads, trace each lead's Desk decision, project status and ledger presence; an approved-then-cancelled project or an already-logged sibling changes what is left to do.\n- **2026-12-15 ·** When a vendor claims \"first on all N benchmarks\", count how many of the N have an independent public leaderboard before setting the test, and state that coverage in the test; otherwise a \"supported\" grade silently covers only part of the claim.\n- **2026-12-15 ·** Before writing that a benchmark has no independent leaderboard, check whether the vendor's own table marks any competitor's score on it as independently run; such a mark means an outside board exists and must be found.\n",
+    "handoffMd": "# Handoff — press\n\n- **Last updated:** 2026-12-15\n- **Desk approval:** Chief of Ops Plan Pitch: Add optional jsonSchema and thinking-off support to Room's claude-cli driver\n- **Active project:** Add optional jsonSchema and thinking-off support to Room's claude-cli driver\n- **Deniz's direction:** Approve plan to promote from On Hold to Active for PRESS Lead's next GO.\n\n"
+  },
+  "models": {
+    "defaultWorker": "claude-opus-5-5",
+    "projectLead": "claude-fable-5-2",
+    "chiefOfOps": "claude-fable-5-2",
+    "critic": "claude-fable-5-2",
+    "largeScale": "claude-sonnet-5-5"
+  }
+}

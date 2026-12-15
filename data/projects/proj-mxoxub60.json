@@ -1,0 +1,109 @@
+{
+  "project": {
+    "id": "proj-mxoxub60",
+    "title": "Add optional jsonSchema and thinking-off support to Room's claude-cli driver",
+    "branch": "room",
+    "goalId": "benchmarking",
+    "purpose": "Platform Upgrades (Station, Worldview & Design)",
+    "dependsOn": [],
+    "linkedProjects": [],
+    "status": "active",
+    "modelProfile": "defaultWorker",
+    "description": "In src/workbench/cli.ts, people.ts, and experiment condition specs, add optional claude-cli settings: jsonSchema (--json-schema + structured_output) and thinking: 'off' (--settings '{\"alwaysThinkingEnabled\":false}' + env MAX_THINKING_TOKENS=0). Parse stream-json when either is set so each attempt records thinking_blocks count and verified structured output. Keep existing claude-cli runs backwards-compatible and verify with npm run test:workbench and npx tsc --noEmit",
+    "summary": "In src/workbench/cli.ts, people.ts, and experiment condition specs, add optional claude-cli settings: jsonSchema (--json-schema + structured_output) and thinking: 'off' (--settings '{\"alwaysThinkingEnabled\":false}' + env MAX_THINKING_TOKENS=0). Parse… Target output: implement the changes (Internal first, public once verified).",
+    "nextAction": "Approve a single subscription call on a throwaway data directory, after a reviewer reads the diff, before this is committed or deployed to stable.",
+    "workingLoop": [
+      {
+        "id": "step-1",
+        "label": "Execute & verify: implement the changes",
+        "owner": "Room Worker",
+        "status": "done",
+        "note": "Scoped by PRESS; handed off to ROOM by Deniz."
+      },
+      {
+        "id": "step-2",
+        "label": "Critic audit & close",
+        "owner": "Critic",
+        "status": "done",
+        "note": "The two optional claude-cli settings (structured output via a JSON schema, and thinking off) are now built in Room's working copy and pass the full test suite, but nothing has checked them against the real Claude CLI yet. There was no…"
+      },
+      {
+        "id": "step-3",
+        "label": "Approve one live claude-cli test call for the new structured-output and thinking-off settings",
+        "owner": "Room Worker",
+        "status": "blocked",
+        "note": "I finished the code review of the two new claude-cli settings (structured output through a JSON schema, and thinking off). I found no defects, and I added the one test that was missing. The live test call you approved has not run. This…"
+      }
+    ],
+    "createdAt": "2026-12-15"
+  },
+  "liveState": {
+    "state": "idle",
+    "paused": false,
+    "tokensUsed": 1361995,
+    "agents": [],
+    "activityLog": []
+  },
+  "projectTokensTotal": 1361995,
+  "thread": {
+    "projectId": "proj-mxoxub60",
+    "messages": [
+      {
+        "id": "msg-mxoxuki1-51f4",
+        "at": "2026-12-15T16:51:09.001Z",
+        "sender": "Deniz",
+        "role": "Founder",
+        "text": "Approved Desk item: Chief of Ops Plan Pitch: Add optional jsonSchema and thinking-off support to Room's claude-cli driver\n\nRecommendation accepted: Approve plan to promote from On Hold to Active for PRESS Lead's next GO."
+      },
+      {
+        "id": "msg-mxoxx2ba-b84d",
+        "at": "2026-12-15T16:53:05.398Z",
+        "sender": "Press Worker (claude-opus-5-5)",
+        "role": "blocked",
+        "text": "[Step: Execute & verify: implement the changes]\nVERDICT: BLOCKED\n\nNothing changed in Room yet. I didn't write any code because this branch only lets me read and search files. It has no edit, write or shell tools, so I can't change `src/workbench/cli.ts` or `people.ts`, and I can't run `npm run test:workbench` or `npx tsc --noEmit`. This matters because the step's deliverable is working, tested code. Claiming DONE would be false. My strongest check is the one below: neither feature exists in the code today.\n\n**What I checked**\n- I found three copies of the repo: `Room/` (the main checkout), `Room/-stable`, and one agent worktree under `room/.claude/worktrees/`.\n- I searched `room/src` for `json-schema`, `jsonSchema`, `alwaysThinkingEnabled`, `MAX_THINKING_TOKENS`, `stream-json` and `thinking_blocks`. There were 0 matches. Neither setting has been started, so there is no earlier work to duplicate or overwrite.\n- I read the current Claude CLI path in `cli.ts`:\n  - **How a call is built** (`planCli`, line 94): options are `{ maxTokens?, claudeEffort?: \"low\" }`. The command always uses `-p --output-format json`.\n  - **How the reply is read** (`parse`, lines 160–171): it reads one JSON object, taking `j.result`, `j.usage`, `j.modelUsage` and `j.total_cost_usd`.\n  - **Where callers pass it in:**\n    - `generation.ts:71` passes `{ maxTokens, claudeEffort }` to `planCli`.\n    - `engine.ts:17` defines the `Character` type, including `claudeEffort?` and `reasoning?: 'default'|'off'|'simulated'`.\n    - `engine.ts:422` passes `claudeEffort` into `generate`.\n    - `people.ts:44` rejects `claudeEffort` for anything other than `claude-cli` with `'low'`.\n\n**Implementation plan for whoever has edit and shell access** (keeps existing runs unchanged when neither option is set):\n1. **cli.ts, `planCli`:** add `jsonSchema?: object` and `thinking?: 'off'` to the options.\n   - If either is set, use `--output-format stream-json --verbose` instead of `json`.\n   - If `jsonSchema` is set, add `--json-schema <JSON.stringify(schema)>`.\n   - If thinking is off, add `--settings '{\"alwaysThinkingEnabled\":false}'` and set `extra.MAX_THINKING_TOKENS='0'`.\n   - Record both in `record` and `wrapping.notes`, marked as not yet checked live.\n2. **cli.ts, `parse`:** add a stream-json branch for Claude.\n   - Split stdout into lines and parse each as JSON.\n   - Take the last `type:'result'` event and reuse the current field mapping on it.\n   - Count `thinking_blocks` as the number of content blocks with `type==='thinking'` inside `assistant` events.\n   - Take `structured_output` from the result event, then check it parses and has the schema's required keys. Store `{ structuredOutput, structuredOutputValid }` in `extra`.\n   - Leave the single-JSON path for all other runs.\n3. **Wiring:** pass both options through `generation.ts` (input type at line 19, call at line 71), the `engine.ts` `Character` type and line 422, and the experiment condition specs.\n4. **people.ts:** next to line 44, reject either option unless the provider is `claude-cli`, `thinking` is exactly `'off'`, and `jsonSchema` is a plain object.\n5. **Verify:**\n   - Run `npm run test:workbench` and `npx tsc --noEmit`.\n   - Add tests that check the command arguments with each option set and with neither (the unchanged case).\n   - Add a fixture that parses a stream-json transcript.\n   - One limit to note: the flag names come from the Desk brief, and I haven't checked them against Claude CLI 2.1.321. The first live run should confirm that each flag is accepted and that the thinking count drops to 0.\n\nI made no Living Worldview records, because this is a code task with no claims to grade.\n\n**To pick this up:** rerun this step on a branch whose allowed tools include Edit, Write and Bash, scoped to `Room/`, and follow steps 1–5 above.\n\nDESK_PITCH: [access] Give the Room driver project's worker edit and shell access | The project to add the structured-output (JSON schema) and thinking-off settings to Room's Claude driver can't be built or tested with read-only tools, so it stays stuck at step 1 | Rerun this step with Edit, Write and Bash allowed in Room/, or move it to the Room or Lab branch, which edits code.\n\nLesson for PLAYBOOK.md: Before starting an implementation step, check the branch's allowed tools against what the deliverable needs (edit, test). If they don't match, return BLOCKED with a file-and-line plan instead of a partial or claimed result.",
+        "tokens": 81668
+      },
+      {
+        "id": "msg-mxoxy0co-bc97",
+        "at": "2026-12-15T16:53:49.512Z",
+        "sender": "Deniz",
+        "role": "Founder",
+        "text": "Approved Desk item: Blocked: Add optional jsonSchema and thinking-off support to Room's claude-cli driver\n\nBranch handoff: assigned to ROOM team.\n\nRecommendation accepted: Open the project drawer to inspect the full report, or type your decision here and click Approve & Send to unblock."
+      },
+      {
+        "id": "msg-mxoy3s6u-6597",
+        "at": "2026-12-15T16:58:18.870Z",
+        "sender": "Critic (claude-fable-5-2)",
+        "role": "worker",
+        "text": "[Step: Critic audit & close]\nVERDICT: DONE\n\nThe two optional claude-cli settings (structured output via a JSON schema, and thinking off) are now built in Room's working copy and pass the full test suite, but nothing has checked them against the real Claude CLI yet. There was no implementation to audit: step 1 was marked done, but its only output was a read-only BLOCKED report with a plan, and the code had 0 matches for either feature. I therefore built it myself in this pass, which means no independent critic has reviewed this code.\n\n**Verification**\n- `npx tsc --noEmit`: clean.\n- `npm run test:workbench`: 195/195 pass, of which 4 are new; all providers in the tests are mocked.\n- Strongest check: a call with neither setting produces exactly the same argument list as before, asserted in full, with no new environment variable and no new record fields.\n\n**What remains uncertain**\n- **Flags not confirmed live.** `--json-schema`, `--settings '{\"alwaysThinkingEnabled\":false}'`, `MAX_THINKING_TOKENS=0` and the stream-json event shapes come from the project brief. I could not run `claude --help` or a real call from this branch. The request record marks both settings \"not verified live\".\n- **`--settings` next to `--setting-sources ''`.** Whether the CLI honours an inline setting when setting sources are emptied is unknown. The per-attempt thinking count is what will show it.\n- **Add-person path untested.** The validation when a person is added with these settings is written but has no test; the settings-save and experiment-patch paths are tested.\n- **Not committed, not deployed.** The edits are uncommitted in `Room/`; stable on port 4317 is unchanged. This branch has no git or restart tools.\n\n**What was built**\n- **Driver (`src/workbench/cli.ts`):** either setting switches the call to `--output-format stream-json --verbose` and adds the brief's flags and env variable. Each such attempt records `thinking_blocks` (thinking plus redacted-thinking blocks counted in the stream).\n- **Structured output:** with a schema, the reply text is the result's `structured_output` as JSON, and the attempt records `structuredOutput`, `structuredOutputValid` and the original result text. A missing answer, wrong top-level type or missing required key fails the attempt as a parse error with the raw stream kept.\n- **Wiring (`generation.ts`, `engine.ts`):** `jsonSchema` and `thinking` are new optional character fields, passed through to the driver. Any provider other than claude-cli, any `thinking` value other than `'off'`, or a non-object schema is rejected.\n- **Where they can be set (`people.ts`, `experiments.ts`):** when adding a person, in a settings save, and in an experiment condition's character patch; `null` clears one. There is no UI control.\n- **Docs:** `WORKBENCH.md` has a new paragraph describing all of this.\n\n**Choices I made that the brief did not specify**\n- The structured-output check covers only the top-level type and required keys, not full JSON Schema validation, because that would need a new dependency. The record says so in `structuredOutputCheck`.\n- The reply still goes through the 2,000-character cap, so a long structured answer is cut in the reply text but whole in `structuredOutput`.\n- A person holding either setting cannot be moved off claude-cli until the setting is cleared; it is refused, not silently dropped.\n- The low-effort setting (`claudeEffort`) is still not patchable from experiment conditions. I left that alone as out of scope.\n\nTo pick this up: have a reviewer read the diff of the five source files plus `tests/workbench.test.ts` and `WORKBENCH.md`. Then make one live claude-cli call with both settings on a throwaway data directory and confirm `thinking_blocks` is 0 and `structuredOutputValid` is true before committing.\n\nDESK_PITCH: [budget] Approve one live claude-cli test call for the new structured-output and thinking-off settings | The settings pass mocked tests only, so an experiment using them could fail on its first paid trial or silently keep thinking on | Approve a single subscription call on a throwaway data directory, after a reviewer reads the diff, before this is committed or deployed to stable.",
+        "tokens": 903150
+      },
+      {
+        "id": "msg-mxoy490n-04a4",
+        "at": "2026-12-15T16:58:40.679Z",
+        "sender": "Deniz",
+        "role": "Founder",
+        "text": "Approved Desk item: Approve one live claude-cli test call for the new structured-output and thinking-off settings\n\nRecommendation accepted: Approve a single subscription call on a throwaway data directory, after a reviewer reads the diff, before this is committed or deployed to stable."
+      },
+      {
+        "id": "msg-mxoyas6v-9667",
+        "at": "2026-12-15T17:03:45.463Z",
+        "sender": "Room Worker (claude-opus-5-5)",
+        "role": "blocked",
+        "text": "[Step: Approve one live claude-cli test call for the new structured-output and thinking-off settings]\nVERDICT: BLOCKED\n\nI finished the code review of the two new claude-cli settings (structured output through a JSON schema, and thinking off). I found no defects, and I added the one test that was missing. The live test call you approved has not run. This branch can only run the test suite and the type check, so it cannot start the Claude CLI, and the Room Workbench tools have no paid-run action on purpose.\n\nSo the settings are still checked only against fake CLI output. Your approval for one subscription call still stands and has not been used. Two things remain unknown until that call runs: whether the CLI really puts the answer in a `structured_output` field, and whether thinking actually turns off. On the second point, the open question is whether `--settings` still takes effect when `--setting-sources ''` is also passed. Nothing is committed or deployed, and stable on :4317 is unchanged.\n\n**Review**\nThe Critic wrote this code, so this review is by someone other than the author. I read the changes in `src/workbench/cli.ts` (`planCli`, `checkStructured`, `parse`), `people.ts` (when a person is added, and when settings are saved), `experiments.ts` (`applyPatch`), the `engine.ts` validation and the tests.\n- **Backwards-compatible:** when neither setting is on, the call is unchanged: same `json` output format, no new flags, no `MAX_THINKING_TOKENS`, no new record fields. A test checks the full argument list.\n- **Environment variable is passed through:** `cliEnv` adds `MAX_THINKING_TOKENS` after the allow-listed variables, so it reaches the CLI.\n- **Experiment patches are validated:** each patched state goes through `validateState` (`experiments.ts:43`), so a schema or thinking setting on a non-claude provider is rejected there too.\n- **Failures are handled:** if the stream has no result event, the attempt fails as a parse error. If the CLI fails, the CLI error is recorded and the structured check does not run.\n\nTwo small notes, recorded rather than fixed:\n- When adding a person, `jsonSchema: null` is rejected. Settings saves and experiment patches accept `null` to mean \"clear it\". This only matters if a future UI sends `null` on add.\n- A structured reply longer than 2,000 characters is cut in the reply text but kept whole in `structuredOutput`. The Critic already flagged this.\n\n**Test added**\nIn `tests/workbench.test.ts`: \"adding a person accepts thinking off and a schema on claude-cli only, and stores a copy of the schema\". It checks:\n- 5 invalid inputs are rejected.\n- A valid add stores `thinking: 'off'` and a separate copy of the schema.\n- A plain add gets neither field.\n\n**Checks**\n- `npx tsc --noEmit`: clean.\n- `npm run test:workbench`: 196/196 pass, 0 fail (it was 195; the new test is the extra one). All CLIs in the tests are fake.\n\n**Running the approved call**\nIt needs a session that can run `claude`. Calling the CLI directly with the driver's exact arguments needs no data directory at all, so `[private-data]` is never touched:\n```\necho 'Rank A and B. Reply with the ranking.' | MAX_THINKING_TOKENS=0 claude -p --output-format stream-json --verbose --model claude-sonnet-5-5 --system-prompt 'You rank things.' --tools '' --no-session-persistence --setting-sources '' --strict-mcp-config --disable-slash-commands --safe-mode --json-schema '{\"type\":\"object\",\"properties\":{\"ranking\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}},\"required\":[\"ranking\"]}' --settings '{\"alwaysThinkingEnabled\":false}' > /tmp/room-live-check.jsonl\n```\nPass if both hold:\n- The last `type:\"result\"` line has a `structured_output` object containing `ranking`.\n- There are 0 `thinking` or `redacted_thinking` blocks in the `assistant` events.\n\n**Limit of that check:** a short prompt may not trigger thinking even with thinking on. So 0 thinking blocks proves the setting is accepted, but not that it suppresses thinking. Showing that would need a second call with thinking on as a comparison, and that call is outside your one-call approval.\n\nTo pick this up, run the command above in a session that has CLI access, check the two pass conditions, then commit the seven changed files. The settings stay in the working copy until then.\n\nDESK_PITCH: [access] Who runs the approved live Claude CLI check for the new structured-output and thinking-off settings | This branch can only run tests, so the approved call cannot happen here, and the settings stay uncommitted and checked only against fake output until someone runs it | Run the one-line CLI command in this report from an engineering session that can run commands, then commit if both checks pass.",
+        "tokens": 377177
+      }
+    ]
+  },
+  "memory": {
+    "playbookMd": "# Playbook — Room (≤ 150 lines)\n\nDistilled lessons only.\n\n- **2026-10-20 · Detailed register prompts beat short prompts for natural voice:** Cut defective texting replies from 12–18% to 0–7% and eliminated em-dashes (33–70% → 0%).\n- **2026-10-27 · Always run negative/false-positive calibrations on triggers:** The agreement-based location trigger passed on clear cases but failed 7/47 false openings and was parked before shipping.\n- **2026-10-28 · Gate on the concrete proposal, not vague turn state:** Direct state-based Jev gates inverted (`ρ = −0.495 / −0.423`), while gating on the spirit's own proposed whisper reached `AUC 0.874`.\n- **2026-12-08 · Never open `[private-keys]` or `[private-data]` in public dashboards:** Keep blind keys and raw transcripts sealed.\n",
+    "handoffMd": "# Handoff — room\n\n- **Last updated:** 2026-12-15\n- **Desk approval:** Approve one live claude-cli test call for the new structured-output and thinking-off settings\n- **Active project:** Add optional jsonSchema and thinking-off support to Room's claude-cli driver\n- **Deniz's direction:** Approve a single subscription call on a throwaway data directory, after a reviewer reads the diff, before this is committed or deployed to stable.\n\n"
+  },
+  "models": {
+    "defaultWorker": "claude-opus-5-5",
+    "projectLead": "claude-fable-5-2",
+    "chiefOfOps": "claude-fable-5-2",
+    "critic": "claude-fable-5-2",
+    "largeScale": "claude-sonnet-5-5"
+  }
+}
