@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T18:35:13.318Z",
+  "generatedAt": "2026-12-17T17:09:40.885Z",
   "snapshotSyncedAt": "2026-12-08T18:27:27.494Z",
   "publicMode": true,
   "overallSource": "live",
@@ -251,18 +251,23 @@
       "maxMinutes": 45,
       "stopOnUsageLimit": true
     },
-    "sessionTokensUsed": 377177,
-    "lastActionNote": "Last pass · room · blocked · 120,123 w-tok (377,177 raw).",
+    "sessionTokensUsed": 605325,
+    "lastActionNote": "Last pass · room · blocked / lab · blocked · 196,178 w-tok (605,325 raw).",
     "authorizedProjectIds": [],
-    "updatedAt": "2026-12-15T17:03:45.471Z",
+    "updatedAt": "2026-12-17T16:44:21.714Z",
     "lastPass": [
       {
         "id": "proj-mxoxub60",
         "stepId": "step-3",
         "status": "blocked"
+      },
+      {
+        "id": "proj-rostock-bench",
+        "stepId": "step-3",
+        "status": "blocked"
       }
     ],
-    "sessionWeightedTokensUsed": 120123
+    "sessionWeightedTokensUsed": 196178
   },
   "ghosts": [
     {
@@ -424,7 +429,7 @@
       "modelProfile": "defaultWorker",
       "description": "In src/workbench/cli.ts, people.ts, and experiment condition specs, add optional claude-cli settings: jsonSchema (--json-schema + structured_output) and thinking: 'off' (--settings '{\"alwaysThinkingEnabled\":false}' + env MAX_THINKING_TOKENS=0). Parse stream-json when either is set so each attempt records thinking_blocks count and verified structured output. Keep existing claude-cli runs backwards-compatible and verify with npm run test:workbench and npx tsc --noEmit",
       "summary": "In src/workbench/cli.ts, people.ts, and experiment condition specs, add optional claude-cli settings: jsonSchema (--json-schema + structured_output) and thinking: 'off' (--settings '{\"alwaysThinkingEnabled\":false}' + env MAX_THINKING_TOKENS=0). Parse… Target output: implement the changes (Internal first, public once verified).",
-      "nextAction": "Approve a single subscription call on a throwaway data directory, after a reviewer reads the diff, before this is committed or deployed to stable.",
+      "nextAction": "Live smoke call PASSED (thinking_blocks: 0, structuredOutputValid: true) — ready for Room to record verification & close.",
       "workingLoop": [
         {
           "id": "step-1",
@@ -444,8 +449,8 @@
           "id": "step-3",
           "label": "Approve one live claude-cli test call for the new structured-output and thinking-off settings",
           "owner": "Room Worker",
-          "status": "blocked",
-          "note": "I finished the code review of the two new claude-cli settings (structured output through a JSON schema, and thinking off). I found no defects, and I added the one test that was missing. The live test call you approved has not run. This…"
+          "status": "queued",
+          "note": "Live smoke call PASSED (thinking_blocks: 0, structuredOutputValid: true) — ready for Room to record verification & close."
         }
       ],
       "createdAt": "2026-12-15"
@@ -1676,110 +1681,6 @@
       }
     },
     {
-      "id": "proj-mxfcgznx",
-      "title": "Enforce experiment-wide caps on manual runs",
-      "branch": "lab",
-      "goalId": "benchmarking",
-      "status": "on_hold",
-      "modelProfile": "defaultWorker",
-      "summary": "start_run checks only max_runs and max_passes; max_calls, max_tokens_total and max_usd are enforced only on the import path, child passes are not counted as calls, and amend-caps can raise only max_runs. Experiment 7's 140-call cap and its one allowed top-up cannot be enforced or recorded today.",
-      "nextAction": "Approve an Engineer brief: refuse start_run once any experiment-wide cap is reached, count child passes as calls for new plans only, and extend amend-caps (CLI, --deniz-go) to the three experiment-wide caps.",
-      "workingLoop": [
-        {
-          "id": "step-1",
-          "label": "Scope & inspect baseline / code",
-          "owner": "Project Lead",
-          "status": "queued",
-          "note": "Approved on Desk: Approve an Engineer brief: refuse start_run once any experiment-wide cap is reached, count child passes as calls for new plans only, and extend amend-caps (CLI, --deniz-go) to the three experiment-wide caps."
-        },
-        {
-          "id": "step-2",
-          "label": "Implement approved work & verify",
-          "owner": "Lab Worker",
-          "status": "pending",
-          "note": "Bounded to current Appetite; run tests if modifying code."
-        },
-        {
-          "id": "step-3",
-          "label": "Independent Critic review",
-          "owner": "Critic",
-          "status": "pending",
-          "note": "Verify claims, counts, invariants, and limits."
-        },
-        {
-          "id": "step-4",
-          "label": "Cool-Down & Desk summary",
-          "owner": "Project Lead",
-          "status": "pending",
-          "note": "Update HANDOFF.md & PLAYBOOK.md."
-        }
-      ],
-      "createdAt": "2026-12-08",
-      "purpose": "Platform Upgrades (Station, Worldview & Design)",
-      "dependsOn": [],
-      "linkedProjects": [],
-      "kind": "project",
-      "origin": {
-        "kind": "desk",
-        "projectId": "proj-audit-lab-station",
-        "title": "Experiment Station read-only MCP audit + workflow friction check",
-        "at": "2026-12-08",
-        "deskId": "desk-mxfbgn9q-8e23"
-      }
-    },
-    {
-      "id": "proj-mxfcgmut",
-      "title": "Draft plans with sealed bets",
-      "branch": "lab",
-      "goalId": "benchmarking",
-      "status": "on_hold",
-      "modelProfile": "defaultWorker",
-      "summary": "A methodology-1 plan is refused until both bets are in, so Experiment 7's reviewed reading rule is invisible on :4340 while it waits. Both bets also arrive in one MCP call from one caller with self-reported times, so the Station cannot show they were blind or that Deniz's was really theirs.",
-      "nextAction": "Approve a draft state that cannot be approved or run, with Deniz's bet entered through the local CLI, the Lead's through MCP, Station-stamped times, and each bet hidden until both exist.",
-      "workingLoop": [
-        {
-          "id": "step-1",
-          "label": "Scope & inspect baseline / code",
-          "owner": "Project Lead",
-          "status": "queued",
-          "note": "Approved on Desk: Approve a draft state that cannot be approved or run, with Deniz's bet entered through the local CLI, the Lead's through MCP, Station-stamped times, and each bet hidden until both exist."
-        },
-        {
-          "id": "step-2",
-          "label": "Implement approved work & verify",
-          "owner": "Lab Worker",
-          "status": "pending",
-          "note": "Bounded to current Appetite; run tests if modifying code."
-        },
-        {
-          "id": "step-3",
-          "label": "Independent Critic review",
-          "owner": "Critic",
-          "status": "pending",
-          "note": "Verify claims, counts, invariants, and limits."
-        },
-        {
-          "id": "step-4",
-          "label": "Cool-Down & Desk summary",
-          "owner": "Project Lead",
-          "status": "pending",
-          "note": "Update HANDOFF.md & PLAYBOOK.md."
-        }
-      ],
-      "createdAt": "2026-12-08",
-      "purpose": "Platform Upgrades (Station, Worldview & Design)",
-      "dependsOn": [],
-      "linkedProjects": [],
-      "kind": "project",
-      "origin": {
-        "kind": "desk",
-        "projectId": "proj-audit-lab-station",
-        "title": "Experiment Station read-only MCP audit + workflow friction check",
-        "at": "2026-12-08",
-        "deskId": "desk-mxfbgn9q-ed56"
-      }
-    },
-    {
       "id": "proj-mxfcegii",
       "title": "Honest read tools and a status summary",
       "branch": "design",
@@ -1952,10 +1853,10 @@
       "title": "Rostock civic ticket routing benchmark (LLMs vs. kNN-3)",
       "branch": "lab",
       "goalId": "benchmarking",
-      "status": "on_hold",
+      "status": "active",
       "modelProfile": "largeScale",
       "summary": "Compare Sonnet & Opus against simple lookup and geographic kNN-3 baselines on real Rostock open data.",
-      "nextAction": "Opus H: 50/89   Sonnet H: 43/89    Opus E: 168/200  Sonnet E: 160/200. knn H: 0/89 ??\nH1: 5/10  H2:5/10",
+      "nextAction": "stage_room_plan upgraded with { file, sha256 } prompt loading; Part 1 prompt hashes verified — ready to stage with zero model calls.",
       "workingLoop": [
         {
           "id": "step-1",
@@ -1968,15 +1869,15 @@
           "id": "step-2",
           "label": "Patch reading rules A1–A3 (Checker)",
           "owner": "Project Lead",
-          "status": "queued",
-          "note": "Deniz on Desk: Opus H: 50/89   Sonnet H: 43/89    Opus E: 168/200  Sonnet E: 160/200. knn H: 0/89 ??\nH1: 5/10  H2:5/10"
+          "status": "done",
+          "note": "The reading-rule patch for the Rostock office-routing test (Experiment 7, experiment-7) was already finished and locked on 9 Dec, so I wrote nothing this pass. Two things need your attention: the bets on the Desk card differ from the ones…"
         },
         {
           "id": "step-3",
           "label": "Run 3 replicates (Sonnet & Opus)",
           "owner": "Lab Worker",
-          "status": "pending",
-          "note": "Subscription tokens within Appetite cap."
+          "status": "queued",
+          "note": "stage_room_plan upgraded with { file, sha256 } prompt loading; Part 1 prompt hashes verified — ready to stage with zero model calls."
         },
         {
           "id": "step-4",
@@ -2214,8 +2115,101 @@
   "runPlan": [],
   "ideas": [],
   "desk": {
-    "openCount": 2,
+    "openCount": 1,
     "items": [
+      {
+        "id": "desk-mxrshjjk-6c6a",
+        "department": "room",
+        "projectId": "proj-mxoxub60",
+        "rootProjectId": "proj-mxoxub60",
+        "hat": "Director",
+        "title": "Blocked: Add optional jsonSchema and thinking-off support to Room's claude-cli driver",
+        "summary": "The code review is done, but the live test call has not run. My tools won't let me run the claude CLI, so there is no cli record to paste yet. What changed for you: the structured-output and thinking-off settings have already been…",
+        "recommendation": "Open the project drawer to inspect the full report, or type your decision here and click Approve & Send to unblock.",
+        "promptHint": "Type your decision / direction here — clicking Approve & Send relays it and re-queues the stalled step.",
+        "status": "approved",
+        "evidenceRef": "Add optional jsonSchema and thinking-off support to Room's claude-cli driver · Approve one live claude-cli test call for the new structured-output and thinking-off settings",
+        "createdAt": "2026-12-17",
+        "decidedAt": "2026-12-17T16:48:33.789Z",
+        "founderNote": "Resolved by engineering pass: diff reviewed (commit 98fc02d, 196/196 mocked tests + typecheck clean) and 1 approved live claude-cli smoke call PASSED (exitCode: 0, errorKind: null, thinking_blocks: 0, structuredOutputValid: true, authMode: none, wallMs: 3358; saved at state/artifacts/proj-mxoxub60/claude-cli-smoke-call-record-2026-12-17.json). Record verification and close cleanly."
+      },
+      {
+        "id": "desk-mxrsf42n-d93b",
+        "department": "lab",
+        "projectId": "proj-rostock-bench",
+        "rootProjectId": "proj-rostock-bench",
+        "hat": "Principal",
+        "title": "Blocked: Rostock civic ticket routing benchmark (LLMs vs. kNN-3)",
+        "summary": "I staged nothing this pass, and I made no Room, Station or plan writes. Deniz approved all three questions: include Part 1 (126 calls), restate thinking as low effort, and add file-based loading with hash checks to stage_room_plan. Two…",
+        "recommendation": "Open the project drawer to inspect the full report, or type your decision here and click Approve & Send to unblock.",
+        "promptHint": "Type your decision / direction here — clicking Approve & Send relays it and re-queues the stalled step.",
+        "status": "approved",
+        "evidenceRef": "Rostock civic ticket routing benchmark (LLMs vs. kNN-3) · Run 3 replicates (Sonnet & Opus)",
+        "createdAt": "2026-12-17",
+        "decidedAt": "2026-12-17T16:48:33.789Z",
+        "founderNote": "Resolved by engineering pass: stage_room_plan now supports verbatim file-based prompt loading { file, sha256 } + system_prompt_file with strict SHA-256 verification (tested). Also clarified Part 1 kit: Experiment 6 had 2 prompt files × 2 models (not 4 separate prompt files): prompt-with-20-reports.txt (sha256:54ccbf1e9adbc8dbd6669fe722798a7a3007c089bfbb68641d8155107ab1092b) and prompt-with-20-hard-reports.txt (sha256:7fb8e5d31715e03cc08ace29535642c34b68459a4300f8116f5973ba4a55e5cf). Proceed to stage with zero model calls."
+      },
+      {
+        "id": "desk-mxrngai3-fd3f",
+        "department": "lab",
+        "projectId": "proj-rostock-bench",
+        "rootProjectId": "proj-rostock-bench",
+        "hat": "Principal",
+        "title": "Rostock routing test on Room's native runner: what exactly gets re-registered",
+        "summary": "Room's native staging needs the 15 locked prompts typed into the call, which can't be hash-checked, and the probe's 4 prompts (Part 1) aren't in the kit. Thinking also changes to low effort, and new bets are needed.",
+        "recommendation": "Approve an Engineer brief for file-based prompt loading with hash checks. Then re-register the full 126-call design with low effort stated, and place new bets.",
+        "status": "approved",
+        "evidenceRef": "Rostock civic ticket routing benchmark (LLMs vs. kNN-3) · Run 3 replicates (Sonnet & Opus)",
+        "createdAt": "2026-12-17",
+        "decidedAt": "2026-12-17T16:40:04.954Z",
+        "founderNote": "\"Find the probe kit and include Part 1 (126 calls)?\"\nYes (126 calls) keeps the exact original reading rule intact (and the files are already in city-reports/office-routing-first-run-2026-11-28/). (Say No / 90 calls only if you want to save ~30% quota and drop the Experiment 6 repeats.)\n\"Restate thinking as low effort?\"\nYes — matches Room’s native runner, keeps Sonnet vs. Opus apples-to-apples, and saves quota.\n\"Add file-based prompt loading + SHA-256 hash checks to stage_room_plan?\"\nYes — genuinely useful upgrade for any large prompt kit."
+      },
+      {
+        "id": "desk-mxqax3xy-7eaf",
+        "department": "room",
+        "projectId": "proj-mxoxub60",
+        "rootProjectId": "proj-mxoxub60",
+        "hat": "Director",
+        "title": "Blocked: Add optional jsonSchema and thinking-off support to Room's claude-cli driver",
+        "summary": "The live test call still can't run from this branch. You already approved it. What's missing is permission to run the claude command, and that hasn't changed. I tried a free claude --version and it was refused (\"This command requires…",
+        "recommendation": "Open the project drawer to inspect the full report, or type your decision here and click Approve & Send to unblock.",
+        "promptHint": "Type your decision / direction here — clicking Approve & Send relays it and re-queues the stalled step.",
+        "status": "approved",
+        "evidenceRef": "Add optional jsonSchema and thinking-off support to Room's claude-cli driver · Approve one live claude-cli test call for the new structured-output and thinking-off settings",
+        "createdAt": "2026-12-16",
+        "decidedAt": "2026-12-17T16:41:56.270Z",
+        "founderNote": "Review the diff of those 5 files + tests/workbench.test.ts + WORKBENCH.md, and\nRun that 1 throwaway live smoke call against a temp directory (zero writes to [private-data]) and print the resulting cli record.\n\nOnce those 4 checks pass, you can paste the cli record into the Desk reply / Lead chat so Room records the verification and closes cleanly."
+      },
+      {
+        "id": "desk-mxqave0b-9dab",
+        "department": "lab",
+        "projectId": "proj-rostock-bench",
+        "rootProjectId": "proj-rostock-bench",
+        "hat": "Principal",
+        "title": "Rostock routing test: which runner, after \"assigned new root\"?",
+        "summary": "Your last reply doesn't say whether to re-register on Room's native runner (new plan, new blind bets, thinking changes to low effort) or keep the claude-cli script as an exception. No runs, bets or spending can proceed until this is clear.",
+        "recommendation": "Re-register on the native runner with the same kit and reading rule, and void the old bets.",
+        "status": "approved",
+        "evidenceRef": "Rostock civic ticket routing benchmark (LLMs vs. kNN-3) · Run 3 replicates (Sonnet & Opus)",
+        "createdAt": "2026-12-16",
+        "decidedAt": "2026-12-17T14:22:39.897Z",
+        "founderNote": "switch to rooms native runner"
+      },
+      {
+        "id": "desk-mxp4xo3q-f3c9",
+        "department": "lab",
+        "projectId": "proj-rostock-bench",
+        "rootProjectId": "proj-rostock-bench",
+        "hat": "Principal",
+        "title": "Rostock routing test: run as registered, or re-register on Room's native runner",
+        "summary": "The 126-call Sonnet/Opus run is registered for a claude-cli script, which the Lab's Room-only rule now forbids; switching to the native runner voids both blind bets and changes the thinking setting, while keeping the script needs a one-off exception.",
+        "recommendation": "Re-register as a new experiment on the native runner with the same kit and reading rule, keep the old bets on the page marked void, and place new blind bets before any call.",
+        "status": "approved",
+        "evidenceRef": "Rostock civic ticket routing benchmark (LLMs vs. kNN-3) · Patch reading rules A1–A3 (Checker)",
+        "createdAt": "2026-12-15",
+        "decidedAt": "2026-12-15T20:26:26.951Z",
+        "founderNote": "assigned new root"
+      },
       {
         "id": "desk-mxoyas6y-776f",
         "department": "room",
@@ -2226,9 +2220,11 @@
         "summary": "I finished the code review of the two new claude-cli settings (structured output through a JSON schema, and thinking off). I found no defects, and I added the one test that was missing. The live test call you approved has not run. This…",
         "recommendation": "Open the project drawer to inspect the full report, or type your decision here and click Approve & Send to unblock.",
         "promptHint": "Type your decision / direction here — clicking Approve & Send relays it and re-queues the stalled step.",
-        "status": "open",
+        "status": "approved",
         "evidenceRef": "Add optional jsonSchema and thinking-off support to Room's claude-cli driver · Approve one live claude-cli test call for the new structured-output and thinking-off settings",
-        "createdAt": "2026-12-15"
+        "createdAt": "2026-12-15",
+        "decidedAt": "2026-12-16T15:43:06.989Z",
+        "founderNote": "fixed, try again"
       },
       {
         "id": "desk-mxoy3s6x-3cca",
@@ -3118,32 +3114,6 @@
         "decidedAt": "2026-12-08T23:40:49.816Z"
       },
       {
-        "id": "desk-mxfbgn9q-ed56",
-        "department": "lab",
-        "projectId": "proj-mxfcgmut",
-        "hat": "Principal",
-        "title": "Draft plans with sealed bets",
-        "summary": "A methodology-1 plan is refused until both bets are in, so Experiment 7's reviewed reading rule is invisible on :4340 while it waits. Both bets also arrive in one MCP call from one caller with self-reported times, so the Station cannot show they were blind or that Deniz's was really theirs.",
-        "recommendation": "Approve a draft state that cannot be approved or run, with Deniz's bet entered through the local CLI, the Lead's through MCP, Station-stamped times, and each bet hidden until both exist.",
-        "status": "approved",
-        "evidenceRef": "Experiment Station read-only MCP audit + workflow friction check · Critic invariant check & top upgrade pitches for Desk",
-        "createdAt": "2026-12-08",
-        "decidedAt": "2026-12-08T23:42:31.349Z"
-      },
-      {
-        "id": "desk-mxfbgn9q-8e23",
-        "department": "lab",
-        "projectId": "proj-mxfcgznx",
-        "hat": "Principal",
-        "title": "Enforce experiment-wide caps on manual runs",
-        "summary": "start_run checks only max_runs and max_passes; max_calls, max_tokens_total and max_usd are enforced only on the import path, child passes are not counted as calls, and amend-caps can raise only max_runs. Experiment 7's 140-call cap and its one allowed top-up cannot be enforced or recorded today.",
-        "recommendation": "Approve an Engineer brief: refuse start_run once any experiment-wide cap is reached, count child passes as calls for new plans only, and extend amend-caps (CLI, --deniz-go) to the three experiment-wide caps.",
-        "status": "approved",
-        "evidenceRef": "Experiment Station read-only MCP audit + workflow friction check · Critic invariant check & top upgrade pitches for Desk",
-        "createdAt": "2026-12-08",
-        "decidedAt": "2026-12-08T23:42:47.949Z"
-      },
-      {
         "id": "desk-mxfbf21c-9b71",
         "department": "press",
         "projectId": "proj-mxfvam47",
@@ -3348,11 +3318,11 @@
     ]
   },
   "pulse": {
-    "activeProjectsCount": 1,
-    "onHoldProjectsCount": 9,
+    "activeProjectsCount": 2,
+    "onHoldProjectsCount": 6,
     "watchingProjectsCount": 2,
     "dueWatchesCount": 0,
-    "totalActiveOrHoldProjects": 10,
+    "totalActiveOrHoldProjects": 8,
     "experimentsCount": 14,
     "validRunsCount": 263,
     "excludedRunsCount": 3,
@@ -3363,7 +3333,7 @@
     "claimsTrackedCount": 5,
     "claimsCheckedCount": 4,
     "roomOperationsCount": 7,
-    "openDeskCount": 2,
+    "openDeskCount": 1,
     "completedProjectsCount": 23
   },
   "departments": {
@@ -3375,7 +3345,7 @@
       "workType": "Benchmark",
       "plate": {
         "status": "Active",
-        "now": "Approved on Desk: Blocked: Authorize 10-passage pilot for Experiment 5 (binary pass/fail vs. 1–5 LLM judge)",
+        "now": "Approved on Desk: Rostock routing test on Room's native runner: what exactly gets re-registered",
         "next": "Patch reading rules A1–A3, collect blind bets, and run 3 replicates."
       },
       "goalConfig": {
@@ -3571,110 +3541,6 @@
           "kind": "project"
         },
         {
-          "id": "proj-mxfcgznx",
-          "title": "Enforce experiment-wide caps on manual runs",
-          "branch": "lab",
-          "goalId": "benchmarking",
-          "status": "on_hold",
-          "modelProfile": "defaultWorker",
-          "summary": "start_run checks only max_runs and max_passes; max_calls, max_tokens_total and max_usd are enforced only on the import path, child passes are not counted as calls, and amend-caps can raise only max_runs. Experiment 7's 140-call cap and its one allowed top-up cannot be enforced or recorded today.",
-          "nextAction": "Approve an Engineer brief: refuse start_run once any experiment-wide cap is reached, count child passes as calls for new plans only, and extend amend-caps (CLI, --deniz-go) to the three experiment-wide caps.",
-          "workingLoop": [
-            {
-              "id": "step-1",
-              "label": "Scope & inspect baseline / code",
-              "owner": "Project Lead",
-              "status": "queued",
-              "note": "Approved on Desk: Approve an Engineer brief: refuse start_run once any experiment-wide cap is reached, count child passes as calls for new plans only, and extend amend-caps (CLI, --deniz-go) to the three experiment-wide caps."
-            },
-            {
-              "id": "step-2",
-              "label": "Implement approved work & verify",
-              "owner": "Lab Worker",
-              "status": "pending",
-              "note": "Bounded to current Appetite; run tests if modifying code."
-            },
-            {
-              "id": "step-3",
-              "label": "Independent Critic review",
-              "owner": "Critic",
-              "status": "pending",
-              "note": "Verify claims, counts, invariants, and limits."
-            },
-            {
-              "id": "step-4",
-              "label": "Cool-Down & Desk summary",
-              "owner": "Project Lead",
-              "status": "pending",
-              "note": "Update HANDOFF.md & PLAYBOOK.md."
-            }
-          ],
-          "createdAt": "2026-12-08",
-          "purpose": "Platform Upgrades (Station, Worldview & Design)",
-          "dependsOn": [],
-          "linkedProjects": [],
-          "kind": "project",
-          "origin": {
-            "kind": "desk",
-            "projectId": "proj-audit-lab-station",
-            "title": "Experiment Station read-only MCP audit + workflow friction check",
-            "at": "2026-12-08",
-            "deskId": "desk-mxfbgn9q-8e23"
-          }
-        },
-        {
-          "id": "proj-mxfcgmut",
-          "title": "Draft plans with sealed bets",
-          "branch": "lab",
-          "goalId": "benchmarking",
-          "status": "on_hold",
-          "modelProfile": "defaultWorker",
-          "summary": "A methodology-1 plan is refused until both bets are in, so Experiment 7's reviewed reading rule is invisible on :4340 while it waits. Both bets also arrive in one MCP call from one caller with self-reported times, so the Station cannot show they were blind or that Deniz's was really theirs.",
-          "nextAction": "Approve a draft state that cannot be approved or run, with Deniz's bet entered through the local CLI, the Lead's through MCP, Station-stamped times, and each bet hidden until both exist.",
-          "workingLoop": [
-            {
-              "id": "step-1",
-              "label": "Scope & inspect baseline / code",
-              "owner": "Project Lead",
-              "status": "queued",
-              "note": "Approved on Desk: Approve a draft state that cannot be approved or run, with Deniz's bet entered through the local CLI, the Lead's through MCP, Station-stamped times, and each bet hidden until both exist."
-            },
-            {
-              "id": "step-2",
-              "label": "Implement approved work & verify",
-              "owner": "Lab Worker",
-              "status": "pending",
-              "note": "Bounded to current Appetite; run tests if modifying code."
-            },
-            {
-              "id": "step-3",
-              "label": "Independent Critic review",
-              "owner": "Critic",
-              "status": "pending",
-              "note": "Verify claims, counts, invariants, and limits."
-            },
-            {
-              "id": "step-4",
-              "label": "Cool-Down & Desk summary",
-              "owner": "Project Lead",
-              "status": "pending",
-              "note": "Update HANDOFF.md & PLAYBOOK.md."
-            }
-          ],
-          "createdAt": "2026-12-08",
-          "purpose": "Platform Upgrades (Station, Worldview & Design)",
-          "dependsOn": [],
-          "linkedProjects": [],
-          "kind": "project",
-          "origin": {
-            "kind": "desk",
-            "projectId": "proj-audit-lab-station",
-            "title": "Experiment Station read-only MCP audit + workflow friction check",
-            "at": "2026-12-08",
-            "deskId": "desk-mxfbgn9q-ed56"
-          }
-        },
-        {
           "id": "proj-audit-lab-station",
           "title": "Experiment Station read-only MCP audit + workflow friction check",
           "branch": "lab",
@@ -3711,10 +3577,10 @@
           "title": "Rostock civic ticket routing benchmark (LLMs vs. kNN-3)",
           "branch": "lab",
           "goalId": "benchmarking",
-          "status": "on_hold",
+          "status": "active",
           "modelProfile": "largeScale",
           "summary": "Compare Sonnet & Opus against simple lookup and geographic kNN-3 baselines on real Rostock open data.",
-          "nextAction": "Opus H: 50/89   Sonnet H: 43/89    Opus E: 168/200  Sonnet E: 160/200. knn H: 0/89 ??\nH1: 5/10  H2:5/10",
+          "nextAction": "stage_room_plan upgraded with { file, sha256 } prompt loading; Part 1 prompt hashes verified — ready to stage with zero model calls.",
           "workingLoop": [
             {
               "id": "step-1",
@@ -3727,15 +3593,15 @@
               "id": "step-2",
               "label": "Patch reading rules A1–A3 (Checker)",
               "owner": "Project Lead",
-              "status": "queued",
-              "note": "Deniz on Desk: Opus H: 50/89   Sonnet H: 43/89    Opus E: 168/200  Sonnet E: 160/200. knn H: 0/89 ??\nH1: 5/10  H2:5/10"
+              "status": "done",
+              "note": "The reading-rule patch for the Rostock office-routing test (Experiment 7, experiment-7) was already finished and locked on 9 Dec, so I wrote nothing this pass. Two things need your attention: the bets on the Desk card differ from the ones…"
             },
             {
               "id": "step-3",
               "label": "Run 3 replicates (Sonnet & Opus)",
               "owner": "Lab Worker",
-              "status": "pending",
-              "note": "Subscription tokens within Appetite cap."
+              "status": "queued",
+              "note": "stage_room_plan upgraded with { file, sha256 } prompt loading; Part 1 prompt hashes verified — ready to stage with zero model calls."
             },
             {
               "id": "step-4",
@@ -14958,7 +14824,8 @@
         "totalClaims": 5,
         "totalChecked": 4,
         "totalScheduled": 5
-      }
+      },
+      "appUrl": "./demos/living-worldview/"
     },
     "studio": {
       "id": "studio",
@@ -14998,7 +14865,7 @@
       "projects": [],
       "sourceStatus": "live",
       "studioRoot": "[local-path]",
-      "productsCount": 16,
+      "productsCount": 13,
       "capabilitiesCount": 23,
       "products": [
         {
@@ -15006,7 +14873,10 @@
           "name": "Living Worldview",
           "category": "Press Workbench",
           "group": "research-apps",
-          "note": "Investigative desk, claim extraction, scheduled live web checkups, and human-reviewed agent proposals."
+          "note": "Investigative desk, claim extraction, scheduled live web checkups, and human-reviewed agent proposals.",
+          "demoUrl": "./demos/living-worldview/",
+          "demoBadge": "Read-Only Mirror",
+          "demoCta": "Open Mirror ↗"
         },
         {
           "id": "room",
@@ -15018,30 +14888,30 @@
         {
           "id": "paper-reader",
           "name": "Paper Reader",
-          "category": "Voice Reader",
+          "category": "Voice Document Reader",
           "group": "audio-media",
-          "note": "Reads papers aloud with figure descriptions, spoken Q&A, wake phrase, and double-clap stop."
-        },
-        {
-          "id": "whats-going-on",
-          "name": "What's Going On",
-          "category": "Public Data Reader",
-          "group": "research-apps",
-          "note": "Reads bulk ZIP, Excel, and Eurostat publisher datasets in plain Node with source-checked importers."
+          "note": "Reads any PDF, paper, or technical document aloud with figure descriptions, spoken Q&A, wake phrase, and double-clap stop.",
+          "demoUrl": "./demos/paper-reader/",
+          "demoBadge": "Audio Demo",
+          "demoCta": "Open Audio Demo ↗"
         },
         {
           "id": "lull",
           "name": "Lull",
           "category": "Markdown Reader",
           "group": "utility-tools",
-          "note": ".md file reader that is easy on the eyes — native macOS SwiftUI app with tables and saved state."
+          "note": ".md file reader that is easy on the eyes — native macOS SwiftUI app with tables and saved state.",
+          "localBadge": "macOS Native App"
         },
         {
           "id": "whistle-scope",
           "name": "Whistle Scope",
           "category": "Audio Scorer",
           "group": "audio-media",
-          "note": "Local pitch & MIDI melody scorer with microphone capture and non-destructive WAV cuts."
+          "note": "Local pitch & MIDI melody scorer with microphone capture and non-destructive WAV cuts.",
+          "demoUrl": "./demos/whistle-scope/",
+          "demoBadge": "Live Browser App",
+          "demoCta": "Open Live App ↗"
         },
         {
           "id": "german-pocket",
@@ -15055,14 +14925,10 @@
           "name": "Cousin",
           "category": "Learning Tool",
           "group": "widgets",
-          "note": "Generates prerequisite concept maps, test sentences, and pass/fail grades in strict JSON."
-        },
-        {
-          "id": "speech-jammer",
-          "name": "Speech Jammer",
-          "category": "Audio Tool",
-          "group": "audio-media",
-          "note": "Browser-local 50–500 ms delayed headphone feedback with instant stop."
+          "note": "Generates prerequisite concept maps, test sentences, and pass/fail grades in strict JSON.",
+          "demoUrl": "./demos/cousin/",
+          "demoBadge": "Interactive Demo",
+          "demoCta": "Open Demo ↗"
         },
         {
           "id": "gateway-studio",
@@ -15098,13 +14964,6 @@
           "category": "Media & Transcripts",
           "group": "utility-tools",
           "note": "Downloads public media safely and transcribes locally into timestamped formats."
-        },
-        {
-          "id": "unfold",
-          "name": "Unfold",
-          "category": "Reading Prototype",
-          "group": "research-apps",
-          "note": "Local prototype for structured reading and progressive synthesis."
         },
         {
           "id": "backrub-film",
@@ -15378,7 +15237,7 @@
       "workType": "Simulation",
       "plate": {
         "status": "Active",
-        "now": "Approved on Desk: Approve one live claude-cli test call for the new structured-output and thinking-off settings",
+        "now": "Approved on Desk: Blocked: Add optional jsonSchema and thinking-off support to Room's claude-cli driver",
         "next": "Finalize 600-message Date Room long-run plan for Director approval."
       },
       "goalConfig": {
@@ -15415,7 +15274,7 @@
           "modelProfile": "defaultWorker",
           "description": "In src/workbench/cli.ts, people.ts, and experiment condition specs, add optional claude-cli settings: jsonSchema (--json-schema + structured_output) and thinking: 'off' (--settings '{\"alwaysThinkingEnabled\":false}' + env MAX_THINKING_TOKENS=0). Parse stream-json when either is set so each attempt records thinking_blocks count and verified structured output. Keep existing claude-cli runs backwards-compatible and verify with npm run test:workbench and npx tsc --noEmit",
           "summary": "In src/workbench/cli.ts, people.ts, and experiment condition specs, add optional claude-cli settings: jsonSchema (--json-schema + structured_output) and thinking: 'off' (--settings '{\"alwaysThinkingEnabled\":false}' + env MAX_THINKING_TOKENS=0). Parse… Target output: implement the changes (Internal first, public once verified).",
-          "nextAction": "Approve a single subscription call on a throwaway data directory, after a reviewer reads the diff, before this is committed or deployed to stable.",
+          "nextAction": "Live smoke call PASSED (thinking_blocks: 0, structuredOutputValid: true) — ready for Room to record verification & close.",
           "workingLoop": [
             {
               "id": "step-1",
@@ -15435,8 +15294,8 @@
               "id": "step-3",
               "label": "Approve one live claude-cli test call for the new structured-output and thinking-off settings",
               "owner": "Room Worker",
-              "status": "blocked",
-              "note": "I finished the code review of the two new claude-cli settings (structured output through a JSON schema, and thinking off). I found no defects, and I added the one test that was missing. The live test call you approved has not run. This…"
+              "status": "queued",
+              "note": "Live smoke call PASSED (thinking_blocks: 0, structuredOutputValid: true) — ready for Room to record verification & close."
             }
           ],
           "createdAt": "2026-12-15"
@@ -16336,7 +16195,7 @@
         "asset": "A growing library of pre-registered, reproducible evaluations testing LLMs on real messy open datasets against boring non-LLM baselines.",
         "plate": {
           "status": "Active",
-          "now": "Approved on Desk: Blocked: Authorize 10-passage pilot for Experiment 5 (binary pass/fail vs. 1–5 LLM judge)",
+          "now": "Approved on Desk: Rostock routing test on Room's native runner: what exactly gets re-registered",
           "next": "Patch reading rules A1–A3, collect blind bets, and run 3 replicates."
         },
         "rulerLines": [
@@ -16397,7 +16256,7 @@
         "asset": "Controlled, long-horizon multi-character behavioral datasets, frozen baselines, and verified prompt/routing mechanisms.",
         "plate": {
           "status": "Active",
-          "now": "Approved on Desk: Approve one live claude-cli test call for the new structured-output and thinking-off settings",
+          "now": "Approved on Desk: Blocked: Add optional jsonSchema and thinking-off support to Room's claude-cli driver",
           "next": "Finalize 600-message Date Room long-run plan for Director approval."
         },
         "rulerLines": [
@@ -16422,8 +16281,8 @@
         },
         "rulerLines": [
           "Real desktop (1440×900) and narrow (390px) browser screenshots inspected for clipping, occlusion, overflow, and contrast.",
-          "Zero jargon headers or self-narrating prose; every Ledger/UI label readable by a non-technical outsider in under 5 seconds.",
-          "Shared CSS token consistency across light and dark themes."
+          "Whenever Deniz submits reference files (images, PDFs, or .md docs), inspect every attached file with Read before designing or replying.",
+          "Return visual & document deliverables (UI mockups/diagrams via render_visual; selectable-text PDFs via render_pdf; clean .md specs via save_markdown_doc; live app views via capture_screenshot; AI art via generate_image when configured) and emit IMAGE_OUT: / DOC_OUT: lines so Deniz sees them inline with preview & download."
         ],
         "prohibitions": [
           "Never add visual ornament that hides what is actually happening.",
@@ -16435,10 +16294,38 @@
   },
   "staticShowcase": true,
   "showcase": {
-    "builtAt": "2026-12-15T18:35:13.347Z",
-    "lastActivityAt": "2026-12-15T17:03:45.469Z",
+    "builtAt": "2026-12-17T17:09:40.917Z",
+    "lastActivityAt": "2026-12-17T16:44:21.684Z",
     "mode": "static-read-only",
-    "replayCount": 4
+    "replayCount": 4,
+    "demos": [
+      {
+        "id": "whistle-scope",
+        "url": "./demos/whistle-scope/",
+        "badge": "Live Browser App",
+        "cta": "Open Live App ↗"
+      },
+      {
+        "id": "cousin",
+        "url": "./demos/cousin/",
+        "badge": "Interactive Demo",
+        "cta": "Open Demo ↗"
+      },
+      {
+        "id": "paper-reader",
+        "url": "./demos/paper-reader/",
+        "badge": "Audio Demo",
+        "cta": "Open Audio Demo ↗",
+        "bundledClips": 24
+      },
+      {
+        "id": "living-worldview",
+        "url": "./demos/living-worldview/",
+        "badge": "Read-Only Mirror",
+        "cta": "Open Mirror ↗",
+        "inquiriesCount": 10
+      }
+    ]
   },
   "liveRunner": {
     "runningGlobal": false,
@@ -16455,15 +16342,15 @@
   "tokenLedger": {
     "sessionTokens": 0,
     "sessionWeightedTokens": 0,
-    "todayTokens": 14847138,
-    "todayWeightedTokens": 6692988,
-    "weekTokens": 107040590,
-    "weekWeightedTokens": 76978602,
-    "totalTokens": 107040590,
-    "runsToday": 22,
+    "todayTokens": 804437,
+    "todayWeightedTokens": 286940,
+    "weekTokens": 70381971,
+    "weekWeightedTokens": 39563876,
+    "totalTokens": 108304816,
+    "runsToday": 3,
     "byProject": {
       "proj-press-frontier-feed": 2513936,
-      "proj-rostock-bench": 335518,
+      "proj-rostock-bench": 895982,
       "proj-design-unified-tokens": 5609804,
       "proj-mxfakq65": 485551,
       "proj-audit-press-lw": 295701,
@@ -16489,7 +16376,7 @@
       "proj-mxonhpky": 2215192,
       "proj-mxfvl0yw": 686577,
       "proj-mxfvkd6g": 3284316,
-      "proj-mxoxub60": 1361995
+      "proj-mxoxub60": 2065757
     }
   },
   "studioApps": {

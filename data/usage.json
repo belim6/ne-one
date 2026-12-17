@@ -1,5 +1,5 @@
 {
-  "todayStr": "2026-12-15",
+  "todayStr": "2026-12-17",
   "rows": [
     {
       "at": "2026-12-08T19:46:11.572Z",
@@ -2275,6 +2275,184 @@
       "cap": 2000000,
       "step": "Approve one live claude-cli test call for the new structured-output and thinking-off settings",
       "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-15T20:09:30.957Z",
+      "projectId": "proj-rostock-bench",
+      "branch": "lab",
+      "model": "claude-fable-5-2",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 230786,
+      "breakdown": {
+        "input": 10,
+        "written": 57792,
+        "read": 167895,
+        "output": 5089
+      },
+      "weighted": 114485,
+      "partial": false,
+      "turns": 5,
+      "toolCounts": {
+        "mcp__station-batch__station_summary": 2,
+        "Read": 4,
+        "Glob": 2,
+        "mcp__room-workbench__list_experiments": 1,
+        "Grep": 2,
+        "mcp__experiment-station__get_status": 1
+      },
+      "startedAt": "2026-12-15T20:08:34.475Z",
+      "role": "Project Lead",
+      "effort": "low",
+      "cap": 2000000,
+      "step": "Patch reading rules A1–A3 (Checker)",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-16T15:43:28.432Z",
+      "projectId": "proj-rostock-bench",
+      "branch": "lab",
+      "model": "claude-sonnet-5-5",
+      "ok": false,
+      "reason": "needs_input",
+      "tokens": 51159,
+      "breakdown": {
+        "input": 4,
+        "written": 25353,
+        "read": 24413,
+        "output": 1389
+      },
+      "weighted": 41082,
+      "partial": false,
+      "turns": 2,
+      "toolCounts": {
+        "mcp__station-batch__station_summary": 1,
+        "Glob": 1
+      },
+      "startedAt": "2026-12-16T15:43:13.000Z",
+      "role": "Lab Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Run 3 replicates (Sonnet & Opus)",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-16T15:44:48.698Z",
+      "projectId": "proj-mxoxub60",
+      "branch": "room",
+      "model": "claude-opus-5-5",
+      "ok": false,
+      "reason": "blocked",
+      "tokens": 177844,
+      "breakdown": {
+        "input": 16,
+        "written": 27456,
+        "read": 147058,
+        "output": 3314
+      },
+      "weighted": 65612,
+      "partial": false,
+      "turns": 8,
+      "toolCounts": {
+        "Bash": 4,
+        "Glob": 1,
+        "Grep": 3,
+        "Read": 1,
+        "mcp__room-workbench__get_activity": 1
+      },
+      "startedAt": "2026-12-16T15:43:12.970Z",
+      "role": "Room Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Approve one live claude-cli test call for the new structured-output and thinking-off settings",
+      "permissionDenials": 2
+    },
+    {
+      "at": "2026-12-17T14:23:25.234Z",
+      "projectId": "proj-rostock-bench",
+      "branch": "lab",
+      "model": "claude-sonnet-5-5",
+      "ok": false,
+      "reason": "needs_input",
+      "tokens": 199112,
+      "breakdown": {
+        "input": 12,
+        "written": 46376,
+        "read": 149151,
+        "output": 3573
+      },
+      "weighted": 90762,
+      "partial": false,
+      "turns": 6,
+      "toolCounts": {
+        "mcp__station-batch__station_summary": 1,
+        "Glob": 4,
+        "Grep": 4,
+        "Read": 2
+      },
+      "startedAt": "2026-12-17T14:22:48.481Z",
+      "role": "Lab Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Run 3 replicates (Sonnet & Opus)",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-17T16:42:28.324Z",
+      "projectId": "proj-rostock-bench",
+      "branch": "lab",
+      "model": "claude-sonnet-5-5",
+      "ok": false,
+      "reason": "blocked",
+      "tokens": 79407,
+      "breakdown": {
+        "input": 6,
+        "written": 26260,
+        "read": 51502,
+        "output": 1639
+      },
+      "weighted": 46176,
+      "partial": false,
+      "turns": 3,
+      "toolCounts": {
+        "Glob": 3
+      },
+      "startedAt": "2026-12-17T16:42:09.046Z",
+      "role": "Lab Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Run 3 replicates (Sonnet & Opus)",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-17T16:44:21.684Z",
+      "projectId": "proj-mxoxub60",
+      "branch": "room",
+      "model": "claude-opus-5-5",
+      "ok": false,
+      "reason": "blocked",
+      "tokens": 525918,
+      "breakdown": {
+        "input": 28,
+        "written": 50579,
+        "read": 467307,
+        "output": 8004
+      },
+      "weighted": 150002,
+      "partial": false,
+      "turns": 14,
+      "toolCounts": {
+        "Grep": 2,
+        "Read": 2,
+        "Bash": 10,
+        "Write": 2
+      },
+      "startedAt": "2026-12-17T16:42:09.021Z",
+      "role": "Room Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Approve one live claude-cli test call for the new structured-output and thinking-off settings",
+      "permissionDenials": 3
     }
   ]
 }

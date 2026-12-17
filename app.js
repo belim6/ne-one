@@ -32,8 +32,10 @@ function esc(str) {
 }
 
 function safeHref(url) {
+  const s = String(url ?? '').trim();
+  if (/^\.\/[a-zA-Z0-9._/-]*$/.test(s)) return s;
   try {
-    const u = new URL(String(url));
+    const u = new URL(s);
     return u.protocol === 'http:' || u.protocol === 'https:' ? u.href : '#';
   } catch {
     return '#';
@@ -108,6 +110,311 @@ function autoSizeTextarea(el) {
   if (!el || el.tagName !== 'TEXTAREA') return;
   el.style.height = 'auto';
   el.style.height = `${Math.min(240, Math.max(44, el.scrollHeight))}px`;
+}
+
+const pendingUploads = new Map(); // slotKey -> Array<{ id, name, relPath, url, mimeType, mediaType, bytes, caption, kind }>
+const ACCEPT_MEDIA_ATTR = 'image/*,.pdf,.md,.markdown,text/markdown,application/pdf';
+
+function detectMediaType(item) {
+  if (item?.mediaType === 'pdf' || item?.mediaType === 'markdown' || item?.mediaType === 'image') return item.mediaType;
+  const src = String(item?.name || item?.relPath || item?.url || '').toLowerCase();
+  const mime = String(item?.mimeType || '').toLowerCase();
+  if (mime === 'application/pdf' || src.endsWith('.pdf')) return 'pdf';
+  if (mime.includes('markdown') || src.endsWith('.md') || src.endsWith('.markdown')) return 'markdown';
+  return 'image';
+}
+
+function isSupportedUploadFile(f) {
+  if (!f) return false;
+  const t = String(f.type || '').toLowerCase();
+  const n = String(f.name || '').toLowerCase();
+  return (
+    t.startsWith('image/') ||
+    t === 'application/pdf' ||
+    t.includes('markdown') ||
+    /\.(png|jpe?g|webp|gif|svg|pdf|md|markdown)$/i.test(n)
+  );
+}
+
+function fmtBytes(n) {
+  const v = Number(n) || 0;
+  if (!v) return '';
+  if (v >= 1048576) return `${(v / 1048576).toFixed(1)} MB`;
+  if (v >= 1024) return `${Math.round(v / 1024)} KB`;
+  return `${v} B`;
+}
+
+function renderSimpleMarkdown(md) {
+  const inline = (s) =>
+    esc(s)
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  const lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
+  const out = [];
+  let inCode = false;
+  let codeBuf = [];
+  let listTag = null;
+  let tableBuf = [];
+
+  const closeList = () => { if (listTag) { out.push(`</${listTag}>`); listTag = null; } };
+  const closeTable = () => {
+    if (!tableBuf.length) return;
+    const rows = tableBuf.filter((r) => !/^\|?[\s:-]+(?:\|[\s:-]+)+\|?$/.test(r.trim()));
+    if (rows.length) {
+      const cells = (r) => r.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+      const head = cells(rows[0]);
+      const body = rows.slice(1).map(cells);
+      out.push(
+        `<table><thead><tr>${head.map((c) => `<th>${inline(c)}</th>`).join('')}</tr></thead>` +
+        `<tbody>${body.map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`,
+      );
+    }
+    tableBuf = [];
+  };
+
+  for (const raw of lines) {
+    if (raw.trim().startsWith('```')) {
+      closeList();
+      closeTable();
+      if (inCode) {
+        out.push(`<pre><code>${esc(codeBuf.join('\n'))}</code></pre>`);
+        inCode = false;
+        codeBuf = [];
+      } else {
+        inCode = true;
+      }
+      continue;
+    }
+    if (inCode) { codeBuf.push(raw); continue; }
+    if (/^\s*\|.+\|\s*$/.test(raw)) { closeList(); tableBuf.push(raw); continue; }
+    closeTable();
+    const tr = raw.trim();
+    if (!tr) { closeList(); continue; }
+    if (/^---+$/.test(tr)) { closeList(); out.push('<hr>'); continue; }
+    const h = tr.match(/^(#{1,4})\s+(.+)$/);
+    if (h) { closeList(); out.push(`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`); continue; }
+    const bq = tr.match(/^>\s*(.+)$/);
+    if (bq) { closeList(); out.push(`<blockquote>${inline(bq[1])}</blockquote>`); continue; }
+    const ul = tr.match(/^[-*]\s+(.+)$/);
+    if (ul) {
+      if (listTag && listTag !== 'ul') closeList();
+      if (!listTag) { out.push('<ul>'); listTag = 'ul'; }
+      out.push(`<li>${inline(ul[1])}</li>`);
+      continue;
+    }
+    const ol = tr.match(/^\d+\.\s+(.+)$/);
+    if (ol) {
+      if (listTag && listTag !== 'ol') closeList();
+      if (!listTag) { out.push('<ol>'); listTag = 'ol'; }
+      out.push(`<li>${inline(ol[1])}</li>`);
+      continue;
+    }
+    closeList();
+    out.push(`<p>${inline(tr)}</p>`);
+  }
+  if (inCode) out.push(`<pre><code>${esc(codeBuf.join('\n'))}</code></pre>`);
+  closeList();
+  closeTable();
+  return out.join('\n');
+}
+
+function getPendingUploads(slotKey) {
+  return pendingUploads.get(slotKey) || [];
+}
+
+function setPendingUploads(slotKey, list) {
+  if (list && list.length) pendingUploads.set(slotKey, list);
+  else pendingUploads.delete(slotKey);
+  refreshComposerStrip(slotKey);
+}
+
+function fileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error(`Could not read ${file.name}`));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function uploadImageFile(file, { projectId = '', caption = '' } = {}) {
+  const dataBase64 = await fileToDataUrl(file);
+  const res = await fetch('/api/media/upload', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: file.name || `paste-${Date.now()}.png`,
+      mimeType: file.type || '',
+      dataBase64,
+      caption,
+      ...(projectId ? { projectId } : {}),
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.image) {
+    throw new Error(data.error || `File upload failed (HTTP ${res.status})`);
+  }
+  return data.image;
+}
+
+function renderPendingChips(slotKey) {
+  const list = getPendingUploads(slotKey);
+  if (!list.length) return '';
+  return list
+    .map((img, idx) => {
+      const mt = detectMediaType(img);
+      const preview =
+        mt === 'image'
+          ? `<img src="${esc(img.url)}" alt="${esc(img.name)}" data-lightbox-url="${esc(img.url)}" data-lightbox-type="image" data-lightbox-name="${esc(img.name)}" data-lightbox-caption="${esc(img.caption || '')}">`
+          : `<span class="media-chip-badge ${mt === 'pdf' ? 'is-pdf' : 'is-md'}" data-lightbox-url="${esc(img.url)}" data-lightbox-type="${mt}" data-lightbox-name="${esc(img.name)}" data-lightbox-caption="${esc(img.caption || '')}">${mt === 'pdf' ? 'PDF' : 'MD'}</span>`;
+      return `
+    <span class="media-chip-thumb">
+      ${preview}
+      <span class="media-chip-name" title="${esc(img.name)}">${esc(img.name)}</span>
+      <button type="button" class="media-chip-remove" data-image-remove-slot="${esc(slotKey)}" data-image-remove-idx="${idx}" aria-label="Remove ${esc(img.name)}">✕</button>
+    </span>`;
+    })
+    .join('');
+}
+
+function refreshComposerStrip(slotKey) {
+  const strip = document.querySelector(`[data-image-strip="${CSS.escape(slotKey)}"]`);
+  if (strip) strip.innerHTML = renderPendingChips(slotKey);
+}
+
+function renderImageComposerBar(slotKey, { projectId = '', hint = 'Paste ⌘V, drop, or pick images / PDF / .md' } = {}) {
+  if (IS_STATIC) return '';
+  return `
+    <div class="media-composer-row">
+      <button type="button" class="mini-action" data-image-pick-slot="${esc(slotKey)}">+ Attach file</button>
+      <span class="mono-muted">${esc(hint)}</span>
+      <input type="file" accept="${ACCEPT_MEDIA_ATTR}" multiple hidden data-image-file-slot="${esc(slotKey)}" ${projectId ? `data-image-project-id="${esc(projectId)}"` : ''}>
+    </div>
+    <div class="media-strip" data-image-strip="${esc(slotKey)}">${renderPendingChips(slotKey)}</div>`;
+}
+
+function renderImageGallery(images, { compact = false } = {}) {
+  const list = (images || []).filter((img) => img && img.url);
+  if (!list.length) return '';
+  return `
+    <div class="media-gallery ${compact ? 'compact' : ''}">
+      ${list
+        .map((img) => {
+          const mt = detectMediaType(img);
+          const sizeTxt = fmtBytes(img.bytes);
+          const visual =
+            mt === 'image'
+              ? `<img src="${esc(img.url)}" alt="${esc(img.caption || img.name || 'Visual')}" loading="lazy">`
+              : `<div class="media-doc-tile">
+                   <span class="media-doc-badge ${mt === 'pdf' ? 'is-pdf' : 'is-md'}">${mt === 'pdf' ? 'PDF' : 'MD'}</span>
+                   <span class="media-doc-size">${esc(sizeTxt || (mt === 'pdf' ? 'PDF document' : 'Markdown doc'))}</span>
+                 </div>`;
+          return `
+        <button type="button" class="media-card ${mt !== 'image' ? 'is-doc' : ''}" data-lightbox-url="${esc(img.url)}" data-lightbox-type="${mt}" data-lightbox-name="${esc(img.name || 'File')}" data-lightbox-caption="${esc(img.caption || img.stepLabel || '')}">
+          ${visual}
+          <div class="media-card-foot">
+            <span class="media-card-title">${esc(img.name || 'File')}</span>
+            ${img.caption || img.stepLabel ? `<span class="media-card-cap">${esc(img.caption || img.stepLabel)}</span>` : ''}
+          </div>
+        </button>`;
+        })
+        .join('')}
+    </div>`;
+}
+
+async function uploadImageFilesForSlot(slotKey, files, { projectId = '' } = {}) {
+  if (IS_STATIC) return;
+  const mediaFiles = [...(files || [])].filter(isSupportedUploadFile);
+  if (!mediaFiles.length) return;
+  beginUserAction();
+  try {
+    const uploaded = [];
+    for (const f of mediaFiles.slice(0, 8)) {
+      const img = await uploadImageFile(f, { projectId });
+      uploaded.push(img);
+    }
+    const next = [...getPendingUploads(slotKey), ...uploaded];
+    setPendingUploads(slotKey, next);
+  } catch (err) {
+    showToast(err.message || 'File upload failed', { kind: 'error', title: 'File upload' });
+  } finally {
+    endUserAction();
+  }
+}
+
+let lightboxRawMd = '';
+let lightboxMdRawMode = false;
+
+async function openImageLightbox(url, name = 'File', caption = '', mediaType = '') {
+  const box = document.getElementById('image-lightbox');
+  const img = document.getElementById('lightbox-img');
+  const pdf = document.getElementById('lightbox-pdf');
+  const mdEl = document.getElementById('lightbox-md');
+  const mdToggle = document.getElementById('lightbox-md-toggle');
+  const nameEl = document.getElementById('lightbox-name');
+  const capEl = document.getElementById('lightbox-caption');
+  const openEl = document.getElementById('lightbox-open');
+  const dlEl = document.getElementById('lightbox-download');
+  if (!box) return;
+
+  const mt = mediaType || detectMediaType({ url, name });
+  if (nameEl) nameEl.textContent = name || 'File';
+  if (capEl) capEl.textContent = caption || '';
+  if (openEl) openEl.href = url;
+  if (dlEl) {
+    dlEl.href = url;
+    dlEl.setAttribute('download', name || 'file');
+  }
+  if (img) { img.hidden = true; img.removeAttribute('src'); }
+  if (pdf) { pdf.hidden = true; pdf.removeAttribute('src'); }
+  if (mdEl) { mdEl.hidden = true; mdEl.innerHTML = ''; }
+  if (mdToggle) mdToggle.hidden = true;
+  lightboxRawMd = '';
+  lightboxMdRawMode = false;
+
+  if (mt === 'pdf' && pdf) {
+    pdf.src = url;
+    pdf.hidden = false;
+  } else if (mt === 'markdown' && mdEl) {
+    mdEl.innerHTML = '<div class="mono-muted">Loading Markdown document…</div>';
+    mdEl.hidden = false;
+    box.hidden = false;
+    try {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      lightboxRawMd = await r.text();
+      mdEl.innerHTML = renderSimpleMarkdown(lightboxRawMd);
+      if (mdToggle) {
+        mdToggle.hidden = false;
+        mdToggle.textContent = 'Raw .md';
+      }
+    } catch (err) {
+      mdEl.innerHTML = `<div class="mono-muted">Could not load document: ${esc(err.message)}</div>`;
+    }
+    return;
+  } else if (img) {
+    img.src = url;
+    img.alt = caption || name;
+    img.hidden = false;
+  }
+  box.hidden = false;
+}
+
+function closeImageLightbox() {
+  const box = document.getElementById('image-lightbox');
+  const img = document.getElementById('lightbox-img');
+  const pdf = document.getElementById('lightbox-pdf');
+  const mdEl = document.getElementById('lightbox-md');
+  const mdToggle = document.getElementById('lightbox-md-toggle');
+  if (box) box.hidden = true;
+  if (img) { img.hidden = true; img.removeAttribute('src'); }
+  if (pdf) { pdf.hidden = true; pdf.removeAttribute('src'); }
+  if (mdEl) { mdEl.hidden = true; mdEl.innerHTML = ''; }
+  if (mdToggle) mdToggle.hidden = true;
+  lightboxRawMd = '';
+  lightboxMdRawMode = false;
 }
 
 function isProjectDone(p) {
@@ -400,6 +707,7 @@ function isUserInteracting(root) {
     return true;
   }
   if (hasDirtyDrafts(root)) return true;
+  if (pendingUploads.size > 0) return true;
   if (root.querySelector('[data-armed="1"]')) return true;
   if (root.querySelector('details[open] form')) return true;
   return false;
@@ -1421,7 +1729,7 @@ function renderHome() {
           <h2 class="widget-title">Idea Scratchpad</h2>
           <span class="mono-muted">Mark Pursue + hit GO for Chief of Ops intake</span>
         </div>
-        <form id="idea-form" class="idea-form">
+        <form id="idea-form" class="idea-form" data-image-drop-slot="idea">
           <div class="idea-form-row">
             <input id="idea-text-input" class="idea-input" type="text" maxlength="240" placeholder="Idea title or quick lead…" required>
             <select id="idea-branch-input" class="idea-select" aria-label="Branch">
@@ -1433,7 +1741,8 @@ function renderHome() {
             </select>
             <button type="submit" class="btn-primary">Log</button>
           </div>
-          <textarea id="idea-desc-input" class="smart-textarea" rows="2" maxlength="1600" placeholder="General description or context (optional — spaces &amp; Enter for new lines; ⌘/Ctrl+Enter to log)…"></textarea>
+          <textarea id="idea-desc-input" class="smart-textarea" rows="2" maxlength="1600" placeholder="General description or context (optional — spaces &amp; Enter for new lines; ⌘V to paste images; ⌘/Ctrl+Enter to log)…"></textarea>
+          ${renderImageComposerBar('idea', { hint: 'Attach images, PDF, or .md (drop or ⌘V paste)' })}
         </form>
         <div class="idea-list">
           ${ideas
@@ -1454,6 +1763,7 @@ function renderHome() {
               </div>
               <div class="idea-text">${esc(idea.text)}</div>
               ${idea.description ? `<div class="idea-desc-preview">${esc(idea.description)}</div>` : ''}
+              ${idea.images?.length ? renderImageGallery(idea.images, { compact: true }) : ''}
               ${idea.planSummary ? `<div class="idea-plan">${esc(idea.planSummary)}</div>` : ''}
             </div>`,
             )
@@ -1577,16 +1887,19 @@ function renderDesk() {
               : ''
           }
           <div class="desk-rec"><strong>Recommended:</strong> ${esc(item.recommendation)}</div>
+          ${item.images?.length && !IS_STATIC ? renderImageGallery(item.images, { compact: true }) : ''}
           ${
             item.founderNote
               ? `<div class="desk-founder-note"><strong>Your note:</strong> ${esc(item.founderNote)}</div>`
               : ''
           }
+          ${item.founderImages?.length && !IS_STATIC ? renderImageGallery(item.founderImages, { compact: true }) : ''}
           ${
             item.status === 'open' && !state.publicMode
-              ? `<div class="desk-reply-box">
+              ? `<div class="desk-reply-box" data-image-drop-slot="desk:${esc(item.id)}">
                   ${item.promptHint ? `<div class="mono-muted" style="margin-bottom:4px;">${esc(item.promptHint)}</div>` : ''}
-                  <textarea class="desk-note-input" data-desk-note-for="${esc(item.id)}" rows="2" maxlength="1200" placeholder="${esc(item.betCount ? 'e.g. 7 5 3  or  H1 7 H2 5 H3 3' : (item.promptHint || 'Add direction, blind bets, or choice before approving/deferring (optional)…'))}"></textarea>
+                  <textarea class="desk-note-input" data-desk-note-for="${esc(item.id)}" rows="2" maxlength="1200" placeholder="${esc(item.betCount ? 'e.g. 7 5 3  or  H1 7 H2 5 H3 3' : (item.promptHint || 'Add direction, blind bets, or paste reference images (⌘V) before approving/deferring…'))}"></textarea>
+                  ${!item.betCount ? renderImageComposerBar(`desk:${item.id}`, { projectId: item.projectId || '', hint: 'Attach image, PDF, or .md (drop or ⌘V)' }) : ''}
                   <div class="mono-muted" data-desk-error-for="${esc(item.id)}" style="color:var(--danger,#c0392b);margin-top:4px;display:none;"></div>
                 </div>`
               : ''
@@ -1888,9 +2201,45 @@ function renderStudio() {
         : ''
     }
 
+    ${
+      IS_STATIC && (studio.products || []).some((p) => p.demoUrl)
+        ? `<div class="panel" style="margin-bottom:18px;">
+            <div class="section-bar" style="margin-bottom:10px;">
+              <h2 class="section-title">Try Interactive Browser Demos (${(studio.products || []).filter((p) => p.demoUrl).length})</h2>
+              <span class="mono-muted">No install or API key needed — live browser app + pre-recorded real sessions</span>
+            </div>
+            <div class="two-col">
+              ${(studio.products || [])
+                .filter((p) => p.demoUrl)
+                .map(
+                  (p) => `
+                  <div class="studio-card running">
+                    <div class="studio-card-body" style="cursor:default;">
+                      <div class="card-top">
+                        <span class="mono-muted">${esc(p.category)}</span>
+                        <span class="chip go">${esc(p.demoBadge || 'Interactive Demo')}</span>
+                      </div>
+                      <h3 class="card-title">${esc(p.name)}</h3>
+                      <div class="card-desc">${esc(p.note)}</div>
+                    </div>
+                    <div class="studio-card-bar">
+                      <div class="idea-actions">
+                        <a class="mini-action approve" href="${esc(safeHref(p.demoUrl))}" target="_blank" rel="noopener">${esc(p.demoCta || 'Open Demo ↗')}</a>
+                      </div>
+                      <button class="text-link-btn" data-open-type="product" data-open-id="${esc(p.id)}">Details →</button>
+                    </div>
+                  </div>`,
+                )
+                .join('')}
+            </div>
+          </div>`
+        : ''
+    }
+
     ${categories
       .map((cat) => {
         const prods = (studio.products || []).filter((p) => p.group === cat.id);
+        if (IS_STATIC && prods.length === 0) return '';
         return `
           <div class="section-bar" style="margin-top:18px;">
             <h2 class="section-title">${esc(cat.name)} (${prods.length})</h2>
@@ -1908,9 +2257,15 @@ function renderStudio() {
                 const errMsg = state.studioErrors?.[p.id] || '';
 
                 let statusBadge = '';
-                let controlsHtml = `<span class="mono-muted">Tool / Pipeline</span>`;
+                let controlsHtml = `<span class="mono-muted">${esc(p.localBadge || 'Local Tool / Pipeline')}</span>`;
 
-                if (isWeb) {
+                if (IS_STATIC && p.demoUrl) {
+                  statusBadge = `<span class="chip go">${esc(p.demoBadge || 'Interactive Demo')}</span>`;
+                  controlsHtml = `<a class="mini-action approve" href="${esc(safeHref(p.demoUrl))}" target="_blank" rel="noopener">${esc(p.demoCta || 'Open Demo ↗')}</a>`;
+                } else if (IS_STATIC && p.localBadge) {
+                  statusBadge = `<span class="mono-muted">${esc(p.localBadge)}</span>`;
+                  controlsHtml = `<span class="mono-muted">Runs locally on macOS</span>`;
+                } else if (isWeb) {
                   if (isRunning) {
                     statusBadge = `<span class="chip go">● :${esc(appInfo.port)}</span>`;
                     controlsHtml = `
@@ -2492,6 +2847,7 @@ function openIntakeModal(idea) {
     descInput.value = idea.description || '';
     autoSizeTextarea(descInput);
   }
+  setPendingUploads('intake', Array.isArray(idea.images) ? [...idea.images] : []);
   const cadenceEl = document.getElementById('intake-cadence-input');
   const watchBox = document.getElementById('intake-watch-fields');
   const triggerEl = document.getElementById('intake-watch-trigger');
@@ -3029,7 +3385,9 @@ async function openProjectDrawer(projectId, polling = false) {
   const bodyEl = document.getElementById('drawer-body');
   const prevScroll = changed ? 0 : bodyEl.scrollTop;
   if (changed) bodyEl.scrollTop = 0;
-  const { project: rawProject, liveState, projectTokensTotal, thread, memory, models } = payload;
+  const { project: rawProject, liveState, projectTokensTotal, thread, media, memory, models } = payload;
+  const mediaInputs = media?.inputs || rawProject?.attachments || [];
+  const mediaOutputs = media?.outputs || rawProject?.visualOutputs || [];
   const snapProject = (state.data?.projects || []).find((p) => p.id === projectId);
   const project = snapProject
     ? { ...rawProject, watch: snapProject.watch || rawProject.watch, watchDue: snapProject.watchDue }
@@ -3120,6 +3478,7 @@ async function openProjectDrawer(projectId, polling = false) {
                     <span class="mono-muted">${esc((r.at || '').slice(0, 16).replace('T', ' '))}${r.tokens ? ` · ${fmtTok(r.tokens)} tok` : ''}</span>
                   </summary>
                   <div class="report-body">${esc(bodyText || r.text)}</div>
+                  ${r.images?.length && !IS_STATIC ? renderImageGallery(r.images, { compact: true }) : ''}
                 </details>`;
                 })
                 .join('')}
@@ -3127,6 +3486,32 @@ async function openProjectDrawer(projectId, polling = false) {
           : `<div class="mono-muted">No step outputs recorded yet. Press <strong>GO</strong> on Home to run the queued step.</div>`
       }
     </div>
+
+    ${
+      !IS_STATIC && (mediaOutputs.length || mediaInputs.length || ['design', 'studio', 'press', 'lab'].includes(project.branch))
+        ? `<div class="dossier-section" data-image-drop-slot="proj-direct:${esc(project.id)}">
+            <div class="visuals-subhead" style="margin-top:0;">
+              <h4 style="margin:0;">Files, Visuals &amp; Docs (${mediaOutputs.length} output${mediaOutputs.length === 1 ? '' : 's'} · ${mediaInputs.length} input${mediaInputs.length === 1 ? '' : 's'})</h4>
+              <div>
+                <button type="button" class="mini-action" data-direct-upload-pick="${esc(project.id)}">+ Upload Image / PDF / .md</button>
+                <input type="file" accept="${ACCEPT_MEDIA_ATTR}" multiple hidden data-direct-upload-input="${esc(project.id)}">
+              </div>
+            </div>
+            ${
+              mediaOutputs.length
+                ? `<div class="visuals-subhead"><span class="plate-col-label">Deliverables from ${esc(project.branch.toUpperCase())} (${mediaOutputs.length})</span><span class="mono-muted">Click any image, PDF, or .md to preview &amp; download</span></div>
+                   ${renderImageGallery(mediaOutputs)}`
+                : `<div class="mono-muted" style="margin-top:6px;">No visual or document deliverables yet. Agents can return PNGs (<code>render_visual</code> / <code>capture_screenshot</code> / <code>generate_image</code>), selectable-text PDFs (<code>render_pdf</code>), and Markdown docs (<code>save_markdown_doc</code>) directly here.</div>`
+            }
+            ${
+              mediaInputs.length
+                ? `<div class="visuals-subhead"><span class="plate-col-label">Submitted References from Deniz (${mediaInputs.length})</span><span class="mono-muted">Agents inspect these with Read</span></div>
+                   ${renderImageGallery(mediaInputs, { compact: true })}`
+                : ''
+            }
+          </div>`
+        : ''
+    }
 
     <div class="dossier-section">
       <button class="mini-action" data-open-type="usage" data-open-id="${esc(project.id)}">Daily token breakdown ↗</button>
@@ -3260,17 +3645,19 @@ async function openProjectDrawer(projectId, polling = false) {
               <div class="thread-msg ${m.sender === 'Deniz' ? 'from-deniz' : 'from-lead'}">
                 <div class="thread-meta"><span>${esc(m.sender)}</span><span>${esc((m.at || '').slice(11, 19))}</span></div>
                 <div class="lead-message-text">${esc(m.text)}</div>
+                ${m.images?.length && !IS_STATIC ? renderImageGallery(m.images, { compact: true }) : ''}
                 ${m.stepIds?.length ? `<button type="button" class="mini-action" data-view-step="${esc(m.stepIds[0])}">View in working loop ↑</button>` : ''}
               </div>`,
                 )
                 .join('')
-            : `<div class="mono-muted">${IS_STATIC ? 'No direct Lead messages recorded on this project.' : "No direct messages yet. Answer a Lead's questions, redirect scope, or change the working loop right here."}</div>`
+            : `<div class="mono-muted">${IS_STATIC ? 'No direct Lead messages recorded on this project.' : "No direct messages yet. Answer a Lead's questions, attach reference images, redirect scope, or change the working loop right here."}</div>`
         }
       </div>
       ${
         !IS_STATIC
-          ? `<form id="lead-chat-form" class="lead-chat-form" data-project-id="${esc(project.id)}">
-              <textarea id="lead-chat-input" class="lead-chat-input" rows="6" maxlength="1200" aria-label="Message Project Lead" aria-describedby="lead-keys" placeholder="Message your project lead…" required></textarea>
+          ? `<form id="lead-chat-form" class="lead-chat-form" data-project-id="${esc(project.id)}" data-image-drop-slot="lead:${esc(project.id)}">
+              <textarea id="lead-chat-input" class="lead-chat-input" rows="5" maxlength="1200" aria-label="Message Project Lead" aria-describedby="lead-keys" placeholder="Message your project lead or paste/drop reference images (⌘V)…"></textarea>
+              ${renderImageComposerBar(`lead:${project.id}`, { projectId: project.id, hint: 'Drop or ⌘V paste images, PDFs, or .md docs for Lead & Workers' })}
               <div class="lead-chat-row">
                 <span class="mono-muted" id="lead-keys">Enter for a new line · ⌘/Ctrl + Enter to send</span>
                 <span class="mono-muted" id="lead-count">0 / 1,200</span>
@@ -3758,6 +4145,53 @@ document.addEventListener('click', async (ev) => {
     return renderLedger();
   }
 
+  const lightboxEl = ev.target.closest('[data-lightbox-url]');
+  if (lightboxEl) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    return openImageLightbox(
+      lightboxEl.dataset.lightboxUrl,
+      lightboxEl.dataset.lightboxName || 'File',
+      lightboxEl.dataset.lightboxCaption || '',
+      lightboxEl.dataset.lightboxType || '',
+    );
+  }
+  if (ev.target.id === 'lightbox-md-toggle') {
+    const mdEl = document.getElementById('lightbox-md');
+    if (mdEl && lightboxRawMd) {
+      lightboxMdRawMode = !lightboxMdRawMode;
+      mdEl.innerHTML = lightboxMdRawMode ? `<pre><code>${esc(lightboxRawMd)}</code></pre>` : renderSimpleMarkdown(lightboxRawMd);
+      ev.target.textContent = lightboxMdRawMode ? 'Formatted' : 'Raw .md';
+    }
+    return;
+  }
+  if (ev.target.id === 'lightbox-close' || ev.target.id === 'image-lightbox') {
+    return closeImageLightbox();
+  }
+  const pickBtn = ev.target.closest('[data-image-pick-slot]');
+  if (pickBtn) {
+    const slot = pickBtn.dataset.imagePickSlot;
+    document.querySelector(`[data-image-file-slot="${CSS.escape(slot)}"]`)?.click();
+    return;
+  }
+  const directPickBtn = ev.target.closest('[data-direct-upload-pick]');
+  if (directPickBtn) {
+    const pid = directPickBtn.dataset.directUploadPick;
+    document.querySelector(`[data-direct-upload-input="${CSS.escape(pid)}"]`)?.click();
+    return;
+  }
+  const removeThumbBtn = ev.target.closest('[data-image-remove-slot]');
+  if (removeThumbBtn) {
+    const slot = removeThumbBtn.dataset.imageRemoveSlot;
+    const idx = Number(removeThumbBtn.dataset.imageRemoveIdx);
+    const list = [...getPendingUploads(slot)];
+    if (!Number.isNaN(idx) && idx >= 0 && idx < list.length) {
+      list.splice(idx, 1);
+      setPendingUploads(slot, list);
+    }
+    return;
+  }
+
   const deskBtn = ev.target.closest('[data-desk-id]');
   if (deskBtn) {
     const id = deskBtn.dataset.deskId;
@@ -3766,6 +4200,8 @@ document.addEventListener('click', async (ev) => {
     const branchEl = document.querySelector(`[data-desk-branch-for="${CSS.escape(id)}"]`);
     const newRootEl = document.querySelector(`[data-desk-new-root-for="${CSS.escape(id)}"]`);
     const note = noteEl ? noteEl.value.trim() : '';
+    const deskSlot = `desk:${id}`;
+    const images = getPendingUploads(deskSlot);
     const transferBranch = branchEl ? branchEl.value : '';
     const newRootPurpose = Boolean(newRootEl?.checked);
     if (errEl) { errEl.textContent = ''; errEl.style.display = 'none'; }
@@ -3778,12 +4214,14 @@ document.addEventListener('click', async (ev) => {
         body: JSON.stringify({
           status: deskBtn.dataset.deskStatus,
           note,
+          ...(images.length ? { images } : {}),
           transferBranch: transferBranch || undefined,
           newRootPurpose,
         }),
       });
       if (res.ok) {
         if (noteEl) noteEl.value = '';
+        setPendingUploads(deskSlot, []);
         await fetchOffice();
       } else {
         const data = await res.json().catch(() => ({}));
@@ -3834,10 +4272,16 @@ document.addEventListener('submit', async (ev) => {
     const text = textInput.value.trim();
     const description = descInput ? descInput.value.trim() : '';
     if (!text) return;
+    const images = getPendingUploads('idea');
     const res = await fetch('/api/ideas', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, description: description || undefined, branch: branchInput.value }),
+      body: JSON.stringify({
+        text,
+        description: description || undefined,
+        branch: branchInput.value,
+        ...(images.length ? { images } : {}),
+      }),
     });
     if (res.ok) {
       textInput.value = '';
@@ -3845,6 +4289,7 @@ document.addEventListener('submit', async (ev) => {
         descInput.value = '';
         autoSizeTextarea(descInput);
       }
+      setPendingUploads('idea', []);
       await fetchOffice();
     } else {
       const err = await res.json().catch(() => ({}));
@@ -3873,6 +4318,7 @@ document.addEventListener('submit', async (ev) => {
             triggerCondition: document.getElementById('intake-watch-condition')?.value || '',
           }
         : undefined;
+      const intakeImages = getPendingUploads('intake');
       const res = await fetch('/api/intake/complete', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -3884,12 +4330,14 @@ document.addEventListener('submit', async (ev) => {
           ...(watch ? { watch } : {}),
           dependsOn: depVal ? [depVal] : [],
           description: document.getElementById('intake-description-input')?.value || '',
+          ...(intakeImages.length ? { images: intakeImages } : {}),
           outcome: document.getElementById('intake-outcome-input').value,
           constraint: document.getElementById('intake-constraint-input').value,
           audience: document.getElementById('intake-audience-input').value,
         }),
       });
       if (res.ok) {
+        setPendingUploads('intake', []);
         const data = await res.json().catch(() => ({}));
         const stepCount = data.project?.workingLoop?.length || 2;
         closeIntakeModal();
@@ -4017,7 +4465,9 @@ document.addEventListener('submit', async (ev) => {
     const sendBtn = document.getElementById('lead-send-btn');
     const invokeEl = document.getElementById('lead-invoke-model');
     const text = input.value.trim();
-    if (!text || sendBtn.disabled) return;
+    const leadSlot = `lead:${projectId}`;
+    const images = getPendingUploads(leadSlot);
+    if ((!text && !images.length) || sendBtn.disabled) return;
     input.readOnly = true;
     sendBtn.disabled = true;
     sendBtn.textContent = invokeEl?.checked ? 'Asking Lead…' : 'Saving…';
@@ -4025,11 +4475,12 @@ document.addEventListener('submit', async (ev) => {
       const response = await fetch(`/api/projects/${encodeURIComponent(projectId)}/message`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text, invokeModel: Boolean(invokeEl?.checked) }),
+        body: JSON.stringify({ text, ...(images.length ? { images } : {}), invokeModel: Boolean(invokeEl?.checked) }),
       });
       if (!response.ok) throw Error('HTTP ' + response.status);
       input.value = '';
       input.oninput();
+      setPendingUploads(leadSlot, []);
       if (state.openProjectId === projectId) await openProjectDrawer(projectId);
       await fetchOffice();
     } catch (error) {
@@ -4193,6 +4644,11 @@ document.addEventListener('keydown', (ev) => {
     return;
   }
   if (ev.key === 'Escape') {
+    const lb = document.getElementById('image-lightbox');
+    if (lb && !lb.hidden) {
+      closeImageLightbox();
+      return;
+    }
     disarmPublicConfirm();
     closeDrawer();
     closeFocusModal();
@@ -4200,7 +4656,115 @@ document.addEventListener('keydown', (ev) => {
   }
 });
 
+document.addEventListener('paste', (ev) => {
+  if (IS_STATIC) return;
+  const dropZone = ev.target?.closest?.('[data-image-drop-slot]');
+  if (!dropZone) return;
+  const items = [...(ev.clipboardData?.items || [])];
+  const imgFiles = items
+    .filter((i) => i.kind === 'file' && String(i.type || '').startsWith('image/'))
+    .map((i) => i.getAsFile())
+    .filter(Boolean);
+  if (!imgFiles.length) return;
+  ev.preventDefault();
+  const slot = dropZone.dataset.imageDropSlot;
+  if (slot.startsWith('proj-direct:')) {
+    const pid = slot.slice('proj-direct:'.length);
+    (async () => {
+      beginUserAction();
+      try {
+        for (const f of imgFiles.slice(0, 8)) await uploadImageFile(f, { projectId: pid });
+        if (state.openProjectId === pid) await openProjectDrawer(pid);
+        showToast(`Attached ${imgFiles.length} reference image(s).`, { kind: 'go', title: 'Design Visuals' });
+      } catch (err) {
+        showToast(err.message || 'Image upload failed', { kind: 'error', title: 'Image upload' });
+      } finally {
+        endUserAction();
+      }
+    })();
+    return;
+  }
+  const projectId = slot.startsWith('lead:') ? slot.slice('lead:'.length) : '';
+  uploadImageFilesForSlot(slot, imgFiles, { projectId });
+});
+
+document.addEventListener('dragover', (ev) => {
+  if (IS_STATIC) return;
+  const dropZone = ev.target?.closest?.('[data-image-drop-slot]');
+  if (!dropZone || !ev.dataTransfer?.types?.includes('Files')) return;
+  ev.preventDefault();
+  dropZone.classList.add('media-drop-active');
+});
+
+document.addEventListener('dragleave', (ev) => {
+  const dropZone = ev.target?.closest?.('[data-image-drop-slot]');
+  if (dropZone && !dropZone.contains(ev.relatedTarget)) {
+    dropZone.classList.remove('media-drop-active');
+  }
+});
+
+document.addEventListener('drop', (ev) => {
+  if (IS_STATIC) return;
+  const dropZone = ev.target?.closest?.('[data-image-drop-slot]');
+  if (!dropZone) return;
+  dropZone.classList.remove('media-drop-active');
+  const files = [...(ev.dataTransfer?.files || [])];
+  if (!files.length) return;
+  ev.preventDefault();
+  const slot = dropZone.dataset.imageDropSlot;
+  if (slot.startsWith('proj-direct:')) {
+    const pid = slot.slice('proj-direct:'.length);
+    (async () => {
+      beginUserAction();
+      try {
+        let count = 0;
+        for (const f of files.slice(0, 8)) {
+          if (!isSupportedUploadFile(f)) continue;
+          await uploadImageFile(f, { projectId: pid });
+          count += 1;
+        }
+        if (count > 0 && state.openProjectId === pid) await openProjectDrawer(pid);
+        if (count > 0) showToast(`Uploaded ${count} reference file(s).`, { kind: 'go', title: 'Files & Visuals' });
+      } catch (err) {
+        showToast(err.message || 'Image upload failed', { kind: 'error', title: 'Image upload' });
+      } finally {
+        endUserAction();
+      }
+    })();
+    return;
+  }
+  const projectId = slot.startsWith('lead:') ? slot.slice('lead:'.length) : '';
+  uploadImageFilesForSlot(slot, files, { projectId });
+});
+
 document.addEventListener('change', (ev) => {
+  const fileSlot = ev.target?.dataset?.imageFileSlot;
+  if (fileSlot) {
+    const files = [...(ev.target.files || [])];
+    const projectId = ev.target.dataset.imageProjectId || '';
+    ev.target.value = '';
+    uploadImageFilesForSlot(fileSlot, files, { projectId });
+    return;
+  }
+  const directPid = ev.target?.dataset?.directUploadInput;
+  if (directPid) {
+    const files = [...(ev.target.files || [])];
+    ev.target.value = '';
+    if (!files.length) return;
+    (async () => {
+      beginUserAction();
+      try {
+        for (const f of files.slice(0, 8)) await uploadImageFile(f, { projectId: directPid });
+        if (state.openProjectId === directPid) await openProjectDrawer(directPid);
+        showToast(`Uploaded ${files.length} reference image(s).`, { kind: 'go', title: 'Design Visuals' });
+      } catch (err) {
+        showToast(err.message || 'Image upload failed', { kind: 'error', title: 'Image upload' });
+      } finally {
+        endUserAction();
+      }
+    })();
+    return;
+  }
   if (ev.target.id === 'intake-cadence-input') {
     const box = document.getElementById('intake-watch-fields');
     if (box) box.hidden = ev.target.value !== 'long_term';

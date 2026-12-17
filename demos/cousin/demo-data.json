@@ -1,0 +1,860 @@
+{
+  "state": {
+    "items": [
+      {
+        "id": "mx91bwku6f7de5",
+        "text": "Decode trace replay testing records, for each agent step, which tokens the grammar masked out and how many drafted tokens were accepted, then replays those traces after a schema, prompt, or model change to check that outputs still parse and acceptance rates have not dropped. For example, a team changes a tool signature and replays 500 logged plan steps to find the ones where the n",
+        "note": "",
+        "at": "2026-12-04T13:44:17.839Z",
+        "marks": [],
+        "guess": "",
+        "tree": {
+          "nodes": [
+            {
+              "id": "replay",
+              "parent": null,
+              "name": "trace replay testing",
+              "kind": "mechanism",
+              "recurs": true,
+              "span": "then replays those traces after a schema, prompt, or model change",
+              "probe": "Why would a team rerun hundreds of saved past steps after changing a prompt, instead of just trying a few new examples by hand?",
+              "explanation": "You record what the system did on real inputs, then after a change you feed the same inputs through again and compare. This is regression testing driven by logged traces, so the test cases come from real traffic rather than examples someone wrote by hand.",
+              "path": [
+                "Software engineering",
+                "Software testing"
+              ]
+            },
+            {
+              "id": "regress",
+              "parent": "replay",
+              "name": "regression testing",
+              "kind": "mechanism",
+              "recurs": true,
+              "span": "",
+              "probe": "What kind of bug does a regression test exist to catch?",
+              "explanation": "Rerunning a fixed set of checks after every change to make sure things that used to work still work. A 'regression' is something that broke as a side effect of an unrelated change.",
+              "path": [
+                "Software engineering",
+                "Software testing"
+              ]
+            },
+            {
+              "id": "trace",
+              "parent": "replay",
+              "name": "trace logging",
+              "kind": "term",
+              "recurs": true,
+              "span": "",
+              "probe": "What does a trace contain that a simple log of final answers does not?",
+              "explanation": "A trace is a step-by-step record of what a system did while handling one request, including its inputs, intermediate decisions and outputs. Saved traces can be inspected later or fed back in to reproduce the same situation.",
+              "path": [
+                "Software engineering",
+                "Operations",
+                "Observability"
+              ]
+            },
+            {
+              "id": "cd",
+              "parent": null,
+              "name": "constrained decoding",
+              "kind": "mechanism",
+              "recurs": true,
+              "span": "which tokens the grammar masked out",
+              "probe": "How can a language model be guaranteed to produce valid JSON even if it would sometimes like to produce something else?",
+              "explanation": "At each step of next-token sampling, a formal grammar (often compiled from a JSON schema) decides which tokens could legally come next. All other tokens are 'masked out', meaning their probability is set to zero, so the output always parses. The log in the sentence records which tokens were blocked at each step.",
+              "path": [
+                "Machine learning",
+                "Language models",
+                "Decoding"
+              ]
+            },
+            {
+              "id": "tok",
+              "parent": "cd",
+              "name": "token",
+              "kind": "term",
+              "recurs": true,
+              "span": "",
+              "probe": "Is a token the same thing as a word?",
+              "explanation": "The unit of text a language model reads and writes, usually a word piece of a few characters. The model has a fixed vocabulary of tens of thousands of them.",
+              "path": [
+                "Machine learning",
+                "Natural language processing",
+                "Tokenization"
+              ]
+            },
+            {
+              "id": "ntp",
+              "parent": "cd",
+              "name": "next-token sampling",
+              "kind": "mechanism",
+              "recurs": true,
+              "span": "",
+              "probe": "At each step, what does the model produce before a single token gets picked?",
+              "explanation": "A language model writes one token at a time. At each step it gives a score to every token in its vocabulary, those scores are turned into probabilities, and one token is picked. That token is added to the text and the process repeats.",
+              "path": [
+                "Machine learning",
+                "Language models",
+                "Decoding"
+              ]
+            },
+            {
+              "id": "gram",
+              "parent": "cd",
+              "name": "formal grammar",
+              "kind": "term",
+              "recurs": true,
+              "span": "",
+              "probe": "Given a half-written JSON object, how would a grammar tell you which characters may come next?",
+              "explanation": "A precise set of rules that says which strings are valid in a language, such as JSON or a specific data shape. Because it is exact, a program can check at any point in a partial string which continuations are still allowed.",
+              "path": [
+                "Computer science",
+                "Formal language theory"
+              ]
+            },
+            {
+              "id": "sd",
+              "parent": null,
+              "name": "speculative decoding",
+              "kind": "mechanism",
+              "recurs": true,
+              "span": "how many drafted tokens were accepted",
+              "probe": "If the small model's guesses are often wrong, what happens to the speed benefit?",
+              "explanation": "A cheap draft model guesses several next tokens ahead, then the large model checks all of them at once in a single verification pass and keeps the ones it agrees with. The share kept is the acceptance rate. A high rate means big speedups, and a drop means generation got slower even though the output is the same.",
+              "path": [
+                "Machine learning",
+                "Language models",
+                "Deployment",
+                "Inference optimization"
+              ]
+            },
+            {
+              "id": "draft",
+              "parent": "sd",
+              "name": "draft model",
+              "kind": "term",
+              "recurs": true,
+              "span": "",
+              "probe": "Why does the drafter need to be much smaller than the main model?",
+              "explanation": "A small, fast model, or a light extra component of the main one, that proposes likely next tokens. Its guesses only help if they often match what the big model would have written anyway.",
+              "path": [
+                "Machine learning",
+                "Language models",
+                "Deployment",
+                "Inference optimization",
+                "Speculative decoding"
+              ]
+            },
+            {
+              "id": "verify",
+              "parent": "sd",
+              "name": "parallel verification",
+              "kind": "mechanism",
+              "recurs": true,
+              "span": "",
+              "probe": "Why is checking five tokens at once cheaper than generating five tokens one by one?",
+              "explanation": "A large model can score a whole sequence of proposed tokens in one forward pass, about as fast as producing a single token. It accepts the drafted tokens up to the first one it disagrees with and discards the rest.",
+              "path": [
+                "Machine learning",
+                "Language models",
+                "Deployment",
+                "Inference optimization",
+                "Speculative decoding"
+              ]
+            },
+            {
+              "id": "agent",
+              "parent": null,
+              "name": "agent step",
+              "kind": "term",
+              "recurs": true,
+              "span": "for each agent step",
+              "probe": "In an AI agent, what usually happens between one step and the next?",
+              "explanation": "An AI agent runs a language model in a loop. In each step the model decides on an action, often a tool call, the action runs, and the result goes back into the next step. A 'plan step' is one such decision.",
+              "path": [
+                "Machine learning",
+                "Language models",
+                "Agents"
+              ]
+            },
+            {
+              "id": "toolcall",
+              "parent": "agent",
+              "name": "tool calling",
+              "kind": "mechanism",
+              "recurs": true,
+              "span": "",
+              "probe": "Who actually runs the function when a model 'calls a tool'?",
+              "explanation": "The model writes a structured request, usually JSON, that names a function and its arguments. The surrounding program runs that function and hands the result back to the model.",
+              "path": [
+                "Machine learning",
+                "Language models",
+                "Agents"
+              ]
+            },
+            {
+              "id": "sig",
+              "parent": null,
+              "name": "tool signature",
+              "kind": "term",
+              "recurs": true,
+              "span": "changes a tool signature",
+              "probe": "If a tool's argument is renamed, why might previously valid model outputs now fail?",
+              "explanation": "The declared name, arguments and argument types of a tool the model can call, usually written as a JSON schema. That same schema becomes the grammar for constrained decoding, so changing it changes which tokens are allowed and can break or slow down outputs that worked before.",
+              "path": [
+                "Software engineering",
+                "Web services",
+                "API design"
+              ]
+            },
+            {
+              "id": "schema",
+              "parent": "sig",
+              "name": "JSON schema",
+              "kind": "term",
+              "recurs": true,
+              "span": "",
+              "probe": "What does a schema add beyond just saying 'this must be JSON'?",
+              "explanation": "A description of the exact shape a JSON object must have: which fields, their types, and which are required. Programs use it to check data, and LLM systems use it to constrain model output.",
+              "path": [
+                "Software engineering",
+                "Data formats",
+                "Schemas"
+              ]
+            }
+          ],
+          "meaning": "This testing method logs two things at every step of an AI agent's output: which tokens the format rules blocked, and how many of the small draft model's guesses the main model kept. After any change to the schema, prompt or model, it reruns the logged steps to confirm that outputs still come out valid and that generation has not slowed down. The example shows a team renaming a tool's arguments and rerunning 500 real steps to find the ones that broke.",
+          "needsContext": "The sentence is cut off mid-word (\"the ones where the n...\"), so we can't tell what the team was looking for in the replayed steps.",
+          "sources": []
+        },
+        "searched": false,
+        "verdicts": {
+          "replay": "nope",
+          "regress": "got",
+          "trace": "got",
+          "cd": "got",
+          "sd": "got",
+          "agent": "nope",
+          "toolcall": "got",
+          "sig": "got"
+        },
+        "complete": false,
+        "gaps": [],
+        "cousins": {
+          "replay": {
+            "sentence": "Tweaked the call-summary prompt Friday and replayed a month of logged customer calls through it before merging. 312 summaries came back without the cancellation date, a case none of our handwritten evals ever covered.",
+            "at": "2026-12-04T18:26:52.029Z",
+            "attempt": 2
+          }
+        },
+        "archived": false,
+        "working": false
+      },
+      {
+        "id": "mx0e5icd258400",
+        "text": "I've been reviewing a lot of AI-built MVPs recently, and I noticed something interesting.\nMost projects don't fail because the code is bad... they fail because they skip the operational basics.\nHere's the checklist I now use before calling an MVP \"production ready\":\n* ✅ Secrets aren't hardcoded and environments are separated. \n* ✅ Production and development use separate databases, API keys, and cloud resources. \n* ✅ Rollbacks are possible if a deployment goes wrong. \n* ✅ Error monitoring and centralized logging are in place. \n* ✅ Authentication and authorization have been verified. \n* ✅ APIs and AI endpoints are protected with rate limits. \n* ✅ Database queries are optimized and indexed. \n* ✅ CI/CD automates deployments. \n* ✅ Infrastructure is documented and reproducible. \n* ✅ Automatic backups are configured and tested. \n* ✅ AI features have guardrails (validation, fallbacks, output sanitization). \n* ✅ The team understands how the system works—no single point of failure. \n* ✅ Performance has been tested under realistic load. \n* ✅ Deployments are low-risk and easy to roll back.",
+        "note": "r/AIProductManagers",
+        "at": "2026-11-28T12:33:18.884Z",
+        "marks": [],
+        "guess": "",
+        "tree": {
+          "nodes": [
+            {
+              "id": "mvp",
+              "parent": null,
+              "name": "MVP",
+              "kind": "term",
+              "recurs": true,
+              "span": "AI-built MVPs",
+              "probe": "Why would a startup ship a product it knows is missing most of its planned features?",
+              "explanation": "A minimum viable product is the smallest version of a product that real users can try, built to test whether anyone wants it before more is spent. Because it is built for speed, it often lacks the safety and maintenance work a long-lived product needs.",
+              "path": [
+                "Business",
+                "Product management",
+                "Product development"
+              ]
+            },
+            {
+              "id": "vibe",
+              "parent": null,
+              "name": "vibe coding",
+              "kind": "term",
+              "recurs": true,
+              "span": "AI-built",
+              "probe": "What kind of problem is likely to go unnoticed when the builder never reads the code an AI wrote for them?",
+              "explanation": "Vibe coding means building software by describing what you want to an AI coding tool and accepting what it produces, often without reading the code closely. It makes working prototypes fast, but the person building may not know about the setup and safety work around the code, and that work is what this checklist covers.",
+              "path": [
+                "Software engineering",
+                "AI-assisted programming"
+              ]
+            },
+            {
+              "id": "secrets",
+              "parent": null,
+              "name": "hardcoded secrets",
+              "kind": "term",
+              "recurs": true,
+              "span": "Secrets aren't hardcoded",
+              "probe": "What happens to a password typed directly into source code once that code is pushed to a shared repository?",
+              "explanation": "Secrets are credentials such as passwords and API keys. Hardcoding one means writing it directly into the code, so anyone who sees the code, or its history, gets the credential. The fix is to keep secrets in environment variables or a secrets manager that the code reads when it runs.",
+              "path": [
+                "Software engineering",
+                "Security"
+              ]
+            },
+            {
+              "id": "apikey",
+              "parent": "secrets",
+              "name": "API key",
+              "kind": "term",
+              "recurs": true,
+              "span": "",
+              "probe": "Why does a leaked API key for a paid AI service cost money even if nothing else is stolen?",
+              "explanation": "An API key is a long secret string that a program sends with each request to prove which account is calling a service. Whoever holds the key can use the account and run up its bill, so it works like a password.",
+              "path": [
+                "Software engineering",
+                "Security"
+              ]
+            },
+            {
+              "id": "env",
+              "parent": null,
+              "name": "deployment environments",
+              "kind": "term",
+              "recurs": true,
+              "span": "environments are separated",
+              "probe": "Why should a developer testing a new feature never be connected to the database real customers use?",
+              "explanation": "Teams run separate copies of a system: development for building, often staging for testing, and production for real users. Each copy has its own database, keys and cloud resources, so a mistake while building cannot delete or leak real customer data.",
+              "path": [
+                "Software engineering",
+                "Deployment"
+              ]
+            },
+            {
+              "id": "rollback",
+              "parent": null,
+              "name": "rollback",
+              "kind": "mechanism",
+              "recurs": true,
+              "span": "Rollbacks are possible if a deployment goes wrong.",
+              "probe": "After a bad release breaks checkout, what is the fastest way to restore service before anyone finds the bug?",
+              "explanation": "A rollback returns the live system to the last version that worked after a deployment causes problems. It only works quickly if earlier versions are kept and database changes can be reversed, so it has to be planned before anything goes wrong.",
+              "path": [
+                "Software engineering",
+                "Deployment"
+              ]
+            },
+            {
+              "id": "deploy",
+              "parent": "rollback",
+              "name": "deployment",
+              "kind": "term",
+              "recurs": true,
+              "span": "",
+              "probe": "What is the moment when code on a developer's machine starts affecting real users?",
+              "explanation": "Deployment is the act of putting a new version of software onto the servers real users reach. Every deployment carries some risk, because new code meets real traffic and data for the first time.",
+              "path": [
+                "Software engineering",
+                "Software development process"
+              ]
+            },
+            {
+              "id": "logging",
+              "parent": null,
+              "name": "observability",
+              "kind": "term",
+              "recurs": true,
+              "span": "Error monitoring and centralized logging",
+              "probe": "If an app runs on ten servers and one user reports a crash, how would you find out what went wrong?",
+              "explanation": "Error monitoring tools catch crashes and alert the team as they happen. Centralized logging collects the records every server writes into one searchable place. Together they let a team see failures in the live system instead of hearing about them from users.",
+              "path": [
+                "Software engineering",
+                "Operations"
+              ]
+            },
+            {
+              "id": "authnz",
+              "parent": null,
+              "name": "authentication and authorization",
+              "kind": "term",
+              "recurs": true,
+              "span": "Authentication and authorization",
+              "probe": "A user who is properly logged in changes a number in a URL and sees someone else's invoice. Which of the two checks failed?",
+              "explanation": "Authentication checks who you are, for example by logging in. Authorization checks what you are allowed to do once the system knows who you are. AI-generated apps often get login right but forget to check that each user can reach only their own data.",
+              "path": [
+                "Software engineering",
+                "Security",
+                "Access control"
+              ]
+            },
+            {
+              "id": "ratelimit",
+              "parent": null,
+              "name": "rate limiting",
+              "kind": "mechanism",
+              "recurs": true,
+              "span": "protected with rate limits",
+              "probe": "Why could one script hitting an app's chatbot in a loop overnight leave the founder with a huge bill?",
+              "explanation": "Rate limiting caps how many requests a user or IP address can send to an endpoint in a given time, and refuses the rest. It matters most for AI endpoints, because each call to a language model costs money, so unlimited access lets abusers drain the budget.",
+              "path": [
+                "Software engineering",
+                "Web services",
+                "API design"
+              ]
+            },
+            {
+              "id": "endpoint",
+              "parent": "ratelimit",
+              "name": "API endpoint",
+              "kind": "term",
+              "recurs": true,
+              "span": "",
+              "probe": "What does a mobile app actually contact when it asks a server for your order history?",
+              "explanation": "An API endpoint is a specific address on a server that accepts requests for one kind of action, such as fetching orders or sending a chat message to a model. Anyone on the internet who knows the address can call it unless it is protected.",
+              "path": [
+                "Software engineering",
+                "Web services"
+              ]
+            },
+            {
+              "id": "index",
+              "parent": null,
+              "name": "database index",
+              "kind": "mechanism",
+              "recurs": true,
+              "span": "optimized and indexed",
+              "probe": "Why might a query that was instant with a hundred test rows take seconds with a million real ones?",
+              "explanation": "An index is an extra sorted structure a database keeps on a column, like a book's index, so it can jump to matching rows instead of scanning every row. Without indexes, queries slow down as data grows, which often shows up only after launch.",
+              "path": [
+                "Software engineering",
+                "Performance optimization"
+              ]
+            },
+            {
+              "id": "cicd",
+              "parent": null,
+              "name": "CI/CD",
+              "kind": "mechanism",
+              "recurs": true,
+              "span": "CI/CD automates deployments.",
+              "probe": "What stops a developer from shipping code that fails the tests, if nobody remembers to run them?",
+              "explanation": "Continuous integration and continuous delivery is an automated pipeline. Every code change is tested and built by a machine, then released to an environment the same way each time. This replaces manual deployments that depend on someone remembering every step.",
+              "path": [
+                "Software engineering",
+                "Deployment"
+              ]
+            },
+            {
+              "id": "iac",
+              "parent": null,
+              "name": "infrastructure as code",
+              "kind": "mechanism",
+              "recurs": true,
+              "span": "Infrastructure is documented and reproducible.",
+              "probe": "If your cloud account were wiped tomorrow, how would you rebuild exactly the same servers and settings?",
+              "explanation": "Infrastructure as code means describing servers, databases and network settings in configuration files kept with the code, instead of clicking them together in a cloud console. The files act as documentation and can recreate the whole setup on demand.",
+              "path": [
+                "Software engineering",
+                "Operations",
+                "Infrastructure management"
+              ]
+            },
+            {
+              "id": "guardrails",
+              "parent": null,
+              "name": "guardrails",
+              "kind": "mechanism",
+              "recurs": true,
+              "span": "AI features have guardrails (validation, fallbacks, output sanitization)",
+              "probe": "What should an app do when the language model returns malformed data, or times out?",
+              "explanation": "Guardrails are checks wrapped around a language model call. Validation checks that inputs and outputs have the expected form. Fallbacks give a safe default when the model fails. Output sanitization cleans model text before it is shown or run. They exist because model output is unpredictable and cannot be trusted like ordinary code.",
+              "path": [
+                "Machine learning",
+                "Language models",
+                "Deployment"
+              ]
+            },
+            {
+              "id": "sanitize",
+              "parent": "guardrails",
+              "name": "output sanitization",
+              "kind": "mechanism",
+              "recurs": true,
+              "span": "",
+              "probe": "Why is it dangerous to put a model's reply straight into a web page without processing it?",
+              "explanation": "Sanitization strips or escapes characters that a browser, database or shell would treat as commands, so text is displayed as text and not run. Model output can contain such content by accident, or because a user tricked the model into writing it.",
+              "path": [
+                "Software engineering",
+                "Security"
+              ]
+            },
+            {
+              "id": "spof",
+              "parent": null,
+              "name": "single point of failure",
+              "kind": "term",
+              "recurs": true,
+              "span": "no single point of failure",
+              "probe": "What happens to a project if the only person who knows how the deployment works quits?",
+              "explanation": "A single point of failure is one part whose loss stops the whole system. Here it means a person: if only one person understands the system, the project stalls when they leave. Engineers call this risk the bus factor.",
+              "path": [
+                "Software engineering",
+                "Reliability engineering"
+              ]
+            },
+            {
+              "id": "loadtest",
+              "parent": null,
+              "name": "load testing",
+              "kind": "mechanism",
+              "recurs": true,
+              "span": "Performance has been tested under realistic load.",
+              "probe": "How would you find out, before launch day, whether the app survives a thousand people signing up at once?",
+              "explanation": "Load testing sends simulated traffic at a system, at the volume real users would produce, to see where it slows down or breaks. It finds limits such as missing indexes or too few servers before real users run into them.",
+              "path": [
+                "Software engineering",
+                "Performance optimization",
+                "Performance measurement"
+              ]
+            }
+          ],
+          "meaning": "The author says prototypes built quickly with AI coding tools usually fail because nobody did the operations work around the code, not because the code is bad. Their checklist covers security, separate environments, recoverable deployments, monitoring, cost and abuse protection, AI output safety, and keeping knowledge shared across the team.",
+          "needsContext": null,
+          "sources": []
+        },
+        "searched": false,
+        "verdicts": {
+          "mvp": "got",
+          "vibe": "got",
+          "secrets": "nope",
+          "apikey": "got",
+          "env": "got",
+          "rollback": "nope",
+          "deploy": "got",
+          "logging": "got",
+          "authnz": "got",
+          "ratelimit": "nope",
+          "endpoint": "got"
+        },
+        "complete": false,
+        "gaps": [],
+        "cousins": {},
+        "archived": false,
+        "working": false
+      },
+      {
+        "id": "mx0dqhmo33645a",
+        "text": "Example: one LLM task such as classifying German support tickets; build a test set, compare models and prompts on quality, cost and speed, then run it live with a checklist and a before/after measurement.",
+        "note": "",
+        "at": "2026-11-28T12:21:38.112Z",
+        "marks": [],
+        "guess": "checklist",
+        "tree": {
+          "nodes": [
+            {
+              "id": "pilot",
+              "parent": null,
+              "name": "single-use-case pilot",
+              "kind": "frame",
+              "recurs": true,
+              "span": "",
+              "probe": "Why would someone advise starting AI adoption with one narrow task instead of a company-wide rollout?",
+              "explanation": "This is a common piece of advice for teams starting with AI: pick one small task you can measure, prove it works there, and only then expand. The sentence is an example of that recipe, laid out step by step from building tests to deploying.",
+              "path": [
+                "Machine learning",
+                "Applied machine learning",
+                "Project scoping"
+              ]
+            },
+            {
+              "id": "cls",
+              "parent": null,
+              "name": "LLM text classification",
+              "kind": "mechanism",
+              "recurs": true,
+              "span": "classifying German support tickets",
+              "probe": "What does the model output when it classifies a support ticket, and why does a fixed label list help?",
+              "explanation": "Classification means sorting each input into one of a fixed set of categories, for example billing, bug or cancellation. With a large language model you give it the ticket text and the list of allowed labels, and it replies with one of them. You get this without training a model of your own, and it works in languages like German too.",
+              "path": [
+                "Machine learning",
+                "Natural language processing"
+              ]
+            },
+            {
+              "id": "llm",
+              "parent": "cls",
+              "name": "large language model",
+              "kind": "term",
+              "recurs": true,
+              "span": "",
+              "probe": "What does a large language model fundamentally do with the text you give it?",
+              "explanation": "A large language model (LLM) is a neural network trained on huge amounts of text to predict the next word. That makes it able to follow written instructions. Examples are GPT, Claude and Gemini, and companies usually reach them through a paid online service called an API.",
+              "path": [
+                "Machine learning",
+                "Language models"
+              ]
+            },
+            {
+              "id": "testset",
+              "parent": null,
+              "name": "test set",
+              "kind": "term",
+              "recurs": true,
+              "span": "build a test set",
+              "probe": "Why must the correct answers in a test set be decided before you run any model on it?",
+              "explanation": "A test set is a fixed collection of real examples, here past tickets, each paired with the correct answer, called the ground truth label. You run every candidate setup on the same set and count how often it gets the label right. That gives you a score you can compare across setups, instead of an impression.",
+              "path": [
+                "Machine learning",
+                "Language models",
+                "Evaluation"
+              ]
+            },
+            {
+              "id": "gt",
+              "parent": "testset",
+              "name": "ground truth label",
+              "kind": "term",
+              "recurs": true,
+              "span": "",
+              "probe": "Who usually supplies the correct answer for each example, and why does it matter how reliable they are?",
+              "explanation": "The ground truth label is the answer accepted as correct for an example. It is usually assigned by a person who knows the domain, such as a support agent. If these labels are wrong, every score measured against them is wrong too.",
+              "path": [
+                "Machine learning",
+                "Language models",
+                "Evaluation"
+              ]
+            },
+            {
+              "id": "compare",
+              "parent": null,
+              "name": "quality, cost, latency trade-off",
+              "kind": "mechanism",
+              "recurs": true,
+              "span": "compare models and prompts on quality, cost and speed",
+              "probe": "Why might a smaller, slightly less accurate model be the better choice for ticket sorting?",
+              "explanation": "Each combination of model and prompt gets a quality score on the test set, a price per request and a response time. Bigger models tend to be more accurate but cost more and run slower. So the goal is the cheapest, fastest setup that is still accurate enough, which is often not the best model available.",
+              "path": [
+                "Machine learning",
+                "Language models",
+                "Evaluation"
+              ]
+            },
+            {
+              "id": "prompt",
+              "parent": "compare",
+              "name": "prompt",
+              "kind": "term",
+              "recurs": true,
+              "span": "",
+              "probe": "What could you change in a prompt to make the classifier more accurate without switching models?",
+              "explanation": "The prompt is the instruction text sent to the model together with the input, for example the label definitions and a few solved examples. Changing the wording can change accuracy noticeably. That is why prompts are compared just like models are.",
+              "path": [
+                "Machine learning",
+                "Language models",
+                "Prompting"
+              ]
+            },
+            {
+              "id": "tokens",
+              "parent": "compare",
+              "name": "token pricing",
+              "kind": "term",
+              "recurs": true,
+              "span": "",
+              "probe": "Why does a longer prompt make every single classification more expensive?",
+              "explanation": "LLM providers charge per token, a chunk of text roughly the size of a short word. You pay for the tokens you send in and the tokens the model writes back. So cost grows with the model's price rate, the prompt's length and the number of tickets.",
+              "path": [
+                "Machine learning",
+                "Language models",
+                "Deployment"
+              ]
+            },
+            {
+              "id": "latency",
+              "parent": "compare",
+              "name": "latency",
+              "kind": "term",
+              "recurs": true,
+              "span": "",
+              "probe": "When would slow responses matter for sorting tickets, and when would they not?",
+              "explanation": "Latency is how long it takes from sending a request until the answer comes back. It matters when someone or something is waiting on the result. It matters much less when tickets are sorted in a background batch.",
+              "path": [
+                "Software engineering",
+                "Performance optimization",
+                "Performance measurement"
+              ]
+            },
+            {
+              "id": "golive",
+              "parent": null,
+              "name": "production rollout checklist",
+              "kind": "mechanism",
+              "recurs": true,
+              "span": "run it live with a checklist",
+              "probe": "Name one thing that could go wrong once real tickets flow through the system that a test set would not reveal.",
+              "explanation": "Running it live means the model now handles real incoming tickets instead of test examples. The checklist covers things like what happens when the model returns an invalid label or the provider is down, who reviews uncertain cases, how data privacy is handled, and how errors get logged.",
+              "path": [
+                "Software engineering",
+                "Deployment"
+              ]
+            },
+            {
+              "id": "beforeafter",
+              "parent": null,
+              "name": "before/after measurement",
+              "kind": "mechanism",
+              "recurs": true,
+              "span": "a before/after measurement",
+              "probe": "What would you need to have recorded before launch in order to prove the system helped?",
+              "explanation": "You record a baseline of key numbers before launch, such as how long sorting takes, the error rate and the cost per ticket. Then you measure the same numbers after launch. The difference between the two is the evidence of whether the project paid off.",
+              "path": [
+                "Statistics",
+                "Experimental design"
+              ]
+            },
+            {
+              "id": "baseline",
+              "parent": "beforeafter",
+              "name": "baseline",
+              "kind": "term",
+              "recurs": true,
+              "span": "",
+              "probe": "Why is a measured improvement meaningless without a baseline?",
+              "explanation": "A baseline is the state of things before the change, measured the same way you will measure afterwards. Without it, a number like 'a 90 percent correct routing rate' has nothing to compare against.",
+              "path": [
+                "Statistics",
+                "Experimental design"
+              ]
+            }
+          ],
+          "meaning": "A good first AI project is one narrow job, such as having a language model sort German customer-support tickets into categories. You check candidate models and prompts against a set of tickets with known answers for accuracy, price and speed, then launch the winner with safeguards and compare key numbers from before and after to show whether it helped.",
+          "needsContext": null,
+          "sources": []
+        },
+        "searched": false,
+        "verdicts": {
+          "pilot": "got",
+          "cls": "got",
+          "testset": "got",
+          "compare": "got",
+          "golive": "got"
+        },
+        "complete": false,
+        "gaps": [],
+        "cousins": {},
+        "archived": false,
+        "working": false
+      },
+      {
+        "id": "mwxtfjjv8ea6a2",
+        "text": "The card describes a common engineering mistake: adding a cache to speed things up before you have measured where the time is actually going. In plain terms, it asks whether you should reach for a fix (a cache) before you have diagnosed the problem (profiling the database).",
+        "note": "",
+        "at": "2026-11-26T17:17:42.723Z",
+        "marks": [],
+        "guess": "cache",
+        "tree": {
+          "nodes": [
+            {
+              "id": "cache",
+              "parent": null,
+              "name": "cache",
+              "kind": "term",
+              "recurs": true,
+              "span": "adding a cache to speed things up",
+              "probe": "Why does a cache make repeated requests faster but do nothing for a request seen for the first time?",
+              "explanation": "A cache is a fast store that keeps copies of results that have already been computed or fetched, so a repeat request can skip the slow original source such as a database. It only helps if the same data is asked for again, and it adds a new problem: keeping the copies correct when the original changes (cache invalidation).",
+              "path": [
+                "Software engineering",
+                "Performance optimization"
+              ]
+            },
+            {
+              "id": "invalidation",
+              "parent": "cache",
+              "name": "cache invalidation",
+              "kind": "mechanism",
+              "recurs": true,
+              "span": "",
+              "probe": "What goes wrong for a user if the database changes but the cached copy does not?",
+              "explanation": "When the original data changes, the cached copy becomes stale and has to be updated or thrown away. Deciding when to do that is hard to get right, and mistakes show users outdated data. This is the main hidden cost of adding a cache.",
+              "path": [
+                "Software engineering",
+                "Performance optimization",
+                "Caching"
+              ]
+            },
+            {
+              "id": "profiling",
+              "parent": null,
+              "name": "profiling",
+              "kind": "mechanism",
+              "recurs": true,
+              "span": "profiling the database",
+              "probe": "What would you look at to learn which part of a slow request takes most of the time?",
+              "explanation": "Profiling means measuring a running system to see where time or resources actually go, for example which database queries are slow and how often they run. It turns a guess about slowness into data, and usually shows that one bottleneck accounts for most of the delay.",
+              "path": [
+                "Software engineering",
+                "Performance optimization",
+                "Performance measurement"
+              ]
+            },
+            {
+              "id": "bottleneck",
+              "parent": "profiling",
+              "name": "bottleneck",
+              "kind": "term",
+              "recurs": true,
+              "span": "",
+              "probe": "If one step of a process takes 90 percent of the total time, how much can speeding up the other steps help?",
+              "explanation": "A bottleneck is the single slowest part of a process, the one that limits how fast the whole thing can go. Speeding up anything else barely changes the total, so finding the bottleneck first decides where effort pays off.",
+              "path": [
+                "Software engineering",
+                "Performance optimization",
+                "Performance measurement"
+              ]
+            },
+            {
+              "id": "premature",
+              "parent": null,
+              "name": "premature optimization",
+              "kind": "frame",
+              "recurs": true,
+              "span": "reach for a fix (a cache) before you have diagnosed the problem",
+              "probe": "Why might making code faster without measuring first leave the system just as slow and harder to maintain?",
+              "explanation": "Premature optimization is the well-known engineering mistake of making code faster before knowing that the part being changed is the real bottleneck. Donald Knuth's line 'premature optimization is the root of all evil' made it a standard warning. The usual cure is to profile first, then fix what the measurements point to.",
+              "path": [
+                "Software engineering",
+                "Performance optimization"
+              ]
+            }
+          ],
+          "meaning": "The card warns against adding a cache to make a system faster before measuring, for example by profiling the database, where the slowness actually comes from. The point is to diagnose first, because a fix aimed at the wrong place adds complexity and may not help.",
+          "needsContext": "The card itself was not included, but the sentence describes its content well enough to understand.",
+          "sources": []
+        },
+        "searched": false,
+        "verdicts": {
+          "cache": "nope",
+          "invalidation": "got",
+          "profiling": "nope",
+          "bottleneck": "got"
+        },
+        "complete": false,
+        "gaps": [],
+        "cousins": {},
+        "archived": false,
+        "working": false
+      }
+    ],
+    "gaps": [],
+    "model": "claude-sonnet-5-5 (pre-decoded demo)",
+    "dataDir": "Browser demo mode (4 real pre-decoded concepts)",
+    "unplaced": 0,
+    "placing": false,
+    "anki": {
+      "ok": false,
+      "pending": 0,
+      "note": "Anki export runs in the local macOS app."
+    }
+  }
+}

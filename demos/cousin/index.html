@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Cousin</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<style id="neone-demo-ribbon-style">
+  .neone-demo-bar {
+    position: sticky; top: 0; z-index: 99999;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 7px 14px;
+    background: #141716; color: #eceae4;
+    border-bottom: 1px solid rgba(255,255,255,0.14);
+    font: 500 12px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  .neone-demo-bar a.neone-back {
+    color: #9de0b5; text-decoration: none; font-weight: 600; white-space: nowrap;
+  }
+  .neone-demo-bar a.neone-back:hover { text-decoration: underline; }
+  .neone-demo-bar .neone-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 2px 8px; border-radius: 999px;
+    background: rgba(157,224,181,0.14); color: #9de0b5;
+    border: 1px solid rgba(157,224,181,0.35);
+    font-size: 11px; font-weight: 600;
+  }
+  .neone-demo-bar .neone-meta { color: #b7b5ae; font-size: 11.5px; }
+  .neone-demo-bar .neone-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .neone-demo-bar .neone-extra { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .neone-demo-chip {
+    background: rgba(255,255,255,0.08); color: #eceae4;
+    border: 1px solid rgba(255,255,255,0.2); border-radius: 999px;
+    padding: 3px 9px; font-size: 11px; cursor: pointer;
+  }
+  .neone-demo-chip:hover { background: rgba(157,224,181,0.2); border-color: #9de0b5; }
+</style>
+<div class="neone-demo-bar" role="banner" aria-label="NE·ONE Public Showcase Demo Bar">
+  <div class="neone-left">
+    <a class="neone-back" href="../../">← Back to NE·ONE Showcase</a>
+    <span class="neone-badge">Cousin</span>
+    <span class="neone-meta">Interactive Demo · 4 real pre-decoded concept trees & graded cousin tests (click nodes & toggle verdicts; live Claude decoding runs locally)</span>
+  </div>
+  
+</div>
+
+  <div id="app"><p class="quiet">Loading…</p></div>
+  <script src="./demo-shim.js"></script>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

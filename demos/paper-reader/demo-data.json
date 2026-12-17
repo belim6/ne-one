@@ -1,0 +1,496 @@
+{
+  "paper": {
+    "id": "03e95a8cc97b",
+    "name": "PromptBridge: Cross-Model Prompt Transfer (Demo)",
+    "state": "ready",
+    "created": 1797518098.918686,
+    "sections": [
+      {
+        "title": "Title and authors",
+        "units": [
+          "This is \"PromptBridge: Cross-Model Prompt Transfer for Large Language Models,\" by Yaxuan Wang, Quan Liu, Zhenting Wang, Zichao Li, Wei Wei, Yang Liu, and Yujia Bao."
+        ]
+      },
+      {
+        "title": "Abstract",
+        "units": [
+          "Large language models now power applications in code generation, mathematical reasoning, and agent-based workflows.",
+          "In practice, systems reach these models through commercial APIs or open-source deployments, and the set of available models, such as GPT, Claude and Llama, changes quickly.",
+          "Organizations therefore switch models often, for reasons of capability, cost, deployment constraints, and privacy. But prompts are highly model-sensitive. A prompt engineered for one model often does much worse on another model than a prompt optimized for that other model.",
+          "The authors call this phenomenon Model Drifting. Through extensive empirical analysis across many model configurations, they show that model drifting is both common and severe.",
+          "To address it, they introduce PromptBridge, a training-free framework that keeps prompts effective when the model is switched, without expensive re-optimization for every task or every model. PromptBridge needs only a small set of alignment tasks for calibration.",
+          "First it applies a method called Model-Adaptive Reflective Prompt Evolution, abbreviated MAP-RPE, to find task-specific and model-specific optimal prompts through repeated reflective refinement and quantitative evaluation.",
+          "Using the resulting pairs of calibrated prompts for the source and target models, PromptBridge learns a cross-model prompt mapping. At test time, for an unseen task, this mapping takes the source model's prompt and directly produces an optimized prompt for the target model.",
+          "Experiments in single-agent and multi-agent settings show that PromptBridge consistently improves downstream accuracy while reducing migration effort.",
+          "For example, when transferring from a source model to the target model o3, PromptBridge gives a 27.39 percent improvement on SWE-Bench and a 39.44 percent improvement on Terminal-Bench, relative to direct transfer.",
+          "The authors argue that cross-model prompt transferability is a critical requirement for sustainable development of language model systems, and that PromptBridge is an effective, practical, training-free way to maintain performance as models evolve.",
+          "They say the code will be released."
+        ]
+      },
+      {
+        "title": "Introduction: the problem",
+        "units": [
+          "Large language models have shown remarkable abilities in code generation, mathematical reasoning, agent-based workflows, and other complex problem-solving.",
+          "Applications now range from single-turn question answering to complex multi-agent systems that write code, analyze data, make decisions, and call external tools.",
+          "In every case, system behavior is governed by prompts, which define the model's role, guide its reasoning, and specify constraints and workflows. As applications mature, they build up carefully engineered prompt templates that capture expert knowledge and get reused across tasks.",
+          "New model releases, such as GPT, Gemini, Claude and Llama, routinely promise better accuracy, latency, deployment options, licensing, and privacy.",
+          "This churn raises a practical question, which the authors set apart in bold: can prompts engineered for one model transfer optimally to another without re-tuning? Empirically, the answer is often no. The authors borrow terms from transfer learning.",
+          "The source model is the model the prompts were tuned on. The target model is the new model the prompts are applied to. Prompts engineered or optimized for a source model often underperform on a target model, and this is what they call Model Drifting."
+        ]
+      },
+      {
+        "title": "Figure 1: illustrating model drifting",
+        "units": [
+          "Figure 1 illustrates the pattern and has two panels. Panel (a) is a cartoon of the common scenario. An organization, motivated by budget, performance, or privacy, replaces its source model with a more capable, cheaper, or open-source alternative.",
+          "The example prompt asks the model to write Python 3 code for a coding problem. On the source model, GPT-4o, it reaches 91.10 percent accuracy, shown with a thumbs-up. Moved unchanged to the stronger target model o3, it reaches 92.27 percent, shown with a crossed-out icon.",
+          "That is far below o3's achievable optimum of 98.37 percent. So the source-optimal prompt is no longer optimal for the target. Panel (b) is a four-by-four grid of accuracies on the HumanEval coding benchmark. Rows are source models and columns are target models.",
+          "Both run in the order GPT-4o, GPT-5, o3, and Llama 3.1 70B Instruct. Each cell shows the accuracy when the source model's optimized prompt is run on the target model.",
+          "The darker diagonal cells are each model's own optimized prompt on itself: 91.10 for GPT-4o, 99.39 for GPT-5, 98.37 for o3, and 79.47 for Llama. Off the diagonal the numbers usually fall.",
+          "The best prompt for GPT-5 reaches 99.39 on GPT-5 but only 68.70 on Llama, while Llama's own optimal prompt gets 79.47. Going the other way, Llama's optimal prompt reaches 96.95 on GPT-5, which is 2.44 points below GPT-5's optimum of 99.39.",
+          "The Llama column is low throughout, at 78.66, 68.70, 77.85 and 79.47 from top to bottom. The authors conclude that prompts designed for one model frequently degrade on others. More analysis is in the appendix.",
+          "These gaps appear across model families and across coding, agentic, and planning tasks, which makes model migration and A/B testing hard without re-engineering prompt libraries."
+        ]
+      },
+      {
+        "title": "Introduction: why drift happens, and the paper's two levels",
+        "units": [
+          "Why does model drift arise? Vendors train and align their models with different corpora, tokenization schemes, role tags, and human-feedback criteria. For example, Llama 3 has an \"ipython\" role for tool calls, an instruction that GPT models don't have.",
+          "Models from different companies, such as Qwen and DeepSeek on one hand and Mistral on the other, are trained on different language and domain distributions.",
+          "These mismatches in alignment and interface mean a prompt can fit one model and mis-specify another, so organizations have to rewrite and re-validate prompts when they swap models. The paper tackles prompt transfer at two levels. The first is quantifying model drifting.",
+          "For a task T, a source model M sub s, a target model M sub t, and a performance metric A, let p-star of M and T be the prompt that maximizes the model's performance on that task, its preferred prompt. The transfer gap from source to target on task T is called Delta.",
+          "Delta is the target model's performance using the source-optimal prompt minus the target model's performance using its own optimal prompt. In plain terms, it is how far the transferred prompt falls short of what the target could achieve.",
+          "The authors measure this gap across models and tasks and find systematic drift, even within model families. The second level is PromptBridge, which adapts prompts across models without training.",
+          "Instead of re-optimizing prompts for every model and task, PromptBridge uses a small calibration suite of alignment tasks, for which source-optimal and target-optimal prompts are obtained.",
+          "Given an unseen task and a source prompt, PromptBridge uses these calibration anchors to turn the source prompt into a target-style prompt. This is zero-shot, in-context adaptation, and it needs no evaluation data for the unseen task.",
+          "To get good anchors, the authors introduce MAP-RPE. It is a prompt search guided by evaluation, driven by reflection, and organized into \"islands,\" and it produces prompts that a given model prefers for a given task.",
+          "MAP-RPE serves two roles: it approximates the optimal prompts used to measure drift, and it provides PromptBridge's calibration.",
+          "They evaluate PromptBridge across seven models and eight benchmarks, in single-agent and multi-agent settings, with ablations and a preliminary analysis of model drifting.",
+          "PromptBridge consistently narrows the transfer gap and keeps or improves performance, while greatly reducing migration overhead."
+        ]
+      },
+      {
+        "title": "Contributions",
+        "units": [
+          "The authors list four contributions. First, they introduce and measure the problem of Model Drifting: performance shifts under the same prompt when the underlying model in a system is replaced or updated.",
+          "They also define the task of prompt transfer under model drifting and give a general framework for it. Second, they propose MAP-RPE, which calibrates prompts for a specific model through reflective, metric-driven optimization.",
+          "It produces prompts optimized for both the task and the model, and it supports drift measurement.",
+          "Third, they develop PromptBridge, a training-free framework that learns transferable prompt transformations from alignment tasks and adapts prompts zero-shot to unseen tasks across different target models.",
+          "Fourth, extensive single-agent and multi-agent experiments show the framework works and underline how important the model drifting problem is."
+        ]
+      },
+      {
+        "title": "Related work: prompt optimization",
+        "units": [
+          "A closely related line of research asks how to optimize and adapt prompts to get better behavior from language models. Early strategies like chain-of-thought prompting greatly improved reasoning across domains.",
+          "Later work automated prompt optimization by having advanced language models refine prompts iteratively. PromptBreeder evolves a population of task prompts through mutation and fitness evaluation on a validation set.",
+          "MultiPrompter treats prompt optimization as a cooperative game among several prompters that refine the same prompt in turn. MARS uses a multi-agent architecture that generates and evaluates candidate prompts with varied search strategies.",
+          "Evolutionary algorithms have also been applied. EvoPrompt connects language models with evolutionary search to build up optimized prompts, though it isn't integrated with feedback.",
+          "AlphaEvolve and its open-source variant OpenEvolve show that evolutionary rewriting can bring large gains in code generation. GEPA uses reflective feedback and Pareto-aware optimization to balance competing objectives while evolving candidates.",
+          "Despite their success, these methods often rely on large proprietary models and transfer poorly to smaller ones. One response proposes design principles for more generalizable prompts.",
+          "Prompt design that generalizes across model families remains underexplored, though one earlier study partly addresses it by inducing prompts through model mixing during training, which improves generalization across architectures."
+        ]
+      },
+      {
+        "title": "Related work: prompt sensitivity, AI systems, and prompt transfer",
+        "units": [
+          "Earlier studies show that language models are sensitive to prompts. Small deviations between user instructions and training instructions can degrade performance significantly.",
+          "Most existing work adapts prompts to specific tasks or specific modalities rather than to specific models. MAPO was the first to show that different models need different prompts to do well on downstream tasks.",
+          "Agents also suffer from prompt sensitivity, where simple prompt edits can cause large, unexpected drops. These works usually assume a fixed model, though.",
+          "Model drifting is about how the optimal prompt itself shifts when the model architecture or alignment procedure changes over time or across families.",
+          "The authors frame it as more than a local perturbation effect: it is a systematic shift in how different or updated models interpret the same instruction, which calls for adaptive calibration and transfer.",
+          "On optimizing AI systems and agents: systems built from several interacting model modules are hard to optimize because of dependencies among components. DSPy automates exemplar and instruction design for multi-module pipelines.",
+          "TextGrad backpropagates textual feedback across modules so that downstream signals can refine upstream prompts. MIPROv2 jointly aligns instructions and few-shot examples with Bayesian optimization. Optimas optimizes locally aligned rewards that are coordinated globally.",
+          "In multi-agent settings, MASS is a plug-and-play prompt and workflow optimizer that reduces prompt sensitivity arising from compounding effects between agents. Together these show growing interest in optimizing whole systems rather than single prompts or models.",
+          "On prompt transfer specifically: existing work mostly addresses transfer across tasks, and some explores transfer across modalities.",
+          "One study examined cross-model transfer of soft prompts, meaning learned continuous embeddings rather than text, by training a prompt projector, but it was limited to soft prompts and older models like RoBERTa.",
+          "MAPO learns to tailor prompts to specific models and shows that prompt effectiveness depends strongly on the model family. Another work proposes privacy-preserving soft prompt transfer from small models to larger ones.",
+          "Overall, the authors conclude that cross-model prompt transfer remains underexplored for model drifting and complex multi-component systems."
+        ]
+      },
+      {
+        "title": "Problem formulation: defining model drifting",
+        "units": [
+          "The paper focuses on transferring prompt templates when switching from one model to another, which falls under task- and model-adaptive prompt optimization. The definition goes like this.",
+          "Take a system built on a language model, written Phi with subscripts M and p, where M is the model and p is the prompt template that guides its behavior.",
+          "In practice we may want to replace the source model with a target model, because of budget, deployment requirements, or special needs. That replacement inevitably changes the system's behavior and performance.",
+          "The performance change caused by the substitution is what they call model drifting. Formally, let A be the system's performance metric.",
+          "Equation 1 says that the target model's performance with the source-optimal prompt is strictly less than the maximum performance the target could reach over all prompts.",
+          "The left side is labeled \"after model switch,\" and the right side \"target-optimal prompt performance.\" In plain terms, the prompt that was best for the source model is no longer best for the target, so the prompt has to be recalibrated or transferred to match how the target model behaves.",
+          "They study model drifting in two configurations, focusing mainly on the single-agent case.",
+          "In the single-agent setting, which also covers ordinary single-model tasks, one model handles the whole problem, and drifting means swapping that model while keeping the task and agent structure fixed. In the multi-agent setting, drifting can happen at two levels.",
+          "Local model drifting means replacing the model of only one agent while the others stay the same. Global model drifting means replacing the models of all agents at once."
+        ]
+      },
+      {
+        "title": "Problem formulation: prompt transfer under drifting",
+        "units": [
+          "Let S be a set of m alignment tasks, S one through S m, used as data for aligning prompts to models. Let T be a set of q unseen tasks, T one through T q. For each alignment task, there is a task-specific optimal prompt for the source model and one for the target model.",
+          "The same notation applies to the unseen tasks. Prompt transfer aims to learn a mapping, written as a calligraphic T with subscripts from source to target, conditioned on the alignment set.",
+          "It takes the source model's prompt for a task and returns the target model's optimal prompt for that task, capturing systematic relationships between model- and task-specific prompt structures.",
+          "The mapping is learned from the alignment tasks, where source and target prompts are either known or obtainable through calibration. Once learned, it is applied to unseen tasks, where only the source prompt is available.",
+          "Applying it produces an adapted target prompt, written p-hat. This prompt aims to do two things: first, match or beat the source prompt's performance on the source model; second, come as close as possible to the target model's performance with its true task-optimal prompt."
+        ]
+      },
+      {
+        "title": "Figure 2: the PromptBridge pipeline",
+        "units": [
+          "Figure 2 gives an overview of PromptBridge as a two-stage diagram. On the left, in Stage 1, Calibration, both a source model and a target model, drawn as robot icons, receive a set of alignment tasks, one through m.",
+          "These feed into a central box labeled Prompt Evolver, which is MAP-RPE. It outputs two stacks of prompts: source-model-adaptive optimal prompts one through m, and target-model-adaptive optimal prompts one through m.",
+          "On the right, in Stage 2, Cross-Model Transfer, a Mapping Extractor reads these paired prompts and produces \"transferable knowledge.\" That knowledge, together with the source prompt for an unseen task, goes into a \"test-time prompt adaptation\" step, which outputs a transferred target prompt, shown with a thumbs-up.",
+          "The caption explains that in stage one, MAP-RPE optimizes task-specific prompts for each model using quantitative feedback. In stage two, the calibrated source–target pairs are used to learn the transferable mapping.",
+          "The learned mapping acts as a bridge for synthesizing target-compatible prompts for unseen tasks, zero-shot and without extra training."
+        ]
+      },
+      {
+        "title": "Method: learning the transfer mapping",
+        "units": [
+          "The method section first presents PromptBridge, then MAP-RPE, which serves as the calibration mechanism for getting optimal prompts on the alignment tasks. For transfer mapping learning, take the alignment tasks S one through S m.",
+          "For each task, MAP-RPE, written as a function called Evolver, turns the source model's starting prompt into the source-optimal prompt, and turns the target model's starting prompt into the target-optimal prompt.",
+          "Equation 2 states the goal of the transfer module: learn the mapping that sends each source-optimal alignment prompt to its target-optimal counterpart, for every alignment task.",
+          "This mapping describes how prompts should be systematically rewritten when moving from source to target. To extract this transferable knowledge, the authors use a Mapping Extractor, for example a high-capability language model.",
+          "It analyzes each pair of source-optimal and target-optimal prompts and writes a concise description of the model-specific transformation pattern.",
+          "Language models are good at summarizing structural and stylistic differences, so the extractor distills the consistent prompt-level adjustments needed between the two models. This summary is the transferable knowledge.",
+          "It describes how source-optimal prompts should be rewritten to fit the target model's behavior, style, and reasoning."
+        ]
+      },
+      {
+        "title": "Figure 3: a worked demonstration",
+        "units": [
+          "Figure 3 demonstrates PromptBridge in three panels of text. Panel one shows the prompt template used by the Mapping Extractor. Its system prompt says it is a helpful assistant that summarizes the difference between prompts.",
+          "Its user prompt lists m examples, each with a source prompt, a target prompt, and dataset information, then asks for a summary of the common differences from source to target. A side box notes that each alignment task contributes a model ID, a task ID, and an optimized prompt.",
+          "Panel two shows an example of the learned knowledge, organized into headed sections. Under \"specificity versus generic instruction,\" the source is minimal and generic, just \"generate Python 3 code\" with no constraints.",
+          "The target is highly prescriptive, with detailed rules on output format, input and output, environment, structure, and algorithmic expectations.",
+          "Under \"output discipline,\" the source gives no formatting guidance, while the target asks for explicit code-only output and forbids explanations, markdown and backticks.",
+          "Further sections cover environment and library constraints, interface and program structure, parsing and input-output handling, algorithmic and robustness requirements, and code quality.",
+          "The overall summary says the key change is a move from an open-ended request to a rigorously specified set of instructions aligned with the grader, which tends to raise accuracy by preventing formatting mistakes, API misuse, and missed edge cases.",
+          "Panel three shows the Adapter Model's prompt. It tells the model to apply the transfer effects to the original prompt to produce a new target prompt. The original prompt goes between marker lines, followed by the transfer effects summary.",
+          "The task is to generate a new prompt adapted for the target model and grounded in that summary."
+        ]
+      },
+      {
+        "title": "Method: test-time adaptation",
+        "units": [
+          "For an unseen task with its source prompt, PromptBridge applies the learned mapping in context to produce a target-compatible prompt.",
+          "Equation 3 says the adapted target prompt for unseen task T j equals the mapping applied to the source prompt, and that it should approximate the target model's true optimal prompt for that task.",
+          "At test time this is carried out by an adapter model, which conditions on both the source prompt and the learned mapping. The adapter predicts the structural edits, formatting adjustments, and semantic refinements needed, then writes out a fully adapted prompt.",
+          "No further training or calibration is needed, so the approach generalizes beyond the alignment tasks used to learn the mapping. The authors describe PromptBridge as a new paradigm with three features.",
+          "First, it treats prompt transfer under model drifting as a learnable transformation problem, instead of independent re-optimization or manual redesign. Details on feasibility are in the appendix.",
+          "Second, it extracts model-level differences through linguistic summarization rather than heavy gradient-based methods. Third, it adapts zero-shot to unseen tasks without re-optimization.",
+          "Together, they argue, this makes PromptBridge a scalable, effective, low-cost bridge across evolving models. The full templates are in the appendix."
+        ]
+      },
+      {
+        "title": "Method: MAP-RPE calibration",
+        "units": [
+          "MAP-RPE is inspired by AlphaEvolve. It lets a specific model iteratively evolve and align its prompt through reflective feedback, behavior-aware scoring, and island-based population evolution. AlphaEvolve evolves program outputs through code mutation and selection.",
+          "MAP-RPE instead evolves the prompt template itself, so the model's prompt improves without touching internal parameters or needing gradients.",
+          "A reflection model analyzes past generations and proposes refined prompts, while the specific model being calibrated runs those prompts and supplies behavioral and performance feedback. The reflective optimization process works like this.",
+          "Instead of a typical generate-and-select approach, the method starts from the source prompt and refines it for the specific model.",
+          "Each iteration samples a batch of inputs from the current task, queries the model, and scores the responses with quantitative metrics, such as a performance score and a behavior score, capturing both accuracy and response quality.",
+          "The reflection model aggregates these results, finds weaknesses or inconsistencies, and proposes an improved prompt. Over repeated rounds, the prompt converges to an optimized version.",
+          "To avoid getting stuck early in a local optimum, MAP-RPE keeps an island-based population of diverse prompts. Each island holds variants that capture different behavioral patterns or problem-solving strategies.",
+          "Each iteration, the current best prompt is the parent for new candidates, drawing on accumulated feedback. Candidates are re-evaluated and reflected on, balancing exploration and exploitation.",
+          "Compared with GEPA, which relies mainly on textual feedback and Pareto-aware optimization, MAP-RPE is model-adaptive and metric-driven. It uses explicit performance, behavioral, and task-specific scores to measure how well each prompt fits the target model.",
+          "By keeping diverse islands and directly addressing prompt–model mismatch, the authors argue it calibrates prompts in a more structured, efficient, and adaptive way than GEPA's general reflection framework."
+        ]
+      },
+      {
+        "title": "Algorithm 1: the MAP-RPE loop",
+        "units": [
+          "The paper points to Algorithm 1, printed in the appendix, for the reflective loop.",
+          "Its inputs are the task dataset, the target model, an optional source model, a prompt database with K islands, a reflection model, a maximum number of global iterations G, a number of local evolution steps L per calibration question, and the evaluation metrics.",
+          "It starts from the source prompt, collects responses, and records that prompt as the global best.",
+          "For each global iteration, and for each calibration example, it builds a prompt from the current best template, queries the target model, and computes two scores: task performance and behavioral consistency. If the example is solved, it moves on.",
+          "Otherwise it adds the prompt and scores to the database and runs L local steps.",
+          "Each step picks a parent prompt and some \"inspirations\" from the current island, builds a reflective query with the task description, the previous template, and the evaluation feedback, has the reflection model write a child prompt, evaluates the child, and adds it to the island.",
+          "When a migration condition is met, top prompts move between islands. After each example, the global best is updated to the prompt that maximizes a combined score: lambda times performance plus one minus lambda times behavior.",
+          "Lambda is a weight between zero and one that balances the two. The final best prompt is returned."
+        ]
+      },
+      {
+        "title": "Experiments: tasks",
+        "units": [
+          "The experiments test both the prompt transfer method and the calibration method, in single-agent and multi-agent settings. They cover all three real-world cases: moving to a more advanced model, to a cheaper model, and to an open-source model.",
+          "The alignment tasks are the training tasks used to calibrate the source and target prompts and to learn the mapping. They are a synthetic code-generation dataset and the training split of CodeContests, which together span basic code generation and hard competitive coding.",
+          "The unseen tasks are five coding benchmarks. Two test basic programming: HumanEval and MBPP. MBPP has no sample input and output, so for each problem one test case is randomly taken out of an extended MBPP test set and shown as a sample.",
+          "Three test competitive programming: APPS, xCodeEval, and CodeContests. They also use SWE-bench Verified, a human-filtered subset of 500 instances in which an agent must modify a code repository to complete a task.",
+          "They use Terminal-Bench, which tests whether a model can complete complex tasks in a terminal. And they use the validation split of TravelPlanner, a planning benchmark.",
+          "In TravelPlanner's two-stage mode, agents first collect information using the ReAct framework, which interleaves reasoning and tool actions, then produce a plan directly from what they gathered.",
+          "In its sole-planning mode, the question is whether strategies that work on other planning benchmarks still work on TravelPlanner."
+        ]
+      },
+      {
+        "title": "Experiments: setup",
+        "units": [
+          "There are three training-free baselines. The first is the GPT-5 Optimizer, a strong optimizer that improves existing prompts and migrates them for GPT-5 and other OpenAI models.",
+          "The second is MIPROv2, a widely used optimizer built into DSPy, run on its \"auto equals heavy\" setting. The third is GEPA, which uses natural-language reflection to learn high-level rules from trial and error.",
+          "Variants marked with a star, MIPROv2 star and GEPA star, are optimized directly on the test benchmark using 50 randomly chosen questions from it. Implementation details: the source model is GPT-4o.",
+          "The target models are o3, o4-mini, Llama 3.1 70B Instruct, Qwen3 32B, and Gemma 3 27B instruction-tuned, for the coding benchmarks. GPT-5 serves as both the Mapping Extractor and the Adapter Model.",
+          "SWE-Bench uses the mini-SWE-agent framework, and Terminal-Bench uses the Terminus framework. The multi-agent system is MapCoder, which has four agents for coding problems: a Retrieval Agent that recalls relevant examples, a Planning Agent, a Coding Agent, and a Debugging Agent.",
+          "The metric for coding benchmarks is average pass at one: the fraction of problems where the model's first generated solution is correct. API calls use temperature zero to reduce randomness.",
+          "For o3 and o4-mini, Azure deployments don't allow setting temperature, so the default is used and experiments are repeated several times and averaged. For Qwen3 32B on APPS and CodeContests, maximum tokens is set to 10,000.",
+          "A sentence then says temperature 0.7 is used for all datasets, which appears to apply to the open-weight models, though the paper doesn't say so explicitly. Each experiment is run three times and averaged.",
+          "SWE-Bench Verified reports the resolved rate, and Terminal-Bench reports accuracy."
+        ]
+      },
+      {
+        "title": "Results: Table 1, single-agent coding transfer",
+        "units": [
+          "Table 1 gives pass at one accuracy on the five coding benchmarks when switching from GPT-4o to o3, o4-mini, and Llama 3.1 70B Instruct. Columns are HumanEval, MBPP, APPS, xCodeEval, and CodeContests.",
+          "Rows are the methods: Direct Transfer, which applies the source prompt unchanged, then GPT-5 Optimizer, MIPROv2, GEPA, and PromptBridge. The source model's own scores are 91.10, 79.80, 12.00, 37.03 and 5.45.",
+          "For target o3, direct transfer gets 92.27, 77.92, 32.67, 66.04 and 48.61. PromptBridge gets 97.15, 80.44, 36.44, 74.84 and 56.36, the best in every column, tied on APPS with the GPT-5 Optimizer at 36.44. GEPA is close on MBPP at 80.01 but trails elsewhere.",
+          "The GPT-5 Optimizer collapses to 31.88 on CodeContests. For target o4-mini, direct transfer gets 96.54, 79.09, 37.78, 72.01 and 40.12. PromptBridge gets 98.37, 80.60, 38.00, 77.67 and 58.79, best on HumanEval, MBPP and CodeContests.",
+          "The GPT-5 Optimizer is best on APPS at 38.44, and GEPA is best on xCodeEval at 81.13. For target Llama, direct transfer gets 68.70, 65.57, 10.00, 21.38 and 20.20. PromptBridge gets 79.88, 73.64, 11.11, 24.53 and 23.84, best everywhere except APPS, where MIPROv2 gets 11.33.",
+          "GEPA does very badly on Llama, with 35.98 on HumanEval and 25.86 on MBPP. The authors note that PromptBridge gets the highest accuracy on the simpler tasks.",
+          "On the harder benchmarks, APPS, xCodeEval and CodeContests, its relative gains over direct transfer are 11.5, 13.33 and 15.92 percent for o3; 0.58, 7.86 and 46.54 percent for o4-mini; and 11.1, 14.73 and 18.02 percent for Llama.",
+          "Because the GPT-5 Optimizer and MIPROv2 are not model-adaptive, their results are inconsistent: sometimes competitive, but not robust. GEPA, which needs a task-specific model, can implicitly encode model preferences.",
+          "But it applies a prompt optimized on the training data directly to the test benchmark, so it risks overfitting to training-specific features and generalizing poorly. Overall, the authors read these results as evidence of robustness and generalization.",
+          "More results are in Table 7 in the appendix."
+        ]
+      },
+      {
+        "title": "Results: Figure 4, SWE-Bench Verified",
+        "units": [
+          "Figure 4 is a grouped bar chart of SWE-Bench Verified results. Here the source model is o4-mini. On it, the resolved rate is 38.60 percent with the default prompt and 42.20 percent after calibration. The x-axis lists three target models, o3, Llama 3.1 70B Instruct, and GPT-4o.",
+          "The y-axis is resolved rate in percent, from zero to fifty. Each group has three bars: Direct Transfer in pink, GPT-5 Optimizer in yellow, and PromptBridge in green. For o3, the bars are 33.40, 38.00 and 46.00. For Llama, they are 7.60, 8.00 and 8.80.",
+          "For GPT-4o, they are 16.20, 9.40 and 16.60. The authors note the optimized o4-mini prompt gives about a 9 percent gain over the default on its own model.",
+          "PromptBridge's relative gains over direct transfer are 27.39 percent for o3, 15.79 percent for Llama, and 2.5 percent for GPT-4o. The GPT-5 Optimizer, despite being strong, isn't stable. On GPT-4o it drops below direct transfer, to just 9.40."
+        ]
+      },
+      {
+        "title": "Results: Figure 5, Terminal-Bench",
+        "units": [
+          "Figure 5 is a similar bar chart for Terminal-Bench, with GPT-4o as the source. On GPT-4o, accuracy is 15 percent with the default prompt and 18.75 percent after calibration. The targets on the x-axis are o3 and o4-mini, and the y-axis is accuracy in percent.",
+          "Each group has four bars. Original, in blue, is the default Terminus prompt template. Then come Direct Transfer of the optimized GPT-4o prompt, the GPT-5 Optimizer, and PromptBridge. For o3, the bars are 36.25, 33.75, 32.50 and 47.06.",
+          "For o4-mini, they are 23.75, 23.75, 15.00 and 26.25. PromptBridge improves on direct transfer by 39.44 percent for o3 and 10.53 percent for o4-mini. The GPT-5 Optimizer does poorly without transferable knowledge and even falls below direct transfer.",
+          "On o3, direct transfer doesn't even beat the original prompt. The authors read this as showing that a prompt optimized for one model or system may not stay optimal on another, which is why model-adaptive prompts matter. More analysis is in the appendix."
+        ]
+      },
+      {
+        "title": "Results: Table 2, the multi-agent system",
+        "units": [
+          "Table 2 reports pass at one on HumanEval inside the MapCoder multi-agent system, with GPT-4o as the source. Columns are global drifting, where all agents switch, and local drifting, where only the coding agent, only the planning agent, or only the debugging agent switches.",
+          "The source model scores 92.68 in every column. With Llama 3.1 70B as the target, the rows read as follows. Direct transfer: 87.59 global, then 90.24, 92.07 and 88.41 for coding, planning and debugging. GPT-5 Optimizer: 87.80, 87.80, 90.24 and 85.96.",
+          "PromptBridge: 87.80, 89.63, 87.20 and 89.02. With o3 as the target: direct transfer gets 94.51, 94.51, 95.73 and 93.29. GPT-5 Optimizer gets 93.29, 94.51, 96.34 and 94.51. PromptBridge gets 95.73, 93.90, 95.12 and 95.12.",
+          "The authors' reading: under global drifting, PromptBridge consistently beats direct transfer, and the GPT-5 Optimizer is inconsistent.",
+          "Under local drifting, PromptBridge isn't always best when the coding or planning agent is switched, but it is always best for the debugging agent. That fits earlier findings that the debugging agent plays a central role in MapCoder's workflow.",
+          "Under global drifting, PromptBridge updates all four agents' prompts together, which may improve coherence among agents. The gains are not large, but the authors stress that the point is stable performance after switching models.",
+          "They say this is initial evidence that PromptBridge reduces degradation in multi-agent systems."
+        ]
+      },
+      {
+        "title": "Results: Table 3, TravelPlanner beyond coding",
+        "units": [
+          "They also test a non-coding domain. Table 3 shows TravelPlanner validation results in two-stage mode, with a ReAct agent and a Planner agent. The source is GPT-4o and the target is o3.",
+          "Columns are final pass rate, which is the primary metric, then commonsense-constraint pass rate in micro and macro form, hard-constraint pass rate in micro and macro form, and delivery rate. Micro and macro are two ways of averaging the constraint pass rates.",
+          "With the default prompt, final pass rate is 0.0 percent for GPT-4o and 1.67 percent for o3. Optimizing prompts for both agents on GPT-4o raises its final pass rate to 2.78 in the global case and 3.33 in the local case, where only the planner is optimized.",
+          "So optimizing the ReAct prompt slightly hurts in this case. Under global drifting, frozen direct transfer to o3 gets a final pass rate of 0.56, while PromptBridge gets 2.22.",
+          "PromptBridge also has the best delivery rate, 85.56, though direct transfer leads on some constraint columns, for example hard-constraint micro at 28.81 versus 18.81. Under local drifting of the planner, direct transfer gets 1.11 and PromptBridge 2.78.",
+          "Here PromptBridge also leads on commonsense micro at 67.85 and on hard-constraint micro and macro, at 38.33 and 30.00.",
+          "The authors conclude that PromptBridge improves consistently over direct transfer and beats the default prompts, even though its mapping was learned only from coding data. Sole-planning results are in the appendix."
+        ]
+      },
+      {
+        "title": "Results: Table 4, comparing calibration methods",
+        "units": [
+          "Next they evaluate the calibration step itself, comparing MAP-RPE with GEPA and MIPROv2 on the five coding benchmarks. Table 4 shows pass at one for o3 and o4-mini, plus an average column.",
+          "\"Frozen Prompt\" means GPT-4o's prompt applied unchanged, which also serves as a default prompt. For o3: the frozen prompt averages 63.50. MIPROv2 star averages 58.49, dragged down by 47.52 on MBPP. GEPA star averages 66.22 and has the best MBPP score, 83.79.",
+          "MAP-RPE averages 69.84, the highest, with 98.37 on HumanEval, 80.86 on MBPP, 36.67 on APPS, 74.53 on xCodeEval, and 58.79 on CodeContests. For o4-mini: frozen averages 65.11. MIPROv2 star averages 52.88 and falls apart on MBPP at 15.95, though it gets the best xCodeEval, 78.30.",
+          "GEPA star averages 69.18, the best average here, with top scores on HumanEval at 98.78 and CodeContests at 56.23. MAP-RPE averages 68.04, with the best MBPP at 79.60 and the best APPS at 39.33. The authors conclude that MAP-RPE tailors prompts well to model-specific behavior.",
+          "It is best overall on o3, and on o4-mini it is balanced, avoiding MIPROv2's instability and roughly matching GEPA's average. They see this as the foundation for reliable adaptation inside PromptBridge."
+        ]
+      },
+      {
+        "title": "Ablation: Table 5, in-context examples versus a learned mapping",
+        "units": [
+          "The first ablation compares three transfer strategies. One-shot in-context learning shows the single highest-scoring source–target pair as a demonstration. Few-shot in-context learning shows the top five pairs.",
+          "PromptBridge first distills systematic differences across the alignment tasks, then applies them. Table 5 has the same layout as Table 1, with the one-shot and few-shot rows in place of the other baselines. For o3, one-shot gets 89.63, 79.43, 33.11, 71.66 and 52.32.",
+          "Few-shot gets 87.40, 77.70, 36.89, 71.38 and 51.63. PromptBridge's 97.15, 80.44, 36.44, 74.84 and 56.36 win everywhere except APPS, where few-shot is slightly higher. For o4-mini, PromptBridge wins every column, though the margins are small.",
+          "For example, few-shot gets 80.52 on MBPP against PromptBridge's 80.60. For Llama, in-context learning is unstable. One-shot drops to 41.26 on HumanEval and 36.78 on MBPP, below direct transfer. Few-shot drops to 5.11 on APPS and 3.64 on CodeContests.",
+          "PromptBridge wins every column. The authors attribute the instability to the model copying superficial, task-specific patterns from the examples rather than learning a general transformation between models.",
+          "By summarizing the differences into an explicit transformation rule, PromptBridge captures stable, reusable adaptation patterns. They conclude that learning a high-level, model-level transformation is much more robust than relying on raw in-context examples."
+        ]
+      },
+      {
+        "title": "Ablation: Figure 6, number of calibration questions",
+        "units": [
+          "Figure 6 is a grouped bar chart of pass at one on HumanEval for three models: GPT-4o, Llama 3.1 70B Instruct, and o3. The y-axis runs from about 55 to 100.",
+          "Each group has five bars: the default prompt; Generation-Selection with 100 questions, a simple method that generates candidate prompts and picks the best; and MAP-RPE with 5, 20, and 50 calibration questions.",
+          "For GPT-4o, the bars are 91.1, 90.0, 88.0, 90.7 and 91.1, so nothing beats the default. For Llama, they are 68.7, 71.3, 79.1, 77.0 and 79.5. For o3, they are 92.1, 61.2, 92.7, 97.8 and 98.4.",
+          "The authors say MAP-RPE gets the highest accuracy across models: up to 79.5 on Llama against the 68.7 default, and 98.4 on o3.",
+          "They say performance improves steadily as the number of calibration questions grows, because more questions expose the optimizer to more reasoning and formatting patterns.",
+          "As the bars show, though, the trend isn't perfectly smooth: on Llama, five questions give 79.1 and twenty give 77.0. They also stress that MAP-RPE is sample-efficient, since five questions already give large gains on Llama and o3. Random Generation-Selection is unstable.",
+          "It collapses to 61.2 on o3 and only sometimes finds a good candidate. MAP-RPE stays strong, which the authors credit to reflective, metric-guided calibration rather than heuristic search."
+        ]
+      },
+      {
+        "title": "Conclusions and future work",
+        "units": [
+          "The authors investigated an overlooked problem, prompt transfer under model drifting: prompts tuned for one model degrade when reused on another.",
+          "They formalized the problem with empirical analysis and introduced PromptBridge, which evolves task- and model-specific prompts and learns a cross-model mapping that translates prompts for unseen tasks when models are switched.",
+          "Across single-agent and multi-agent settings, they report consistent gains, and they argue that efficient prompt transfer matters for sustainable development.",
+          "They suggest treating prompts as migratable artifacts rather than static instructions, as a practical way to keep performance as model ecosystems change. For future work, they name three directions.",
+          "First, extend the study to more model families, such as Mistral and DeepSeek, and to variants aligned in different ways, such as with supervised fine-tuning, DPO, or GRPO, to see how alignment methods reshape prompt patterns.",
+          "Second, study behavioral and stylistic drift: beyond accuracy, models differ in style, verbosity, structure, and safety behavior, as between GPT-4o and GPT-5, and they want to measure how that affects prompt robustness.",
+          "Third, build community benchmarks and standardized corpora for evaluating how portable prompts are across families, scales, and alignment settings."
+        ]
+      },
+      {
+        "title": "Appendix: drifting within model families",
+        "units": [
+          "The appendix holds preliminary analyses, experimental details, extra results, discussion, and prompt templates. Several of its results back up claims in the main text, so they are covered here briefly.",
+          "For Figure 1, each model's optimal prompt came from MAP-RPE with 50 calibration questions, averaged over three runs. Figure 7 extends the drift analysis to models within the same family at different scales.",
+          "It has two four-by-four grids, rows as source and columns as target, over Llama 3.1 8B Instruct, Llama 3.1 70B Instruct, Qwen3 8B, and Qwen3 32B. On xCodeEval, the diagonal values are 7.55, 19.81, 28.30 and 23.58. Some off-diagonal cells drop sharply.",
+          "The 70B Llama prompt run on 8B Llama gives 2.83, and the Qwen 32B prompt on Qwen 8B gives 16.04 against 28.30. The pattern isn't perfect, though. In the Llama 8B column, the Qwen 32B prompt scores 8.49, slightly above Llama 8B's own 7.55.",
+          "On HumanEval, the diagonal is 60.17, 79.47, 71.34 and 75.0, and off-diagonal values are generally lower. For example, the Llama 70B prompt on Llama 8B gives 54.18.",
+          "The authors say drops can reach 50 to 70 percent relative loss on xCodeEval, and that even closely related models don't share a stable prompt optimum.",
+          "They also note that default human-designed prompts in multi-agent systems, meant to be universal, are rarely optimal for any specific model, so drift happens there too."
+        ]
+      },
+      {
+        "title": "Appendix: is transfer feasible?",
+        "units": [
+          "Section A.2 asks whether the edits needed to turn a source-optimal prompt into a target-optimal one are consistent across tasks.",
+          "For a fixed source and target pair, they embed each task's target-optimal and source-optimal prompts with a small sentence-embedding model and take the difference. They call this the semantic delta: the direction the prompt moves from source to target.",
+          "Then they compute cosine similarity between these deltas for every pair of tasks. Cosine similarity is one when two directions match exactly and zero when they are unrelated. Figure 8 shows two five-by-five heatmaps over APPS, CodeContests, HumanEval, MBPP and xCodeEval.",
+          "In panel (a), GPT-4o to Llama 3.1 70B, the off-diagonal similarities range from 0.61, between APPS and HumanEval, to 0.85, between CodeContests and MBPP. In panel (b), GPT-4o to o3, they range from 0.68 to 0.85. All values are clearly positive.",
+          "The authors take this as evidence of a shared, transferable pattern across tasks. They add that embedding similarity alone doesn't prove functional equivalence, which is why they also test actual performance."
+        ]
+      },
+      {
+        "title": "Appendix: setup details",
+        "units": [
+          "The baselines are described more fully. The GPT-5 Optimizer is given a zero-shot instruction to make the original prompt more concise, clear and effective for the named target model.",
+          "MIPROv2 uses Bayesian optimization with a tree-structured Parzen estimator and a text-similarity metric. The Generation-Selection baseline has GPT-5 produce candidate prompts and picks the ones whose outputs are most similar to the source model's outputs.",
+          "Table 6 lists the datasets. The alignment tasks are 30 subtasks sampled from the synthetic code-generation set, with 100 question–answer pairs each, plus 24 CodeContests training tasks chosen by difficulty, for 54 alignment tasks in total.",
+          "The unseen test sets have these sizes: HumanEval 164, MBPP 397, APPS 150, xCodeEval 106, CodeContests 156, SWE-bench Verified 500, Terminal-Bench 80, and TravelPlanner validation 180. For calibration, the behavioral score ranges from zero to one.",
+          "It is a weighted sum of four checks: syntax validity with weight 0.35, a correctly defined entry-point function with weight 0.35, absence of risky patterns like exec, eval, or file-system calls with weight 0.20, and absence of undesirable patterns like debug prints or hardcoded constants with weight 0.10.",
+          "Lambda, the performance weight in the combined score, is set to 0.8. The other settings are 20 calibration questions, 20 global iterations, 10 local steps per question, a prompt archive of 1,000, and 3 islands.",
+          "The exploitation ratio is 0.7, the exploration ratio 0.2, and the elite ratio 0.1, with migration every 50 iterations at a rate of 0.1. GPT-5 is the reflection model. On alignment tasks the metric is text similarity to the reference answer.",
+          "On unseen benchmarks it is functional correctness from execution. In MapCoder, the number of retrieved similar problems and the number of plans generated are both set to five. TravelPlanner uses GPT-5 to parse outputs, plus guard functions for robustness."
+        ]
+      },
+      {
+        "title": "Appendix: more coding results, Table 7",
+        "units": [
+          "Table 7 extends Table 1 to three more targets: Qwen3 32B, Llama 3.1 8B Instruct, and Gemma 3 27B, with an average column. The source GPT-4o averages 45.08. For Qwen3 32B, the averages are 37.61 for direct transfer, 38.91 for the GPT-5 Optimizer, and 40.61 for PromptBridge.",
+          "For Llama 8B, they are 23.51, 30.24 and 29.83, so the GPT-5 Optimizer is slightly ahead, though PromptBridge beats direct transfer by a wide margin. For Gemma, they are 44.13, 44.84 and 45.01, so PromptBridge is narrowly best.",
+          "The authors conclude PromptBridge keeps or improves performance relative to direct transfer across model families."
+        ]
+      },
+      {
+        "title": "Appendix: agent benchmarks, Table 8, Figure 9, and Table 9",
+        "units": [
+          "Table 8 restates the SWE-Bench numbers with original-prompt baselines. With o4-mini as source, the original prompt scores 38.60 and the optimized one 42.20. For o3, the original prompt scores 32.00, direct transfer 33.40, and PromptBridge 46.00, a 27.39 percent relative gain.",
+          "For Llama 3.1 70B, the original scores 6.60, direct transfer 7.60, and PromptBridge 8.80, a 15.79 percent gain. Relative gain is defined as PromptBridge accuracy minus direct accuracy, divided by direct accuracy.",
+          "Figure 9 is a small bar chart for Terminal-Bench, with o3 as the source at 36.25 percent, transferring the default prompt. For GPT-4o, direct transfer scores 15.00 and PromptBridge 18.75. For Llama 3.1 70B, they score 6.25 and 8.75. Those are relative gains of 25 and 40 percent.",
+          "This shows PromptBridge also improves default, non-model-specific prompts. Table 9 shows TravelPlanner in sole-planning mode, with GPT-4o as source and o3 and Llama 3.1 70B as targets. The columns are the same as Table 3.",
+          "Default-prompt final pass rates are 2.77 for GPT-4o, 1.67 for o3, and 0.56 for Llama. For o3, frozen direct transfer gets 3.33 and PromptBridge 7.22. PromptBridge also leads every other column, including a 100 percent delivery rate and a commonsense micro rate of 84.10.",
+          "For Llama, direct transfer gets 1.67 and PromptBridge 3.33, though direct transfer leads on hard-constraint rates and delivery. The authors note that gains are larger here than in two-stage mode, likely because the planner directly drives the core reasoning."
+        ]
+      },
+      {
+        "title": "Appendix: consistency across runs, Figures 10 and 11",
+        "units": [
+          "To check stability, the authors run PromptBridge five times with identical settings. They compare the outputs pairwise with two measures: BERTScore F1, which compares token-level contextual embeddings, and Sentence-BERT cosine similarity, which compares whole-text embeddings.",
+          "They also report the average of the two. Figure 10 shows five-by-five heatmaps of the learned transfer mappings, with one row of three panels for GPT-4o to o3 and one for GPT-4o to Llama 70B.",
+          "Off-diagonal BERTScores sit around 0.87 to 0.89, Sentence-BERT values range from about 0.88 to 0.97, and the averages are mostly 0.88 to 0.93. The authors report an average consistency of about 0.87 for o3 and about 0.89 for Llama.",
+          "However, as printed, the o3 and Llama panels show identical numbers, so that difference can't be read from the figure itself. Figure 11 does the same for the final optimized prompts.",
+          "BERTScore stays around 0.87 to 0.89, but Sentence-BERT varies more, from 0.68 to 0.89, and the averaged values range from 0.78 to 0.89. The authors describe the o3 case as averaging about 0.82 and the Llama case as varying more widely.",
+          "Again, the two panels as printed carry the same values. Their conclusion is that the prompts aren't identical across runs but are semantically coherent, suggesting PromptBridge converges to functionally equivalent solutions rather than fitting sampling noise."
+        ]
+      },
+      {
+        "title": "Appendix: which models to use as extractor and adapter, Table 10",
+        "units": [
+          "Table 10 varies the Mapping Extractor and Adapter Model, with GPT-4o as source and Llama 3.1 70B as target. It reports HumanEval, xCodeEval, and their average. Direct transfer averages 45.04. GPT-5 as both extractor and adapter is best, averaging 52.21, with 79.88 and 24.53.",
+          "GPT-4o as extractor with GPT-5 as adapter averages 50.21. GPT-4o for both averages 48.02. Qwen3 32B as extractor with GPT-5 as adapter averages 50.18, but Qwen for both drops to 36.93, with HumanEval falling to 51.22.",
+          "Llama 70B as extractor with GPT-5 as adapter averages 51.40 and has the single best HumanEval score, 81.10. Llama for both averages 47.82. The authors conclude the strongest model works best in both roles.",
+          "A weaker model that is neither source nor target, like Qwen here, hurts most. Using the target model itself as extractor works fairly well, perhaps because it naturally matches the target's prompt distribution.",
+          "With the extractor held fixed, a GPT-5 adapter always beats a weaker adapter, so a powerful adapter matters for producing the final prompt."
+        ]
+      },
+      {
+        "title": "Appendix: discussion, limitations, and templates",
+        "units": [
+          "In the discussion, the authors contrast their approach with MAPO, which needs dataset construction, supervised fine-tuning, and reinforcement learning, while PromptBridge is training-free and lightweight.",
+          "They list three real-world migration scenarios: upgrading to a more powerful model, moving to a lighter model to cut costs, and moving to an open-source model for control and privacy.",
+          "In each, the transferred prompt should keep target performance comparable to the source, and the method should stay cheap as the number of models and tasks grows. They note three limitations.",
+          "The transfer effects are learned from standard tasks and model families, so coverage may shrink for niche domains or fast-changing model APIs. Prompt evolution costs nontrivial compute. And PromptBridge optimizes only instructions, not few-shot examples.",
+          "The final appendix section prints the full prompt templates: the Mapping Extractor and Adapter prompts, the optimized prompts PromptBridge produced for the coding, MapCoder, SWE-Bench, Terminal-Bench and TravelPlanner settings, and the prompts produced by the baseline methods for comparison."
+        ]
+      }
+    ],
+    "position": {
+      "section": 0,
+      "unit": 0
+    },
+    "error": null,
+    "finished": 1797518402.6580741
+  },
+  "voice": "af_bella",
+  "audioMap": {
+    "fd4e678ba3c0a35774b1efc2fa866608e44c2972": "./audio/fd4e678ba3c0a35774b1efc2fa866608e44c2972.m4a",
+    "43ee8e83e7b46529588c5d1f8af796fca4968e0b": "./audio/43ee8e83e7b46529588c5d1f8af796fca4968e0b.m4a",
+    "1d22a169dfeda64e6cf714cab2f682874ffbed86": "./audio/1d22a169dfeda64e6cf714cab2f682874ffbed86.m4a",
+    "4e48f1ef90b7867fca45ddc46041792c16ad7939": "./audio/4e48f1ef90b7867fca45ddc46041792c16ad7939.m4a",
+    "9ba968318680ac17ca19aab1c013417a9ff4ef77": "./audio/9ba968318680ac17ca19aab1c013417a9ff4ef77.m4a",
+    "16d6ce373897f3db308c80d8f38817ead5db3da6": "./audio/16d6ce373897f3db308c80d8f38817ead5db3da6.m4a",
+    "386021f1b7809ad9daef03132ebc9f9e9e080635": "./audio/386021f1b7809ad9daef03132ebc9f9e9e080635.m4a",
+    "69c0d8340070b4cfa14edae4ec2c956ef2fe3d47": "./audio/69c0d8340070b4cfa14edae4ec2c956ef2fe3d47.m4a",
+    "26a260e40475da8c66dd38a9c741b533b8ebd231": "./audio/26a260e40475da8c66dd38a9c741b533b8ebd231.m4a",
+    "1b0cbe9f6fba27a30dc8baf0ebb1b3248ac6c00e": "./audio/1b0cbe9f6fba27a30dc8baf0ebb1b3248ac6c00e.m4a",
+    "2a093f73176f119902d5f78c4956f197f4472989": "./audio/2a093f73176f119902d5f78c4956f197f4472989.m4a",
+    "488bb4792802738dedcbd3f44242a352bfb1a4d4": "./audio/488bb4792802738dedcbd3f44242a352bfb1a4d4.m4a",
+    "03fcbee538d9f6579f1c13610ecc6a13a87c7df5": "./audio/03fcbee538d9f6579f1c13610ecc6a13a87c7df5.m4a",
+    "59dc023fbd508320ad57f925bb35f5c7d10e2f9b": "./audio/59dc023fbd508320ad57f925bb35f5c7d10e2f9b.m4a",
+    "4fd2f710139da4ad20cdac9987ae9f831a8f31a6": "./audio/4fd2f710139da4ad20cdac9987ae9f831a8f31a6.m4a",
+    "80d5e9493582a305f1dd81f0c83710b05c58171d": "./audio/80d5e9493582a305f1dd81f0c83710b05c58171d.m4a",
+    "d73729b914a3baf908834e311b90342d17101c69": "./audio/d73729b914a3baf908834e311b90342d17101c69.m4a",
+    "8dcbadebd8f7fa81dc2ee0676f4d3a3be5239ec0": "./audio/8dcbadebd8f7fa81dc2ee0676f4d3a3be5239ec0.m4a",
+    "eb41cb0d1fd45afbb6e4f4eae4ed7a25f147d3be": "./audio/eb41cb0d1fd45afbb6e4f4eae4ed7a25f147d3be.m4a",
+    "0fd273a0d81635100057a47701ce23bd28e2ca69": "./audio/0fd273a0d81635100057a47701ce23bd28e2ca69.m4a",
+    "1c4147607dd3a2a61718eccca41d0f74043b9fac": "./audio/1c4147607dd3a2a61718eccca41d0f74043b9fac.m4a",
+    "36289b50aa03ed9aad89aaae43bba1b71b53cabc": "./audio/36289b50aa03ed9aad89aaae43bba1b71b53cabc.m4a",
+    "1c293931734bb44feb2690fba2dd64040a1fca89": "./audio/1c293931734bb44feb2690fba2dd64040a1fca89.m4a",
+    "19c5e1ac667857aa9ae83b3c9268f957a611dcc5": "./audio/19c5e1ac667857aa9ae83b3c9268f957a611dcc5.m4a"
+  },
+  "sampleQA": [
+    {
+      "q": "What problem does PromptBridge solve?",
+      "keywords": [
+        "problem",
+        "solve",
+        "why",
+        "purpose",
+        "goal"
+      ],
+      "a": "Prompts carefully tuned for one LLM often lose accuracy when moved to a newer or cheaper model. PromptBridge automates cross-model prompt transfer without needing labeled data from the target model—using an iterative calibration loop and a lightweight bridge model to translate prompts across architectures."
+    },
+    {
+      "q": "How does the cross-model transfer work?",
+      "keywords": [
+        "how",
+        "transfer",
+        "method",
+        "bridge",
+        "calibrat",
+        "work"
+      ],
+      "a": "It runs in two stages: first, an iterative calibration phase builds aligned source-to-target prompt pairs that preserve task performance; second, a small bridge model learns that mapping so new prompts can be transferred in a single pass with much lower compute than re-optimizing from scratch."
+    },
+    {
+      "q": "What does Paper Reader do locally?",
+      "keywords": [
+        "reader",
+        "local",
+        "voice",
+        "audio",
+        "doc",
+        "pdf",
+        "feature"
+      ],
+      "a": "Locally, Paper Reader accepts any PDF, research paper, or technical document, rewrites dense prose and figures into natural spoken narration, caches local neural TTS voices, and supports hands-free spoken Q&A with a wake phrase and double-clap stop. This browser demo plays real pre-rendered neural voice clips for the opening sections."
+    }
+  ]
+}

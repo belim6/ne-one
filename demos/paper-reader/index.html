@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paper Reader — Voice Document Reader (Interactive Demo)</title>
+<style>
+  :root {
+    --bg: #14120f; --panel: #1d1a16; --line: #34302a; --text: #ece6da; --dim: #9a9285;
+    --accent: #e8a95b; --accent-ink: #1b1409; --ok: #8fc48a; --bad: #e57d6f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 17px/1.5 ui-sans-serif, -apple-system, "SF Pro Text", system-ui, sans-serif; }
+  button, select, input { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 1px solid var(--line); background: var(--panel); border-radius: 14px; padding: 10px 16px; }
+  button:hover { border-color: var(--dim); }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  .hidden { display: none !important; }
+  #app { max-width: 760px; margin: 0 auto; padding: 0 16px; height: 100%; display: flex; flex-direction: column; }
+
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 0; }
+  header h1 { font-size: 18px; margin: 0; flex: 1; letter-spacing: .01em; }
+  .chip { font-size: 13px; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--dim); }
+  .chip.ok { color: var(--ok); } .chip.bad { color: var(--bad); border-color: var(--bad); }
+
+  #banner { border: 1px solid var(--bad); color: var(--text); background: #2a1a17; padding: 12px 14px; border-radius: 12px; margin-bottom: 12px; font-size: 15px; }
+  #banner code { background: #0003; padding: 1px 6px; border-radius: 6px; }
+
+  /* home */
+  #drop { border: 2px dashed var(--line); border-radius: 18px; padding: 44px 16px; text-align: center; color: var(--dim); }
+  #drop.over { border-color: var(--accent); color: var(--text); }
+  #drop strong { color: var(--text); display: block; font-size: 20px; margin-bottom: 6px; }
+  #library { margin-top: 22px; display: grid; gap: 8px; }
+  .item { display: flex; align-items: center; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); cursor: pointer; }
+  .item:hover { border-color: var(--dim); }
+  .item .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item .meta { color: var(--dim); font-size: 14px; }
+  .item .del { padding: 4px 10px; border-radius: 10px; color: var(--dim); }
+
+  /* reader */
+  #reader { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  #sectionTitle { color: var(--accent); font-size: 14px; letter-spacing: .08em; text-transform: uppercase; margin: 4px 0 10px; }
+  #textpane { flex: 1; overflow-y: auto; padding: 4px 2px 24px; font: 21px/1.65 ui-serif, "New York", Georgia, serif; scroll-behavior: smooth; }
+  #textpane span.u { color: var(--dim); transition: color .2s; cursor: pointer; }
+  #textpane span.u.now { color: var(--text); background: #e8a95b1c; border-radius: 6px; box-shadow: 0 0 0 4px #e8a95b1c; }
+  #textpane .wait { color: var(--dim); font-style: italic; font: 16px ui-sans-serif, system-ui; }
+  #answerBox { border: 1px solid var(--accent); border-radius: 14px; padding: 12px 14px; margin: 8px 0; background: #e8a95b12; font: 18px/1.55 ui-serif, Georgia, serif; }
+  #answerBox .who { font: 13px ui-sans-serif, system-ui; color: var(--accent); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
+  #answerBox .q { font: 15px ui-sans-serif, system-ui; color: var(--dim); margin-bottom: 6px; }
+
+  #controls { padding: 10px 0 max(14px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--bg); }
+  #progress { height: 4px; background: var(--line); border-radius: 4px; margin-bottom: 12px; overflow: hidden; }
+  #progress div { height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+  .row { display: flex; gap: 10px; align-items: stretch; justify-content: center; }
+  .row + .row { margin-top: 10px; }
+  .big { min-width: 0; flex: 0 0 56px; height: 68px; font-size: 24px; border-radius: 20px; padding: 0; }
+  #play { flex: 1.3; max-width: 200px; font-size: 28px; }
+  #ask { flex: 2 1 0; font-size: 20px; padding: 0 8px; }
+  #ask.listening { background: var(--bad); border-color: var(--bad); color: #190b08; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 50% { opacity: .7; } }
+  #heard { text-align: center; font-size: 13px; color: var(--dim); min-height: 18px; margin: -4px 0 8px; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #clapInfo { text-align: center; font-size: 13px; color: var(--accent); min-height: 18px; margin: -4px 0 8px; }
+  #hf.on { border-color: var(--ok); color: var(--ok); }
+  #hf.heard { background: var(--ok); color: #0c1a0b; }
+  #state { text-align: center; color: var(--dim); font-size: 14px; min-height: 22px; margin-bottom: 8px; }
+  .row.small { flex-wrap: wrap; }
+  #askForm { display: flex; gap: 8px; flex: 1 1 100%; }
+  #askForm input { flex: 1; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .small select, select { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+  #toc { position: fixed; inset: 0; background: #000a; display: flex; align-items: flex-end; justify-content: center; z-index: 5; }
+  #toc .sheet { background: var(--panel); border-radius: 20px 20px 0 0; width: 100%; max-width: 760px; max-height: 75vh; overflow-y: auto; padding: 12px 16px 24px; }
+  #toc .sheet button { display: block; width: 100%; text-align: left; margin: 6px 0; }
+  #toc .sheet button.cur { border-color: var(--accent); }
+</style>
+</head>
+<body>
+<style id="neone-demo-ribbon-style">
+  .neone-demo-bar {
+    position: sticky; top: 0; z-index: 99999;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 7px 14px;
+    background: #141716; color: #eceae4;
+    border-bottom: 1px solid rgba(255,255,255,0.14);
+    font: 500 12px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  .neone-demo-bar a.neone-back {
+    color: #9de0b5; text-decoration: none; font-weight: 600; white-space: nowrap;
+  }
+  .neone-demo-bar a.neone-back:hover { text-decoration: underline; }
+  .neone-demo-bar .neone-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 2px 8px; border-radius: 999px;
+    background: rgba(157,224,181,0.14); color: #9de0b5;
+    border: 1px solid rgba(157,224,181,0.35);
+    font-size: 11px; font-weight: 600;
+  }
+  .neone-demo-bar .neone-meta { color: #b7b5ae; font-size: 11.5px; }
+  .neone-demo-bar .neone-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .neone-demo-bar .neone-extra { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .neone-demo-chip {
+    background: rgba(255,255,255,0.08); color: #eceae4;
+    border: 1px solid rgba(255,255,255,0.2); border-radius: 999px;
+    padding: 3px 9px; font-size: 11px; cursor: pointer;
+  }
+  .neone-demo-chip:hover { background: rgba(157,224,181,0.2); border-color: #9de0b5; }
+</style>
+<div class="neone-demo-bar" role="banner" aria-label="NE·ONE Public Showcase Demo Bar">
+  <div class="neone-left">
+    <a class="neone-back" href="../../">← Back to NE·ONE Showcase</a>
+    <span class="neone-badge">Paper Reader</span>
+    <span class="neone-meta">Interactive Audio Demo · Reads any PDF/document aloud (24 real neural voice clips bundled; browser voice fallback beyond)</span>
+  </div>
+  <div class="neone-extra"><button type="button" class="neone-demo-chip" data-demo-ask="What problem does PromptBridge solve?">Ask: What problem does PromptBridge solve?</button><button type="button" class="neone-demo-chip" data-demo-ask="How does the cross-model transfer work?">Ask: How does the cross-model transfer work?</button><button type="button" class="neone-demo-chip" data-demo-ask="What does Paper Reader do locally?">Ask: What does Paper Reader do locally?</button></div>
+</div>
+<script src="./demo-shim.js"></script>
+<div id="app">
+  <header>
+    <button id="homeBtn" class="hidden" aria-label="Back to library">←</button>
+    <h1>Paper Reader</h1>
+    <span id="chipVoice" class="chip">voice…</span>
+    <span id="chipClaude" class="chip">claude…</span>
+  </header>
+  <div id="banner" class="hidden"></div>
+
+  <main id="home">
+    <label id="drop">
+      <strong>Drop a paper PDF here</strong>
+      or click to choose one. Opus reads it, figures and tables included, then reads it to you.
+      <input id="file" type="file" accept="application/pdf" hidden>
+    </label>
+    <div id="library"></div>
+  </main>
+
+  <section id="reader" class="hidden">
+    <div id="sectionTitle"></div>
+    <div id="textpane" tabindex="0"></div>
+    <div id="controls">
+      <div id="progress"><div></div></div>
+      <div id="state"></div>
+      <div id="heard" class="hidden"></div>
+      <div id="clapInfo" class="hidden"></div>
+      <div class="row">
+        <button class="big" id="prevSec" aria-label="Previous section">⏮</button>
+        <button class="big primary" id="play" aria-label="Play or pause">▶</button>
+        <button class="big" id="nextSec" aria-label="Next section">⏭</button>
+        <button class="big" id="ask" aria-label="Ask a question">🎤 Ask</button>
+      </div>
+      <div class="row"><button id="hf" style="flex:1" aria-pressed="false">🎧 Hands-free: off</button></div>
+      <div class="row small" id="clapRow">
+        <select id="clapMode" aria-label="Clap to stop" style="flex:2"><option value="double">👏👏 Double clap stops</option><option value="single">👏 Single clap stops</option><option value="off">No clap</option></select>
+        <select id="clapSens" aria-label="Clap sensitivity" style="flex:1"><option value="high">Sensitive (headphones)</option><option value="med" selected>Normal</option><option value="low">Hard claps only</option></select>
+      </div>
+      <div class="row small">
+        <form id="askForm"><input id="askText" placeholder="…or type a question" autocomplete="off"><button>Send</button></form>
+        <select id="rate" aria-label="Speed"><option>0.9</option><option selected>1</option><option>1.15</option><option>1.3</option><option>1.5</option><option>1.75</option></select>
+        <select id="voice" aria-label="Voice" style="flex:1"></select>
+        <button id="tocBtn" aria-label="Sections">☰</button>
+      </div>
+    </div>
+  </section>
+</div>
+<div id="toc" class="hidden"><div class="sheet"></div></div>
+<audio id="audio" preload="auto"></audio>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const audio = $('#audio');
+let paper = null, pos = { s: 0, u: 0 }, playing = false, gen = 0, pollTimer = null;
+let answerUnits = null, askBusy = false, listening = false, recog = null;
+const ttsCache = new Map();
+const store = { get: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+
+const api = async (url, opts) => {
+  const r = await fetch(url, opts);
+  if (!r.ok) { let m = r.statusText; try { m = (await r.json()).detail || m; } catch {} throw new Error(m); }
+  return r;
+};
+const json = (body) => ({ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+
+/* ---------- status ---------- */
+async function refreshStatus() {
+  try {
+    const st = await (await api('/api/status')).json();
+    const v = $('#chipVoice'); v.textContent = st.tts.state === 'ready' ? 'voice ready' : st.tts.state === 'loading' ? 'voice loading…' : 'voice error';
+    v.className = 'chip ' + (st.tts.state === 'ready' ? 'ok' : st.tts.state === 'error' ? 'bad' : '');
+    const c = $('#chipClaude'); c.textContent = st.claude.loggedIn ? st.model : 'Claude not logged in'; c.className = 'chip ' + (st.claude.loggedIn ? 'ok' : 'bad');
+    const b = $('#banner');
+    if (!st.claude.loggedIn) { b.innerHTML = 'The <code>claude</code> CLI is not signed in, so Opus cannot run on your subscription. In a terminal run <code>claude auth login</code>, then reload.'; b.classList.remove('hidden'); }
+    else if (st.tts.state === 'error') { b.textContent = 'Voice failed to load: ' + st.tts.error; b.classList.remove('hidden'); }
+    else b.classList.add('hidden');
+    const sel = $('#voice'); if (!sel.options.length) { st.voices.forEach((x) => sel.add(new Option(x.replace('_', ' '), x))); sel.value = store.get('voice', st.voices[0]); }
+    if (st.tts.state === 'loading') setTimeout(refreshStatus, 2500);
+  } catch { setTimeout(refreshStatus, 3000); }
+}
+
+/* ---------- library ---------- */
+async function loadLibrary() {
+  const items = await (await api('/api/papers')).json();
+  const lib = $('#library'); lib.innerHTML = '';
+  for (const p of items) {
+    const el = document.createElement('div'); el.className = 'item';
+    const label = p.state === 'narrating' ? 'preparing…' : p.state === 'error' ? 'failed' : `${p.sections} sections`;
+    el.innerHTML = `<div class="name"></div><div class="meta">${label}</div><button class="del" title="Delete" aria-label="Delete">✕</button>`;
+    el.querySelector('.name').textContent = p.name;
+    el.onclick = () => openPaper(p.id);
+    el.querySelector('.del').onclick = async (e) => { e.stopPropagation(); if (confirm(`Delete “${p.name}”?`)) { await api('/api/papers/' + p.id, { method: 'DELETE' }); loadLibrary(); } };
+    lib.append(el);
+  }
+}
+async function upload(file) {
+  if (!file) return;
+  const fd = new FormData(); fd.append('file', file);
+  try { const { id } = await (await api('/api/papers', { method: 'POST', body: fd })).json(); openPaper(id); }
+  catch (e) { alert(e.message); }
+}
+$('#file').onchange = (e) => upload(e.target.files[0]);
+const drop = $('#drop');
+drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('over'); upload(e.dataTransfer.files[0]); };
+
+/* ---------- opening a paper ---------- */
+async function openPaper(id) {
+  stopAll();
+  paper = await (await api('/api/papers/' + id)).json();
+  pos = { s: Math.min(paper.position?.section ?? 0, Math.max(0, paper.sections.length - 1)), u: paper.position?.unit ?? 0 };
+  $('#home').classList.add('hidden'); $('#reader').classList.remove('hidden'); $('#homeBtn').classList.remove('hidden');
+  history.replaceState(null, '', '#' + id);
+  render(); poll();
+  const first = unitAt(pos); if (first) { ttsUrl(first).catch(() => {}); } // warm the first sentence so ▶ starts sooner
+}
+function goHome() { stopAll(); clearTimeout(pollTimer); paper = null; history.replaceState(null, '', '#'); $('#reader').classList.add('hidden'); $('#home').classList.remove('hidden'); $('#homeBtn').classList.add('hidden'); loadLibrary(); }
+$('#homeBtn').onclick = goHome;
+
+function poll() {
+  clearTimeout(pollTimer);
+  if (!paper || paper.state !== 'narrating') return;
+  pollTimer = setTimeout(async () => {
+    try { const p = await (await api('/api/papers/' + paper.id)).json(); const grew = p.sections.length !== paper.sections.length; paper = { ...p, position: paper.position }; if (grew || p.state !== 'narrating') render(); else setStateLine(); } catch {}
+    poll();
+  }, 2500);
+}
+
+/* ---------- rendering ---------- */
+const unitAt = (p) => paper?.sections[p.s]?.units[p.u];
+function render() {
+  if (!paper) return;
+  const sec = paper.sections[pos.s];
+  $('#sectionTitle').textContent = sec ? `${pos.s + 1}/${paper.sections.length} · ${sec.title}` : (paper.name);
+  const pane = $('#textpane'); const keepAnswer = $('#answerBox'); pane.innerHTML = '';
+  if (keepAnswer) pane.append(keepAnswer);
+  if (!sec) {
+    const d = document.createElement('div'); d.className = 'wait';
+    d.textContent = paper.state === 'error' ? 'Could not prepare this paper: ' + (paper.error || 'unknown error') : 'Opus is reading the paper and writing the narration. The first section appears here in a minute or two; you can start listening as soon as it does.';
+    pane.append(d);
+    if (paper.state === 'error') { const b = document.createElement('button'); b.textContent = 'Try again'; b.onclick = async () => { await api(`/api/papers/${paper.id}/retry`, { method: 'POST' }); paper.state = 'narrating'; paper.sections = []; render(); poll(); }; pane.append(b); }
+  } else {
+    sec.units.forEach((t, i) => { const s = document.createElement('span'); s.className = 'u' + (i === pos.u ? ' now' : ''); s.textContent = t + ' '; s.onclick = () => { pos.u = i; resumeAt = null; savePos(); playing ? start(true) : render(); }; s.dataset.i = i; pane.append(s); });
+  }
+  const now = pane.querySelector('.now'); if (now) now.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  const total = paper.sections.reduce((n, s) => n + s.units.length, 0) || 1;
+  const done = paper.sections.slice(0, pos.s).reduce((n, s) => n + s.units.length, 0) + pos.u;
+  $('#progress div').style.width = (100 * done / total) + '%';
+  $('#play').textContent = playing ? '⏸' : '▶';
+  setStateLine();
+}
+function setStateLine(msg) {
+  const el = $('#state');
+  if (msg) { el.textContent = msg; return; }
+  if (!paper) return;
+  if (paper.state === 'narrating') el.textContent = `Opus is still preparing the paper (${paper.sections.length} section${paper.sections.length === 1 ? '' : 's'} ready)…`;
+  else if (paper.state === 'error' && paper.error) el.textContent = paper.error;
+  else el.textContent = playing ? '' : 'Paused';
+}
+function savePos() { if (paper) { paper.position = { section: pos.s, unit: pos.u }; api(`/api/papers/${paper.id}/position`, json({ section: pos.s, unit: pos.u })).catch(() => {}); } }
+
+/* ---------- audio ---------- */
+const ttsAborts = new Set();
+function cancelPrefetch() { ttsAborts.forEach((c) => c.abort()); ttsAborts.clear(); }
+function ttsUrl(text) {
+  const voice = $('#voice').value, key = voice + '|' + text;
+  if (!ttsCache.has(key)) {
+    const ctl = new AbortController(); ttsAborts.add(ctl);
+    const p = api('/api/tts', { ...json({ text, voice }), signal: ctl.signal }).then((r) => r.blob()).then((b) => URL.createObjectURL(b));
+    p.then(() => ttsAborts.delete(ctl), () => { ttsAborts.delete(ctl); ttsCache.delete(key); });
+    ttsCache.set(key, p);
+    if (ttsCache.size > 40) { const k = ttsCache.keys().next().value; ttsCache.get(k).then(URL.revokeObjectURL).catch(() => {}); ttsCache.delete(k); }
+  }
+  return ttsCache.get(key);
+}
+// Safari/Chrome only allow audio.play() that follows a tap. Playing a silent clip on this element inside the tap unlocks it for later programmatic plays.
+const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+let unlocked = false;
+function unlockAudio() { if (unlocked || !audio.paused) return; unlocked = true; audio.src = SILENT; audio.play().catch(() => { unlocked = false; }); }
+// after a reload the page has no user activation; the first tap anywhere re-arms audio so voice commands can start playback
+addEventListener('pointerdown', () => unlockAudio(), { once: true });
+class Blocked extends Error {}
+// One player, many short-lived loops. Rules that keep rapid pause/start from wedging it:
+//  - a loop only touches the audio element while gen === its own token (checked again after every await);
+//  - the stale-loop watcher never pauses or rewires the element (whoever bumped gen already did that);
+//  - each call registers and removes only its own listeners.
+function playBlob(url, myGen, startAt = 0) {
+  return new Promise((resolve, reject) => {
+    if (gen !== myGen) return resolve();
+    let finished = false;
+    const finish = (err) => { if (finished) return; finished = true; clearInterval(watch); audio.removeEventListener('ended', onEnd); audio.removeEventListener('error', onEnd); err ? reject(err) : resolve(); };
+    const onEnd = () => finish();
+    const watch = setInterval(() => { if (gen !== myGen) finish(); }, 80);
+    audio.addEventListener('ended', onEnd); audio.addEventListener('error', onEnd);
+    audio.src = url; audio.playbackRate = parseFloat($('#rate').value) || 1;
+    if (startAt > 0) audio.addEventListener('loadedmetadata', () => { if (gen === myGen) try { audio.currentTime = startAt; } catch {} }, { once: true });
+    audio.play().catch((e) => { if (e.name === 'NotAllowedError') finish(new Blocked()); else if (e.name !== 'AbortError') finish(); });   // AbortError = superseded; the watcher ends it
+  });
+}
+async function speakAll(units, myGen) {
+  for (let i = 0; i < units.length && gen === myGen; i++) {
+    units.slice(i + 1, i + 3).forEach(ttsUrl);
+    try { const url = await ttsUrl(units[i]); if (gen !== myGen) return; await playBlob(url, myGen); } catch (e) { if (e instanceof Blocked) { if (gen === myGen) setStateLine('Your browser blocked audio. Press ▶ to allow it.'); return; } if (gen === myGen) { setStateLine('Voice error: ' + e.message); await new Promise((r) => setTimeout(r, 2500)); i--; } }
+  }
+}
+
+async function readLoop(myGen) {
+  while (gen === myGen && playing) {
+    const sec = paper.sections[pos.s];
+    if (!sec) { if (paper.state !== 'narrating') { playing = false; break; } setStateLine(); await new Promise((r) => setTimeout(r, 1000)); continue; }
+    if (pos.u >= sec.units.length) {
+      if (pos.s + 1 < paper.sections.length) { pos = { s: pos.s + 1, u: 0 }; savePos(); render(); continue; }
+      if (paper.state === 'narrating') { setStateLine('Waiting for Opus to finish the next section…'); await new Promise((r) => setTimeout(r, 1000)); continue; }
+      playing = false; setStateLine('End of paper.'); break;
+    }
+    // prefetch ahead across section boundaries
+    const ahead = []; let s = pos.s, u = pos.u + 1;
+    while (ahead.length < 2) { const sc = paper.sections[s]; if (!sc) break; if (u >= sc.units.length) { s++; u = 0; continue; } ahead.push(sc.units[u]); u++; }
+    ahead.forEach(ttsUrl);
+    render();
+    const startAt = resumeAt && resumeAt.s === pos.s && resumeAt.u === pos.u ? resumeAt.t : 0; resumeAt = null;
+    try {
+      const hint = setTimeout(() => { if (gen === myGen) setStateLine('Preparing voice…'); }, 400);
+      let url; try { url = await ttsUrl(sec.units[pos.u]); } finally { clearTimeout(hint); }
+      if (gen !== myGen) break;
+      setStateLine();
+      await playBlob(url, myGen, startAt);
+    } catch (e) {
+      if (e instanceof Blocked) { if (gen === myGen) { playing = false; render(); setStateLine('Your browser blocked audio. Tap anywhere on the page once, then ▶ (or say “hey reader, start”). Also check the tab is not muted.'); } return; }
+      if (gen === myGen) { setStateLine('Voice error: ' + e.message); await new Promise((r) => setTimeout(r, 2500)); } continue;
+    }
+    if (gen !== myGen) break;
+    pos.u++; if (pos.u % 4 === 0) savePos();
+  }
+  if (gen === myGen) { savePos(); render(); }
+}
+let resumeAt = null;   // where inside the current sentence a pause happened, so resuming doesn't replay it from the top
+function start(force = false) {
+  if (!paper) return;
+  if (playing && !force) return;           // already reading: a second "start" must not restart the sentence
+  unlockAudio(); gen++; removeAnswer(); playing = true; render(); readLoop(gen);
+  mediaSession();
+}
+function pause() {
+  if (playing && !audio.paused && audio.currentTime > 0.5 && unitAt(pos)) resumeAt = { s: pos.s, u: pos.u, t: Math.max(0, audio.currentTime - 0.6) };
+  gen++; audio.pause(); playing = false; savePos(); render();
+}
+function stopAll() { gen++; audio.pause(); playing = false; stopListening(); removeAnswer(); }
+const toggle = () => (playing ? pause() : start());
+$('#play').onclick = toggle;
+$('#nextSec').onclick = () => jump(1);
+$('#prevSec').onclick = () => jump(pos.u > 2 ? 0 : -1);
+function jump(d) {
+  if (!paper) return;
+  const t = pos.s + d; if (t < 0 || t >= paper.sections.length) return;
+  pos = { s: t, u: 0 }; resumeAt = null; savePos(); playing ? start(true) : render();
+}
+$('#rate').value = store.get('rate', '1'); $('#rate').onchange = () => { store.set('rate', $('#rate').value); audio.playbackRate = parseFloat($('#rate').value); };
+$('#voice').onchange = () => { store.set('voice', $('#voice').value); resumeAt = null; playing && start(true); };
+function mediaSession() {
+  if (!('mediaSession' in navigator) || !paper) return;
+  navigator.mediaSession.metadata = new MediaMetadata({ title: paper.name, artist: 'Paper Reader' });
+  navigator.mediaSession.setActionHandler('play', start); navigator.mediaSession.setActionHandler('pause', pause);
+  navigator.mediaSession.setActionHandler('nexttrack', () => jump(1)); navigator.mediaSession.setActionHandler('previoustrack', () => jump(-1));
+}
+
+/* ---------- table of contents ---------- */
+$('#tocBtn').onclick = () => {
+  if (!paper) return;
+  const sheet = $('#toc .sheet'); sheet.innerHTML = '';
+  paper.sections.forEach((s, i) => { const b = document.createElement('button'); b.textContent = `${i + 1}. ${s.title}`; if (i === pos.s) b.className = 'cur'; b.onclick = () => { $('#toc').classList.add('hidden'); pos = { s: i, u: 0 }; resumeAt = null; savePos(); playing ? start(true) : render(); }; sheet.append(b); });
+  if (!paper.sections.length) sheet.textContent = 'No sections yet.';
+  $('#toc').classList.remove('hidden');
+};
+$('#toc').onclick = (e) => { if (e.target.id === 'toc') $('#toc').classList.add('hidden'); };
+
+/* ---------- asking ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SR) $('#ask').title = 'Speech input is not supported in this browser; type instead.';
+function stopListening() { listening = false; $('#ask').classList.remove('listening'); $('#ask').textContent = '🎤 Ask'; try { recog && recog.abort(); } catch {} recog = null; }
+$('#ask').onclick = () => {
+  if (!paper || askBusy) return;
+  if (listening) { try { recog.stop(); } catch {} return; }
+  if (!SR) { $('#askText').focus(); setStateLine('This browser has no speech input. Type your question instead.'); return; }
+  hfSuspend(); pause();
+  recog = new SR(); recog.lang = 'en-US'; recog.interimResults = true; recog.continuous = false;
+  let finalText = '';
+  recog.onstart = () => { listening = true; $('#ask').classList.add('listening'); $('#ask').textContent = '● Listening…'; setStateLine('Ask your question — I will stop when you pause.'); };
+  recog.onresult = (e) => { let interim = ''; for (const r of e.results) { if (r.isFinal) finalText += r[0].transcript; else interim += r[0].transcript; } setStateLine('“' + (finalText + interim).trim() + '”'); };
+  recog.onerror = (e) => { setStateLine(e.error === 'not-allowed' ? 'Microphone permission was denied.' : e.error === 'no-speech' ? 'Did not hear anything.' : 'Speech error: ' + e.error); };
+  recog.onend = () => { const t = finalText.trim(); stopListening(); hfResume(); if (t) handleUtterance(t); };
+  recog.start();
+};
+$('#askForm').onsubmit = (e) => { e.preventDefault(); const t = $('#askText').value.trim(); $('#askText').value = ''; if (t) handleUtterance(t); };
+
+function parseCommand(text) {
+  const t = text.toLowerCase().replace(/[.,!?]/g, ' ').replace(/\b(please|now|okay|ok)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  if (/^(stop|pause|hold on|hold it|wait|quiet|be quiet|shut up|stop reading|pause reading)$/.test(t)) return 'pause';
+  if (/^(start|start reading|play|continue|continue reading|resume|resume reading|keep going|go on|carry on|keep reading|read|read on|go)$/.test(t)) return 'play';
+  if (/^(repeat|repeat that|say that again|again|go back|back|rewind)$/.test(t)) return 'repeat';
+  if (/^(skip|next|next section|skip this section|skip this|skip ahead)$/.test(t)) return 'next';
+  if (/^(previous section|last section|previous|back a section|go back a section)$/.test(t)) return 'prev';
+  return null;
+}
+function handleUtterance(text) {
+  switch (parseCommand(text)) {
+    case 'pause': return pause();
+    case 'play': return start();
+    case 'repeat': pos.u = Math.max(0, pos.u - 1); resumeAt = null; savePos(); return start(true);
+    case 'next': return jump(1);
+    case 'prev': return jump(-1);
+  }
+  askOpus(text);
+}
+function removeAnswer() { const a = $('#answerBox'); if (a) a.remove(); }
+async function askOpus(question) {
+  askBusy = true; pause(); cancelPrefetch(); removeAnswer();   // free the voice engine so the answer is spoken first
+  const box = document.createElement('div'); box.id = 'answerBox';
+  box.innerHTML = '<div class="who">Opus</div><div class="q"></div><div class="a">Thinking…</div>';
+  box.querySelector('.q').textContent = question;
+  $('#textpane').prepend(box); box.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  setStateLine('Opus is thinking…');
+  gen++; const ackGen = gen; const ack = speakAll(['One moment.'], ackGen);   // audible acknowledgement: a silent 20 s wait feels broken when you are not looking
+  const sec = paper.sections[pos.s];
+  const where = { section: pos.s, title: sec?.title, text: unitAt(pos) || sec?.units.at(-1) || '' };
+  try {
+    const r = await (await api(`/api/papers/${paper.id}/ask`, json({ question, where }))).json();
+    box.querySelector('.a').textContent = r.answer;
+    askBusy = false; await ack; gen++; const myGen = gen; setStateLine('Reading the answer aloud — say “hey reader, continue” or press ▶ to resume the paper.');
+    await speakAll(r.units, myGen);
+    if (gen === myGen) setStateLine('Ask a follow-up, or press ▶ to continue reading.');
+  } catch (e) { askBusy = false; gen++; box.querySelector('.a').textContent = 'Could not get an answer: ' + e.message; setStateLine(''); speakAll(['Sorry, I could not get an answer.'], gen); }
+}
+
+/* ---------- hands-free: wake phrase + commands/questions ---------- */
+// Ambient speech (including the narration leaking back into the mic) is ignored unless it contains the wake phrase.
+const WAKE = /(?:\b(?:hey|hay|hi|hello|okay|ok)[,.\s]+|^\s*)(?:readers?|reeders?|rita|leader|reda|reader's|read her|read or)\b[,.\s]*/i;
+const hf = { running: false, lastError: '', on: false, rec: null, suspended: false, heard: false, awaiting: false, timer: null, wasPlaying: false, lock: null, fails: 0 };
+function beep(freq = 880, ms = 110) {
+  try { const c = (beep.c ||= new AudioContext()), o = c.createOscillator(), g = c.createGain(); o.frequency.value = freq; g.gain.value = 0.08; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + ms / 1000); } catch {}
+}
+function hfLabel() {
+  const b = $('#hf'); b.classList.toggle('on', hf.on); b.setAttribute('aria-pressed', hf.on);
+  b.textContent = !hf.on ? '🎧 Hands-free: off' : hf.running ? '🎧 Listening — say “hey reader …”' : hf.suspended ? '🎧 Hands-free paused while you ask' : '🎧 Starting microphone…';
+  $('#heard').classList.toggle('hidden', !hf.on); $('#clapInfo').classList.toggle('hidden', !hf.on || $('#clapMode').value === 'off');
+}
+function hfHeard(text, tag = '') { $('#heard').textContent = text ? `heard${tag}: “${text.slice(-90)}”` : 'heard: (nothing yet — mic is on)'; }
+function hfFlash(on) { $('#hf').classList.toggle('heard', on); }
+function hfWake() {
+  if (hf.heard || hf.awaiting) return;
+  hf.heard = true; hf.wasPlaying = playing; hfFlash(true); beep();
+  if (playing || answerSpeaking()) pause();
+  setStateLine('Listening…');
+}
+const answerSpeaking = () => !audio.paused;
+function hfFinal(text) {
+  const m = WAKE.exec(text);
+  if (m) {
+    const rest = text.slice(m.index + m[0].length).trim();
+    hf.heard = false; hfFlash(false);
+    if (rest) { hf.awaiting = false; clearTimeout(hf.timer); handleUtterance(rest); return; }
+    hf.awaiting = true; hfFlash(true); setStateLine('Yes? Say a command or ask a question.');
+    clearTimeout(hf.timer);
+    hf.timer = setTimeout(() => { hf.awaiting = false; hfFlash(false); if (hf.wasPlaying) start(); else setStateLine('Paused'); }, 9000);
+    return;
+  }
+  if (hf.awaiting) { hf.awaiting = false; clearTimeout(hf.timer); hfFlash(false); handleUtterance(text); return; }
+  if (hf.heard) { hf.heard = false; hfFlash(false); if (hf.wasPlaying) start(); }   // false alarm: resume
+}
+function hfOpen() {
+  if (!hf.on || hf.suspended || hf.rec) return;
+  const r = new SR(); r.lang = 'en-US'; r.continuous = true; r.interimResults = true;
+  r.onstart = () => { hf.running = true; hfLabel(); hfHeard(''); };
+  r.onresult = (e) => {
+    hf.fails = 0;
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const res = e.results[i], text = res[0].transcript;
+      hfHeard(text, res.isFinal ? '' : ' …');
+      if (res.isFinal) hfFinal(text); else if (!hf.awaiting && WAKE.test(text)) hfWake();
+    }
+  };
+  r.onerror = (e) => {
+    hf.lastError = e.error; if (e.error !== 'no-speech' && e.error !== 'aborted') $('#heard').textContent = 'mic error: ' + e.error;
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { hfStop(); setStateLine('Microphone permission was denied, so hands-free is off.'); }
+    else if (e.error === 'network') hf.fails++;
+  };
+  r.onend = () => { hf.rec = null; hf.running = false; hfLabel(); if (hf.on && !hf.suspended) setTimeout(hfOpen, Math.min(300 * (1 + hf.fails * 3), 5000)); };
+  hf.rec = r;
+  try { r.start(); } catch { hf.rec = null; }
+}
+function hfSuspend() { hf.suspended = true; hf.running = false; hfLabel(); try { hf.rec && hf.rec.abort(); } catch {} hf.rec = null; }
+function hfResume() { hf.suspended = false; hfLabel(); hfOpen(); }
+async function hfStart() {
+  if (!SR) { setStateLine('Hands-free needs speech recognition: use Chrome.'); return; }
+  unlockAudio(); hf.on = true; hf.suspended = false; hfLabel(); store.set('hf', '1'); hfOpen(); clapStart();
+  try { hf.lock = await navigator.wakeLock?.request('screen'); } catch {}   // keeps the Mac awake so the mic stays on
+  setStateLine('Hands-free on. Say “hey reader, start”, “hey reader, stop”, or “hey reader” plus a question.');
+}
+function hfStop() { hf.on = false; hfSuspend(); hf.suspended = false; hf.awaiting = hf.heard = false; clearTimeout(hf.timer); hfFlash(false); hfLabel(); store.set('hf', '0'); clapStop(); try { hf.lock?.release(); } catch {} hf.lock = null; }
+$('#hf').onclick = () => (hf.on ? hfStop() : hfStart());
+document.addEventListener('visibilitychange', async () => { if (hf.on && document.visibilityState === 'visible') { try { hf.lock = await navigator.wakeLock?.request('screen'); } catch {} } });
+
+/* ---------- clap to stop ---------- */
+// A clap is a very sharp, high-frequency burst that is over within ~20 ms. The worklet (runs off the main thread, so tab
+// throttling cannot delay it) high-passes the mic, and flags a block whose HF peak is far above the slowly tracked HF
+// background AND whose full-band peak is far above the slowly tracked overall level (which includes any narration leaking
+// into the mic), and whose full-band energy 21-60 ms later has collapsed. Tuned on simulated mixes of real Kokoro speech
+// plus synthetic claps (see VERIFICATION.md): clean with the narration in headphones; with speakers it needs a hard, close clap.
+const CLAP_WORKLET = `
+class ClapDetector extends AudioWorkletProcessor {
+  constructor(o) {
+    super(); this.p = o.processorOptions;
+    const a = Math.exp(-2 * Math.PI * 1800 / sampleRate); this.a = a;
+    this.x1 = this.y1 = this.x2 = this.y2 = 0;
+    this.slowF = 0.003; this.slowH = 0.0005; this.cool = 0; this.cand = null; this.n = 0; this.late = 0; this.late_n = 0; this.reportT = 0;
+  }
+  process(inputs) {
+    const ch = inputs[0] && inputs[0][0]; if (!ch) return true;
+    let pk = 0, hpk = 0, s = 0, hs = 0;
+    for (let i = 0; i < ch.length; i++) {
+      const x = ch[i], y = this.a * (this.y1 + x - this.x1); this.x1 = x; this.y1 = y;
+      const z = this.a * (this.y2 + y - this.x2); this.x2 = y; this.y2 = z;
+      const ax = Math.abs(x), az = Math.abs(z); if (ax > pk) pk = ax; if (az > hpk) hpk = az; s += x * x; hs += z * z;
+    }
+    const rms = Math.sqrt(s / ch.length), hrms = Math.sqrt(hs / ch.length);
+    if (this.cool > 0) this.cool--;
+    if (this.cand) {
+      this.n++;
+      if (this.n === 1) this.cand = Math.max(this.cand, pk);
+      if (this.n >= 8 && this.n < 22) { this.late += rms; this.late_n++; }
+      if (this.n === 22) {
+        const tail = this.late / this.late_n / this.cand;
+        const ok = tail < this.p.decay;
+        this.port.postMessage({ peak: this.cand, tail, ok });
+        if (ok) this.cool = 60;
+        this.cand = null;
+      }
+      return true;
+    }
+    if (this.cool === 0 && hpk > this.p.floor && hpk > this.p.kh * this.slowH && pk > this.p.kf * this.slowF) { this.cand = pk; this.n = 0; this.late = 0; this.late_n = 0; return true; }
+    this.slowF += (rms - this.slowF) * 0.005; this.slowH += (hrms - this.slowH) * 0.005;
+    return true;
+  }
+}
+registerProcessor('clap-detector', ClapDetector);`;
+// kf = how many times above the running level a clap must peak. Lower = more sensitive = more false triggers on narration leaking into the mic.
+const CLAP_PRESETS = { high: { floor: 0.04, kh: 8, kf: 10, decay: 0.3 }, med: { floor: 0.05, kh: 8, kf: 16, decay: 0.25 }, low: { floor: 0.1, kh: 8, kf: 24, decay: 0.25 } };
+const clap = { ctx: null, stream: null, node: null, last: 0, lastPeak: 0 };
+async function clapStart() {
+  if ($('#clapMode').value === 'off' || clap.node || clap.starting) return;
+  clap.starting = true;
+  try {
+    clap.ctx = new AudioContext();                                        // created inside the tap so it may run
+    clap.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } });
+    await clap.ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([CLAP_WORKLET], { type: 'text/javascript' })));
+    clap.node = new AudioWorkletNode(clap.ctx, 'clap-detector', { processorOptions: CLAP_PRESETS[$('#clapSens').value] });
+    clap.node.port.onmessage = (e) => (e.data.ok ? onClap(e.data.peak) : onClapReject(e.data));
+    clap.ctx.createMediaStreamSource(clap.stream).connect(clap.node); clap.node.connect(clap.ctx.destination);   // node outputs silence
+    clap.ctx.resume();
+  } catch (e) { clapStop(); $('#clapInfo').textContent = 'clap detection unavailable: ' + e.message; }
+  clap.starting = false;
+}
+function clapStop() {
+  try { clap.node?.disconnect(); clap.stream?.getTracks().forEach((t) => t.stop()); clap.ctx?.close(); } catch {}
+  clap.ctx = clap.stream = clap.node = null; clap.last = 0;
+}
+function onClapReject(d) { $('#clapInfo').textContent = `sharp sound ${d.peak.toFixed(2)} ignored — not clap-shaped (tail ${(d.tail * 100).toFixed(0)}%)`; }
+function onClap(peak) {
+  const now = performance.now(), mode = $('#clapMode').value;
+  const gap = now - clap.last, ratio = peak / (clap.lastPeak || peak);
+  const second = gap > 100 && gap < 1300 && ratio > 0.3 && ratio < 3.3;   // two claps of similar strength, close together
+  $('#clapInfo').textContent = `👏 clap, strength ${peak.toFixed(2)}` + (mode === 'double' && !second ? ' — clap again to stop' : '');
+  if (mode === 'single' || second) { clap.last = 0; clapStopsReader(); } else { clap.last = now; clap.lastPeak = peak; }
+}
+function clapStopsReader() {
+  if (!playing && audio.paused) return;
+  hfFlash(true); setTimeout(() => hfFlash(false), 300);
+  pause(); hf.heard = hf.awaiting = false; setStateLine('Stopped by clap. Say “hey reader, continue” or press ▶.');
+}
+function clapRestart() { clapStop(); if (hf.on) clapStart(); }
+$('#clapMode').value = store.get('clapMode', 'double'); $('#clapSens').value = store.get('clapSens', 'med');
+$('#clapMode').onchange = () => { store.set('clapMode', $('#clapMode').value); hfLabel(); clapRestart(); };
+$('#clapSens').onchange = () => { store.set('clapSens', $('#clapSens').value); clapRestart(); };
+addEventListener('pointerdown', () => clap.ctx?.resume());
+if (SR && store.get('hf', '0') === '1') hfStart();
+
+document.addEventListener('keydown', (e) => {
+  if (!paper || e.target.matches('input, select')) return;
+  if (e.code === 'Space') { e.preventDefault(); toggle(); }
+  else if (e.key === 'a') { e.preventDefault(); $('#ask').click(); }
+  else if (e.key === 'ArrowRight') jump(1); else if (e.key === 'ArrowLeft') jump(-1);
+});
+
+/* ---------- boot ---------- */
+refreshStatus(); loadLibrary().then(() => { const id = location.hash.slice(1); if (/^[0-9a-f]{12}$/.test(id)) openPaper(id).catch(goHome); });
+</script>
+</body>
+</html>

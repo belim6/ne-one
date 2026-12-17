@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090c0d">
+  <title>WHISTLE.SCOPE — performance telemetry</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-operation="recording">
+<style id="neone-demo-ribbon-style">
+  .neone-demo-bar {
+    position: sticky; top: 0; z-index: 99999;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 7px 14px;
+    background: #141716; color: #eceae4;
+    border-bottom: 1px solid rgba(255,255,255,0.14);
+    font: 500 12px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  .neone-demo-bar a.neone-back {
+    color: #9de0b5; text-decoration: none; font-weight: 600; white-space: nowrap;
+  }
+  .neone-demo-bar a.neone-back:hover { text-decoration: underline; }
+  .neone-demo-bar .neone-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 2px 8px; border-radius: 999px;
+    background: rgba(157,224,181,0.14); color: #9de0b5;
+    border: 1px solid rgba(157,224,181,0.35);
+    font-size: 11px; font-weight: 600;
+  }
+  .neone-demo-bar .neone-meta { color: #b7b5ae; font-size: 11.5px; }
+  .neone-demo-bar .neone-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .neone-demo-bar .neone-extra { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .neone-demo-chip {
+    background: rgba(255,255,255,0.08); color: #eceae4;
+    border: 1px solid rgba(255,255,255,0.2); border-radius: 999px;
+    padding: 3px 9px; font-size: 11px; cursor: pointer;
+  }
+  .neone-demo-chip:hover { background: rgba(157,224,181,0.2); border-color: #9de0b5; }
+</style>
+<div class="neone-demo-bar" role="banner" aria-label="NE·ONE Public Showcase Demo Bar">
+  <div class="neone-left">
+    <a class="neone-back" href="../../">← Back to NE·ONE Showcase</a>
+    <span class="neone-badge">Whistle Scope</span>
+    <span class="neone-meta">100% Live Browser App · Real-time mic pitch tracker & MIDI melody scorer (runs entirely in your browser)</span>
+  </div>
+  
+</div>
+
+  <div class="noise" aria-hidden="true"></div>
+  <main class="shell">
+    <header class="masthead">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true"><span>W</span><i></i><span>S</span></div>
+        <div>
+          <p class="eyebrow">MONOPHONIC PERFORMANCE TELEMETRY</p>
+          <h1>WHISTLE<span>.</span>SCOPE</h1>
+        </div>
+      </div>
+      <div class="system-state">
+        <span class="status-lamp" aria-hidden="true"></span>
+        <div><b>LOCAL DSP</b><small>nothing leaves this browser</small></div>
+      </div>
+    </header>
+
+    <section class="deck" aria-label="Recording deck">
+      <div class="deck-toolbar">
+        <button class="button primary" id="demo-button" type="button"><span>◆</span> Load comparison demo</button>
+        <div class="readout" aria-live="polite">
+          <small>ENGINE STATUS</small>
+          <strong id="engine-status">WAITING FOR SIGNAL</strong>
+        </div>
+        <button class="button ghost" id="export-button" type="button" disabled>Export analysis <span>↗</span></button>
+      </div>
+
+      <div class="operation-bar">
+        <div>
+          <small>COMPARISON AUTHORITY</small>
+          <strong id="operation-description">One performance relative to another; neither is assumed correct.</strong>
+        </div>
+        <div class="operation-switch" id="operation-controls" aria-label="Operating mode">
+          <button type="button" data-operation="score">Intended notes</button>
+          <button type="button" data-operation="recording" class="active">Recording reference</button>
+        </div>
+      </div>
+
+      <section class="intended-panel" id="intended-panel" aria-label="Intended melody input" hidden>
+        <div class="intended-heading">
+          <div><small>INTENDED MELODY</small><strong id="target-status">NO TARGET LOADED</strong></div>
+          <span>single recording · monophonic score</span>
+        </div>
+        <div class="intended-controls">
+          <label class="note-entry">
+            <span>MANUAL NOTES</span>
+            <textarea id="manual-notes" rows="2" spellcheck="false" placeholder="E5:1  F♯5:0.5  R:0.5  G5:2"></textarea>
+            <small>Note:beats · spaces, commas, or bars · R for rest</small>
+          </label>
+          <label class="tempo-entry">
+            <span>TEMPO</span>
+            <input id="manual-bpm" type="number" min="20" max="300" step="1" value="120">
+            <small>BPM</small>
+          </label>
+          <button class="button target-action" id="apply-notes-button" type="button">Use notes</button>
+          <div class="midi-entry">
+            <label class="button ghost" for="midi-file">Load MIDI</label>
+            <input id="midi-file" type="file" accept="audio/midi,audio/x-midi,.mid,.midi" hidden>
+            <select id="midi-track-select" aria-label="MIDI melody track" disabled><option>No MIDI loaded</option></select>
+          </div>
+        </div>
+        <p class="target-error" id="target-error" role="alert" hidden></p>
+      </section>
+
+      <aside id="file-help" hidden>For microphone access, open WHISTLE.SCOPE over HTTPS in a modern browser.</aside>
+      <script>if (location.protocol === "file:") document.getElementById("file-help").hidden = false;</script>
+      <section class="capture" aria-label="Microphone">
+        <label>Record to <select id="mic-track"><option value="a">Track A</option><option value="b">Track B</option></select></label>
+        <button class="button" id="mic-start" type="button">● Record</button>
+        <button class="button" id="mic-stop" type="button" hidden>■ Stop recording</button>
+        <span role="status" id="mic-status">Hum, whistle or sing one melody.</span>
+      </section>
+      <div class="track-grid">
+        <button class="track-slot track-a" id="drop-a" type="button" data-track="a">
+          <input id="file-a" type="file" accept="audio/*,.wav,.mp3,.m4a" hidden>
+          <span class="track-index">A</span>
+          <span class="track-copy">
+            <span class="track-kicker" id="kicker-a">REFERENCE INPUT</span>
+            <strong id="name-a">Drop or choose a recording</strong>
+            <small id="meta-a">WAV · MP3 · M4A</small>
+          </span>
+          <span class="track-state" id="state-a">EMPTY</span>
+        </button>
+
+        <div class="linkage" aria-hidden="true"><span></span><b>VS</b><span></span></div>
+
+        <button class="track-slot track-b" id="drop-b" type="button" data-track="b">
+          <input id="file-b" type="file" accept="audio/*,.wav,.mp3,.m4a" hidden>
+          <span class="track-index">B</span>
+          <span class="track-copy">
+            <span class="track-kicker" id="kicker-b">COMPARISON INPUT</span>
+            <strong id="name-b">Drop or choose a second take</strong>
+            <small id="meta-b">OPTIONAL</small>
+          </span>
+          <span class="track-state" id="state-b">EMPTY</span>
+        </button>
+      </div>
+
+      <div class="trim-grid">
+        <section class="trim-panel trim-a" id="trim-panel-a" aria-label="Cut track A">
+          <div class="trim-heading"><span>CUT A · NON-DESTRUCTIVE</span><b id="trim-a-label">00:00.000 → 00:00.000</b></div>
+          <div class="trim-range-stack">
+            <input id="trim-a-in-range" type="range" min="0" max="0" value="0" step="0.01" disabled aria-label="Track A cut in point">
+            <input id="trim-a-out-range" type="range" min="0" max="0" value="0" step="0.01" disabled aria-label="Track A cut out point">
+          </div>
+          <div class="trim-actions">
+            <label>IN <input id="trim-a-in" type="number" min="0" value="0" step="0.01" disabled></label>
+            <label>OUT <input id="trim-a-out" type="number" min="0" value="0" step="0.01" disabled></label>
+            <button id="trim-a-apply" type="button" disabled>Apply cut</button>
+            <button id="trim-a-reset" type="button" disabled>Reset</button>
+            <button id="trim-a-download" type="button" disabled>Download WAV</button>
+          </div>
+        </section>
+        <div class="trim-spacer" aria-hidden="true"></div>
+        <section class="trim-panel trim-b" id="trim-panel-b" aria-label="Cut track B">
+          <div class="trim-heading"><span>CUT B · NON-DESTRUCTIVE</span><b id="trim-b-label">00:00.000 → 00:00.000</b></div>
+          <div class="trim-range-stack">
+            <input id="trim-b-in-range" type="range" min="0" max="0" value="0" step="0.01" disabled aria-label="Track B cut in point">
+            <input id="trim-b-out-range" type="range" min="0" max="0" value="0" step="0.01" disabled aria-label="Track B cut out point">
+          </div>
+          <div class="trim-actions">
+            <label>IN <input id="trim-b-in" type="number" min="0" value="0" step="0.01" disabled></label>
+            <label>OUT <input id="trim-b-out" type="number" min="0" value="0" step="0.01" disabled></label>
+            <button id="trim-b-apply" type="button" disabled>Apply cut</button>
+            <button id="trim-b-reset" type="button" disabled>Reset</button>
+            <button id="trim-b-download" type="button" disabled>Download WAV</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="transport">
+        <div class="transport-buttons">
+          <button id="play-button" class="transport-key play" type="button" aria-label="Play" disabled><span id="play-icon">▶</span></button>
+          <button id="stop-button" class="transport-key" type="button" aria-label="Stop" disabled>■</button>
+        </div>
+        <div class="timebox"><span id="current-time">00:00.000</span><i>/</i><span id="total-time">00:00.000</span></div>
+        <label class="scrubber-label" for="scrubber"><span>TRANSPORT</span></label>
+        <input id="scrubber" class="scrubber" type="range" min="0" max="1000" value="0" disabled aria-label="Playback position">
+        <div class="mode-cluster" aria-label="Playback source">
+          <span>MONITOR</span>
+          <div class="segmented" id="mode-controls">
+            <button type="button" data-mode="a">A</button>
+            <button type="button" data-mode="dual" class="active">A+B</button>
+            <button type="button" data-mode="b">B</button>
+          </div>
+        </div>
+        <div class="mode-cluster" aria-label="Reference track">
+          <span>REFERENCE</span>
+          <div class="segmented" id="reference-controls">
+            <button type="button" data-reference="a" class="active">A</button>
+            <button type="button" data-reference="b">B</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="transcript" aria-label="Melody transcription">
+      <h2>Melody transcription</h2>
+      <div id="transcribed-notes">Record or load a take to see its notes.</div>
+    </section>
+    <section class="metric-strip" id="metric-strip" aria-label="Comparison summary">
+      <article class="metric">
+        <span class="metric-label" id="metric-pitch-label">PITCH Δ</span>
+        <strong id="metric-pitch">—</strong>
+        <small id="metric-pitch-detail">median absolute cents</small>
+      </article>
+      <article class="metric">
+        <span class="metric-label" id="metric-rhythm-label">RHYTHM Δ</span>
+        <strong id="metric-rhythm">—</strong>
+        <small id="metric-rhythm-detail">median duration error</small>
+      </article>
+      <article class="metric">
+        <span class="metric-label" id="metric-coverage-label">NOTE MATCH</span>
+        <strong id="metric-coverage">—</strong>
+        <small id="metric-coverage-detail">aligned coverage</small>
+      </article>
+      <article class="metric">
+        <span class="metric-label" id="metric-alignment-label">ALIGNMENT</span>
+        <strong id="metric-alignment">—</strong>
+        <small id="metric-alignment-detail">sequence confidence</small>
+      </article>
+      <article class="metric track-metric">
+        <span class="metric-label">STABILITY</span>
+        <strong id="metric-stability">—</strong>
+        <small id="metric-stability-label">selected reference</small>
+      </article>
+    </section>
+
+    <section class="scope-panel pitch-panel">
+      <header class="panel-header">
+        <div><span class="panel-code">01</span><div><p>PRIMARY SCOPE</p><h2>Pitch geometry</h2></div></div>
+        <div class="legend"><span class="legend-a" id="legend-a">Track A</span><span class="legend-b" id="legend-b">Track B · time-aligned</span><span class="legend-cursor">playhead</span></div>
+      </header>
+      <div class="canvas-wrap pitch-wrap" id="pitch-wrap">
+        <canvas id="pitch-canvas" aria-label="Pitch contours over time"></canvas>
+        <div class="empty-chart" id="pitch-empty"><b>NO SIGNAL</b><span id="pitch-empty-copy">Load one or two recordings to begin analysis</span></div>
+        <div class="cursor-readout" id="cursor-readout" hidden></div>
+      </div>
+      <div class="chart-caption"><span>vertical grid: semitones</span><span>click scope to seek</span><span>distance: cents</span></div>
+    </section>
+
+    <div class="analysis-grid">
+      <section class="scope-panel spectrum-panel">
+        <header class="panel-header compact">
+          <div><span class="panel-code">02</span><div><p>ENERGY MAP</p><h2>Spectrogram</h2></div></div>
+          <span class="unit">0.2—4.2 kHz</span>
+        </header>
+        <div class="canvas-wrap spectrum-wrap"><canvas id="spectrogram-canvas" aria-label="Spectrograms for both tracks"></canvas></div>
+      </section>
+
+      <section class="scope-panel detail-panel">
+        <header class="panel-header compact">
+          <div><span class="panel-code">03</span><div><p>EVENT LAYER</p><h2>Detected notes</h2></div></div>
+          <span class="unit" id="note-count">0 events</span>
+        </header>
+        <div class="canvas-wrap piano-wrap"><canvas id="piano-canvas" aria-label="Piano roll of detected notes"></canvas></div>
+      </section>
+    </div>
+
+    <div class="lower-grid">
+      <section class="scope-panel note-inspector">
+        <header class="panel-header compact">
+          <div><span class="panel-code">04</span><div><p>PROBE</p><h2>Note inspector</h2></div></div>
+          <span class="unit" id="selected-source">AUTO: WORST DIVERGENCE</span>
+        </header>
+        <div class="note-hero">
+          <strong id="selected-note">—</strong>
+          <div><span id="selected-cents">Select a note block</span><small id="selected-time">or load the demo</small></div>
+        </div>
+        <dl class="note-stats">
+          <div><dt>Duration</dt><dd id="detail-duration">—</dd></div>
+          <div><dt>Stability</dt><dd id="detail-stability">—</dd></div>
+          <div><dt>Attack</dt><dd id="detail-attack">—</dd></div>
+          <div><dt>Drift</dt><dd id="detail-drift">—</dd></div>
+          <div><dt>Vibrato</dt><dd id="detail-vibrato">—</dd></div>
+          <div><dt>Purity</dt><dd id="detail-purity">—</dd></div>
+        </dl>
+      </section>
+
+      <section class="scope-panel divergence-panel">
+        <header class="panel-header compact">
+          <div><span class="panel-code">05</span><div><p>PRACTICE QUEUE</p><h2 id="divergence-title">Largest divergences</h2></div></div>
+          <span class="unit" id="divergence-unit">relative, not a score</span>
+        </header>
+        <div class="divergence-list" id="divergence-list">
+          <div class="list-empty">Two analyzed tracks reveal the highest-leverage differences.</div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <p><span class="status-lamp"></span> Analysis is local, deterministic, and monophonic.</p>
+      <p>WHISTLE.SCOPE <span>DSP 0.1</span></p>
+    </footer>
+  </main>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0c100f" />
+    <title>Living Worldview — Inquiry Workspace</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./inquiry.css" />
+    <link rel="stylesheet" href="./compass.css" />
+  </head>
+  <body>
+<style id="neone-demo-ribbon-style">
+  .neone-demo-bar {
+    position: sticky; top: 0; z-index: 99999;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 7px 14px;
+    background: #141716; color: #eceae4;
+    border-bottom: 1px solid rgba(255,255,255,0.14);
+    font: 500 12px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  .neone-demo-bar a.neone-back {
+    color: #9de0b5; text-decoration: none; font-weight: 600; white-space: nowrap;
+  }
+  .neone-demo-bar a.neone-back:hover { text-decoration: underline; }
+  .neone-demo-bar .neone-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 2px 8px; border-radius: 999px;
+    background: rgba(157,224,181,0.14); color: #9de0b5;
+    border: 1px solid rgba(157,224,181,0.35);
+    font-size: 11px; font-weight: 600;
+  }
+  .neone-demo-bar .neone-meta { color: #b7b5ae; font-size: 11.5px; }
+  .neone-demo-bar .neone-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .neone-demo-bar .neone-extra { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .neone-demo-chip {
+    background: rgba(255,255,255,0.08); color: #eceae4;
+    border: 1px solid rgba(255,255,255,0.2); border-radius: 999px;
+    padding: 3px 9px; font-size: 11px; cursor: pointer;
+  }
+  .neone-demo-chip:hover { background: rgba(157,224,181,0.2); border-color: #9de0b5; }
+</style>
+<div class="neone-demo-bar" role="banner" aria-label="NE·ONE Public Showcase Demo Bar">
+  <div class="neone-left">
+    <a class="neone-back" href="../../">← Back to NE·ONE Showcase</a>
+    <span class="neone-badge">Living Worldview</span>
+    <span class="neone-meta">Read-Only Public Safe Mirror · 10 verified inquiries across primary sources (switch profile dropdown for Claude & My views)</span>
+  </div>
+  
+</div>
+
+    <header class="masthead">
+      <a class="wordmark" href="./" aria-label="Living Worldview"
+        ><span class="sigil">LW</span><span>LIVING WORLDVIEW</span></a
+      >
+      <div class="edition">PERSONAL KNOWLEDGE BASE <b>/</b> PUBLIC SAFE MIRROR</div>
+      <div class="mast-actions">
+        <label class="searchbox"
+          ><span>/</span
+          ><input
+            id="search"
+            type="search"
+            placeholder="Search this inquiry…"
+            aria-label="Search workspace records" /></label
+        ><select
+          id="profile-select"
+          aria-label="Active profile"
+          title="Active profile"
+        ></select
+        ><button class="top-action" id="profile-create" style="display:none">+ AGENT</button
+        ><button class="top-action active" data-page="map">MY VIEWS</button
+        ><button class="top-action" data-page="debates">INQUIRIES</button
+        ><button class="top-action" data-page="index">INDEX</button
+        ><a class="top-action" href="./claims.html">CLAIMS</a
+        ><a class="top-action" href="./" style="display:none">MANAGE</a
+        ><button class="top-action new-button" id="new-open" style="display:none">
+          + RECORD VIEW
+        </button>
+      </div>
+    </header>
+    <div class="workspace" id="workspace">
+      <aside class="rail">
+        <div class="rail-tabs">
+          <span class="eyebrow">YOUR RECORD</span
+          ><span class="rail-counter" id="rail-count">00</span>
+        </div>
+        <div class="rail-heading">
+          CASE FILES <span id="case-count">0</span>
+        </div>
+        <div class="rail-list" id="view-list"></div>
+        <div class="rail-footer">
+          <p>Views are yours.<br />Proposals wait for you.</p>
+          <span>LOCAL / NO SYNC</span>
+        </div>
+      </aside>
+      <section class="map-stage" aria-label="Worldview relationship map">
+        <div class="map-meta">
+          <span id="map-mode-label">MAP / NETWORK</span
+          ><span id="map-count">0 RECORDS</span
+          ><span id="zoom-label">SCALE 1.00×</span>
+        </div>
+        <div class="map-empty" id="map-empty">
+          <span class="empty-mark">◎</span>
+          <p>THE MAP IS YOURS TO BUILD</p>
+          <span>Record a view, then bring it into relation with the world.</span
+          ><button id="empty-create">+ RECORD YOUR FIRST VIEW</button>
+        </div>
+        <svg
+          id="map"
+          class="map-svg"
+          aria-label="Map connecting your views and possible clashes"
+          viewBox="0 0 900 700"
+          preserveAspectRatio="xMidYMid meet"
+        ></svg>
+        <div class="map-controls">
+          <button id="zoom-in" aria-label="Zoom in">+</button
+          ><button id="zoom-out" aria-label="Zoom out">−</button
+          ><button id="zoom-reset" aria-label="Reset map">⌾</button>
+        </div>
+        <div class="legend">
+          <span><i class="key current"></i> CURRENT VIEW</span
+          ><span><i class="key proposal"></i> CLASH PROPOSAL</span
+          ><span><i class="key draft"></i> DRAFT</span>
+        </div>
+        <nav class="map-modes" aria-label="Map layout">
+          <button class="mode active" data-mode="network">● NETWORK</button
+          ><button class="mode" data-mode="focus">○ FOCUS</button>
+        </nav>
+      </section>
+      <aside class="dossier" id="dossier">
+        <div class="dossier-top">
+          <span id="dossier-kicker">INDEX / YOUR WORLDVIEW</span
+          ><span id="built-date"></span>
+        </div>
+        <div id="dossier-body"></div>
+      </aside>
+    </div>
+    <section class="index-page" id="index-page" hidden>
+      <div class="index-heading">
+        <div>
+          <p class="eyebrow">THE WHOLE RECORD</p>
+          <h1>Worldview index<span id="index-count"></span></h1>
+        </div>
+        <button class="top-action new-button" id="index-create">
+          + RECORD VIEW
+        </button>
+      </div>
+      <div class="index-grid" id="index-grid"></div>
+    </section>
+    <section class="debates-page" id="debates-page" hidden>
+      <div class="debate-heading">
+        <div>
+          <p class="eyebrow">OPPOSED INQUIRY / SOURCE-LED</p>
+          <h1>Debate rooms</h1>
+          <p>
+            Assign starting positions. Let agents research, challenge claims,
+            and show where the evidence stops.
+          </p>
+        </div>
+        <button class="lime-button" id="debate-create">+ START A DEBATE</button>
+      </div>
+      <div class="debate-layout">
+        <nav
+          class="debate-list"
+          id="debate-list"
+          aria-label="Debate rooms"
+        ></nav>
+        <article class="debate-detail" id="debate-detail">
+          <div class="debate-blank">
+            Create a question and assign two different starting positions.
+            Evidence can arrive later.
+          </div>
+        </article>
+      </div>
+    </section>
+    <dialog id="view-dialog">
+      <form id="view-form" method="dialog">
+        <input type="hidden" name="profileId" /><input
+          type="hidden"
+          name="origin"
+        />
+        <div class="dialog-head">
+          <div>
+            <span class="eyebrow">NEW CASE FILE</span>
+            <h2 id="view-dialog-title">Record a view</h2>
+          </div>
+          <button
+            class="close-button"
+            type="button"
+            id="dialog-close"
+            aria-label="Close"
+          >
+            ×
+          </button>
+        </div>
+        <label class="field"
+          >WHAT DO YOU CURRENTLY THINK?<textarea
+            name="statement"
+            required
+            maxlength="4000"
+            placeholder="Say it in your own words. Uncertainty is welcome."
+          ></textarea>
+        </label>
+        <div class="field-row">
+          <label class="field"
+            >SHORT TITLE <span class="soft">OPTIONAL</span
+            ><input
+              name="title"
+              maxlength="140"
+              placeholder="A phrase to find it later" /></label
+          ><label class="field"
+            >SCOPE <span class="soft">OPTIONAL</span
+            ><input
+              name="scope"
+              maxlength="1200"
+              placeholder="Where or when this applies"
+          /></label>
+        </div>
+        <label class="field"
+          >CATEGORIES <span class="soft">OPTIONAL · HASHTAGS</span
+          ><input
+            name="tags"
+            maxlength="400"
+            placeholder="#work #health #learning"
+        /></label>
+        <div class="field-row">
+          <label class="field"
+            >CONFIDENCE<select name="confidence">
+              <option value="low">LOW / TENTATIVE</option>
+              <option value="medium">MEDIUM / LEANING</option>
+              <option value="high">HIGH / STRONGLY HELD</option>
+            </select></label
+          ><label class="field"
+            >UNCERTAINTY <span class="soft">OPTIONAL</span
+            ><input
+              name="uncertainty"
+              maxlength="2000"
+              placeholder="What might you be missing?"
+          /></label>
+        </div>
+        <label class="field"
+          >EVIDENCE / REASONS SO FAR <span class="soft">OPTIONAL</span
+          ><textarea
+            name="evidence"
+            class="short"
+            maxlength="4000"
+            placeholder="Links, notes, or leave it blank for now."
+          ></textarea></label
+        ><label class="current-check"
+          ><input type="checkbox" name="current" checked /><span
+            >Mark as my current view</span
+          ><small
+            >This records your stance. It does not mean verified or
+            settled.</small
+          ></label
+        >
+        <div id="view-origin-note" class="view-origin-note" hidden></div>
+        <div class="dialog-actions">
+          <button class="flat-button" type="button" id="dialog-cancel">
+            CANCEL</button
+          ><button class="lime-button" type="submit">SAVE VIEW ↗</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="profile-dialog">
+      <form id="profile-form" method="dialog">
+        <div class="dialog-head">
+          <div>
+            <span class="eyebrow">NEW AGENT IDENTITY</span>
+            <h2>Create agent profile</h2>
+          </div>
+          <button
+            class="close-button"
+            type="button"
+            data-close-profile
+            aria-label="Close"
+          >
+            ×
+          </button>
+        </div>
+        <label class="field"
+          >PROFILE NAME<input
+            name="name"
+            maxlength="80"
+            required
+            placeholder="Research partner" /></label
+        ><label class="field"
+          >AGENT INSTRUCTIONS <span class="soft">OPTIONAL</span
+          ><textarea
+            name="instructions"
+            maxlength="2000"
+            placeholder="How should this agent approach its own views and proposals?"
+          ></textarea>
+        </label>
+        <p class="profile-explainer">
+          This profile has its own views and inquiries. It can propose edits to
+          My views; those proposals wait for your review.
+        </p>
+        <div class="dialog-actions">
+          <button type="button" class="flat-button" data-close-profile>
+            Cancel</button
+          ><button type="submit" class="lime-button">CREATE PROFILE ↗</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="debate-dialog">
+      <form id="debate-form" method="dialog">
+        <input type="hidden" name="seedViewId" />
+        <div class="dialog-head">
+          <div>
+            <span class="eyebrow">NEW INQUIRY</span>
+            <h2>Start an inquiry</h2>
+          </div>
+          <button
+            class="close-button"
+            type="button"
+            id="debate-close"
+            aria-label="Close"
+          >
+            ×
+          </button>
+        </div>
+        <div id="seed-view-preview" class="seed-view-preview" hidden></div>
+        <label class="field"
+          >BRING SOMETHING TO INVESTIGATE<textarea
+            name="capture"
+            maxlength="8000"
+            placeholder="Paste a thought, a quote, a tweet, an article URL, or the question on your mind."
+          ></textarea>
+        </label>
+        <label class="field"
+          >QUESTION · REVIEW THE SUGGESTION<textarea
+            name="question"
+            required
+            maxlength="4000"
+            placeholder="What would you like to understand?"
+          ></textarea>
+        </label>
+        <label class="field"
+          >WHAT WOULD MAKE THIS USEFUL?<select name="purpose">
+            <option value="understand">Understand something</option>
+            <option value="test">Test a belief</option>
+            <option value="decide">Make a decision</option>
+            <option value="note">Keep a note</option>
+          </select></label
+        ><label class="field"
+          >WHAT WOULD HELP? · OPTIONAL<textarea
+            name="intent"
+            maxlength="2000"
+            placeholder="A smaller uncertainty, a choice to make, a routine to try…"
+          ></textarea>
+        </label>
+        <p class="debate-form-note">
+          Bring a few observations. Ask the guide for one revealing move, then
+          accept, edit or reject it. Nothing runs automatically.
+        </p>
+        <details class="optional-agent">
+          <summary>CHOOSE YOUR OWN PERSPECTIVES · OPTIONAL</summary>
+          <label class="current-check"
+            ><input type="checkbox" name="usePerspectives" /><span
+              >Add these research perspectives to the inquiry</span
+            ></label
+          >
+          <div class="field-row">
+            <label class="field"
+              >RESEARCHER NAME<input
+                name="thesisName"
+                maxlength="120"
+                value="Supporting investigator" /></label
+            ><label class="field"
+              >STARTING POSITION<textarea
+                name="thesisPosition"
+                maxlength="4000"
+              ></textarea>
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field"
+              >RESEARCHER NAME<input
+                name="antithesisName"
+                maxlength="120"
+                value="Critical investigator" /></label
+            ><label class="field"
+              >STARTING POSITION<textarea
+                name="antithesisPosition"
+                maxlength="4000"
+              ></textarea>
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field"
+              >SYNTHESIS NAME · OPTIONAL<input
+                name="synthesisName"
+                maxlength="120" /></label
+            ><label class="field"
+              >SYNTHESIS FOCUS · OPTIONAL<textarea
+                name="synthesisPosition"
+                maxlength="4000"
+              ></textarea>
+            </label>
+          </div>
+        </details>
+        <div class="dialog-actions">
+          <button class="flat-button" type="button" id="debate-cancel">
+            CANCEL</button
+          ><button class="lime-button" type="submit">CREATE INQUIRY ↗</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script src="./demo-shim.js"></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

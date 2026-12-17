@@ -170,8 +170,17 @@
       </label>
       <label class="field-label">
         4. General description / brief (optional — spaces &amp; new lines preserved)
-        <textarea id="intake-description-input" class="field-input smart-textarea" rows="3" maxlength="1600" placeholder="Context, angle, or what you want explored… (Enter adds a new line)"></textarea>
+        <textarea id="intake-description-input" class="field-input smart-textarea" rows="3" maxlength="1600" placeholder="Context, angle, or what you want explored… (Enter adds a new line; paste or drop images below)"></textarea>
       </label>
+      <div class="field-label" data-image-drop-slot="intake">
+        <span>Reference files (optional — images, PDF, or .md · paste ⌘V, drag &amp; drop, or pick)</span>
+        <div class="media-composer-row">
+          <button type="button" class="mini-action" data-image-pick-slot="intake">+ Attach file</button>
+          <span class="mono-muted">Images, PDF (20 MB), or Markdown (.md) · Agents inspect these directly</span>
+          <input type="file" accept="image/*,.pdf,.md,.markdown,text/markdown,application/pdf" multiple hidden data-image-file-slot="intake">
+        </div>
+        <div class="media-strip" data-image-strip="intake"></div>
+      </div>
       <label class="field-label">
         5. What concrete artifact should come back to you?
         <input id="intake-outcome-input" class="field-input" type="text" maxlength="260" placeholder="e.g., A 20-case comparison table with costs and failure modes" required>
@@ -193,6 +202,28 @@
         <button type="submit" class="btn-primary">Stage On Hold &amp; Pitch to Desk →</button>
       </div>
     </form>
+  </div>
+
+  <div id="image-lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="File preview">
+    <div class="lightbox-inner">
+      <div class="lightbox-bar">
+        <div class="lightbox-meta">
+          <strong id="lightbox-name">File</strong>
+          <span id="lightbox-caption" class="mono-muted"></span>
+        </div>
+        <div class="lightbox-actions">
+          <button type="button" id="lightbox-md-toggle" class="mini-action" hidden>Raw .md</button>
+          <a id="lightbox-open" class="mini-action" href="#" target="_blank" rel="noopener">Open raw ↗</a>
+          <a id="lightbox-download" class="mini-action approve" href="#" download>Download</a>
+          <button type="button" id="lightbox-close" class="icon-btn" aria-label="Close preview">✕</button>
+        </div>
+      </div>
+      <div class="lightbox-stage">
+        <img id="lightbox-img" alt="" hidden>
+        <iframe id="lightbox-pdf" class="lightbox-pdf" title="PDF preview" hidden></iframe>
+        <div id="lightbox-md" class="lightbox-md" hidden></div>
+      </div>
+    </div>
   </div>
 
   <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="false"></div>
