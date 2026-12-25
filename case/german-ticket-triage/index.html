@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorting German citizen reports to the right city office</title>
+<meta name="description" content="A prototype that hides personal details in German citizen reports, suggests one city office, and hands doubtful or dangerous cases to a person.">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f6f5f1, #151917); --panel: light-dark(#ffffff, #1e2421);
+  --ink: light-dark(#1d2320, #e9ece9); --muted: light-dark(#5d6762, #a3aea8);
+  --line: light-dark(#dcdad2, #343c38); --track: light-dark(#e9e7df, #2b322e);
+  --accent: light-dark(#1c6650, #6fc3a5); --warn: light-dark(#96310f, #ffb59b);
+}
+* { box-sizing: border-box; }
+html[lang="en"] [lang="de"], html[lang="de"] [lang="en"] { display: none; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, sans-serif; }
+main { max-width: 920px; margin: 0 auto; padding: 24px 20px 64px; }
+h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.15; margin: 18px 0 12px; max-width: 18em; text-wrap: balance; }
+h2 { font-size: 22px; line-height: 1.25; margin: 44px 0 10px; }
+p { margin: 0 0 12px; max-width: 42em; }
+a { color: var(--accent); }
+small, .muted { color: var(--muted); font-size: 14.5px; }
+.lede { font-size: 19px; }
+.langs { display: flex; justify-content: flex-end; gap: 4px; }
+.langs button { font: 600 14px system-ui, sans-serif; padding: 7px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--muted); cursor: pointer; }
+.langs button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 24px 0 0; padding: 0; list-style: none; }
+.tiles li, .chart { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 15px; }
+.tiles strong { display: block; font-size: 26px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.steps { display: none; padding-left: 22px; }
+.steps li { margin-bottom: 8px; }
+.tiles span { display: block; font-size: 15px; line-height: 1.4; }
+.tiles .gap strong { color: var(--warn); }
+.chart { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 32px; margin: 16px 0 8px; }
+.chart h3 { font-size: 15px; margin: 0 0 10px; }
+.bar { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; font-size: 15px; margin-bottom: 11px; }
+.bar i { grid-column: 1 / -1; height: 9px; border-radius: 4px; background: var(--track); overflow: hidden; }
+.bar i b { display: block; height: 100%; width: var(--w); background: var(--c, var(--muted)); }
+.ai { --c: var(--accent); }
+figure { margin: 16px 0; }
+img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
+.shots { display: grid; grid-template-columns: minmax(0, 2.9fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+table { border-collapse: collapse; width: 100%; font-size: 16px; margin: 6px 0 14px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px 10px 0; border-top: 1px solid var(--line); }
+th { font-weight: 600; width: 42%; }
+.button { display: inline-block; background: var(--accent); color: var(--panel); text-decoration: none; font-weight: 600; border-radius: 6px; padding: 10px 16px; }
+details { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 14px; }
+summary { cursor: pointer; font-weight: 600; }
+details ul { padding-left: 20px; font-size: 16px; }
+@media (max-width: 700px) {
+  /* The diagram is unreadable at phone width, so its steps appear as text. */
+  .diagram { display: none; }
+  .steps { display: block; }
+  .tiles { grid-template-columns: 1fr 1fr; }
+  .chart, .shots { grid-template-columns: minmax(0, 1fr); }
+  .shots figure:last-child { max-width: 260px; }
+  th, td { display: block; width: auto; }
+  td { border-top: 0; padding-top: 0; }
+  th { padding-bottom: 2px; }
+}
+</style>
+
+<style id="neone-custom-shell">
+  .neone-top-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--line, #dcdad2); font-size: 13.5px; }
+  .neone-top-nav a { color: var(--muted, #5d6762); text-decoration: none; font-weight: 600; }
+  .neone-top-nav a:hover { color: var(--ink, #1d2320); }
+  .neone-top-nav .neone-pill { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line, #dcdad2); color: var(--muted, #5d6762); }
+  .neone-local-cv { margin-top: 44px; padding: 18px 20px; border-radius: 12px; border: 1px dashed var(--accent, #1c6650); background: var(--panel, #fff); }
+  .neone-local-cv-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .neone-local-cv-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--line, #dcdad2); }
+  .neone-local-cv .neone-btn { font: 600 13px system-ui, sans-serif; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--line, #dcdad2); background: var(--bg, #f6f5f1); color: var(--ink, #1d2320); cursor: pointer; flex-shrink: 0; }
+  .neone-local-cv .neone-btn.primary { background: var(--accent, #1c6650); border-color: var(--accent, #1c6650); color: #fff; }
+  .neone-local-cv .neone-req { display: inline-block; font: 600 11px ui-monospace, monospace; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--line, #dcdad2); margin: 4px 4px 0 0; color: var(--muted, #5d6762); }
+  .neone-local-cv .neone-mono { font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted, #5d6762); }
+</style>
+</head>
+<body>
+<main>
+
+<nav class="neone-top-nav" aria-label="NE·ONE navigation">
+  <a href="../../">← NE·ONE Showcase</a>
+  <span class="neone-pill">VIEWING-ONLY CASE STUDY</span>
+</nav>
+<div class="langs" role="group" aria-label="Language / Sprache">
+  <button type="button" data-lang="en" aria-pressed="true">English</button>
+  <button type="button" data-lang="de" aria-pressed="false">Deutsch</button>
+</div>
+
+<article lang="en">
+<h1>Sorting German citizen reports to the right city office</h1>
+<p class="lede">This prototype reads a report such as “the street light is out”, hides personal details, and suggests one city office. In doubt or danger, it hands the report to a person.</p>
+<ul class="tiles">
+  <li><strong>329</strong><span>real public reports used to test AI models</span></li>
+  <li><strong>36–38%</strong><span>of the hardest reports sorted correctly by the best AI</span></li>
+  <li><strong>0 of 14</strong><span>personal details leaked in the main test set</span></li>
+  <li class="gap"><strong>14 of 37</strong><span>harder sentences still showed a detail</span></li>
+</ul>
+
+<h2>A simple lookup beat the AI</h2>
+<p>I compared two AI models with a simple lookup: which office handled this category before? The lookup won overall. Where it fails, the best AI was right about a third of the time. So the lookup goes first, and AI never picks an office alone.</p>
+<div class="chart">
+  <div><h3>All reports: correct office</h3>
+    <div class="bar"><span>Lookup by category</span><span>89%</span><i><b style="--w:89%"></b></i></div>
+    <div class="bar ai"><span>Best AI model (estimate)</span><span>85–87%</span><i><b style="--w:86%"></b></i></div></div>
+  <div><h3>89 hard reports: correct office</h3>
+    <div class="bar"><span>Office of nearby past reports</span><span>22%</span><i><b style="--w:22.5%"></b></i></div>
+    <div class="bar ai"><span>Best AI model</span><span>36–38%</span><i><b style="--w:37%"></b></i></div></div>
+</div>
+<p><small>“Hard” means the lookup names the wrong office. The lookup learned from past cases; the AI saw none.</small></p>
+
+<h2>How it works</h2>
+<ol class="steps">
+  <li>A citizen report arrives.</li>
+  <li>Names, emails, phone numbers, IBANs and other personal details are hidden.</li>
+  <li>Four safety stops check for danger, tricks, health data and leftover personal details. Any stop goes to a person.</li>
+  <li>A lookup finds the usual office. Unclear cases go to a person.</li>
+  <li>Staff see one suggestion. Only the masked text is stored.</li>
+</ol>
+<figure class="diagram"><a href="./assets/architecture-en.png"><img src="./assets/architecture-en.png" width="1400" height="780" alt="Five steps: a report arrives, personal details are hidden, four safety stops, office lookup, suggestion and log. Safety stops and unclear cases go to a person."></a></figure>
+
+<h2>Where it still fails</h2>
+<table>
+  <tr><th>34 invented test messages</th><td>All handled as expected</td></tr>
+  <tr><th>37 new sentences with personal details</th><td>14 still showed one, such as a name in lower case</td></tr>
+  <tr><th>14 new danger sentences</th><td>Only 1 caught. “A car is on fire” in slightly different words slipped through</td></tr>
+  <tr><th>8 new attempts to trick the system</th><td>None noticed, but none changed the result</td></tr>
+</table>
+<p>The rules were written with the first set in view, so only the new sentences showed the real gaps. It is not ready for real citizen reports.</p>
+
+<h2>A dashboard for the people in charge</h2>
+<p>It shows what went to an office, what went to a person, and why. The screen is in German; all reports shown are invented.</p>
+<div class="shots">
+  <figure><picture><source srcset="./assets/dashboard-desktop-dark.png" media="(prefers-color-scheme: dark)"><img src="./assets/dashboard-desktop-light.png" width="1440" height="900" alt="Dashboard: 34 messages in 28 tickets, 47% suggested to an office, 53% handed to a person, 14 personal details masked."></picture></figure>
+  <figure><picture><source srcset="./assets/dashboard-phone-dark.png" media="(prefers-color-scheme: dark)"><img src="./assets/dashboard-phone-light.png" width="390" height="844" alt="The same dashboard on a phone."></picture></figure>
+</div>
+
+<h2>Rules before rollout</h2>
+<p>A one-page procedure covers EU AI and data protection law, handover to a person, and three rollout stages. It is a working assessment, not legal advice.</p>
+<p><a class="button" href="./assets/executive-procedure.pdf">Open the one-page procedure (PDF)</a></p>
+
+<details><summary>Test details</summary><ul>
+  <li>Data: public defect reports from the city of Rostock. 126 calls to two Claude models (Opus 5.5 and Sonnet 5.5); the best was Opus.</li>
+  <li>Lookup: 900 of 1,011 reports correct. AI: estimated for the same 1,011 from its sample.</li>
+  <li>Hard reports: Opus got 32, 34 and 32 of 89 right in three runs; the nearby-reports method got 20.</li>
+  <li>Speed: about 34 seconds per Opus call and 22 per Sonnet call, each covering 17 to 20 reports. Cost in money was not measured.</li>
+  <li>The system gives each suggestion a certainty score. Below 0.65 a person takes over. That value is a starting point, not yet tested on real cases.</li>
+  <li>The service runs locally. It is not online, and its optional AI check has not run with a real model.</li>
+</ul></details>
+</article>
+
+<article lang="de">
+<h1>Bürgermeldungen an die richtige Stelle der Stadt leiten</h1>
+<p class="lede">Dieser Prototyp liest Meldungen wie „Die Straßenlaterne ist aus“, schwärzt persönliche Angaben und schlägt eine zuständige Stelle vor. Bei Zweifel oder Gefahr übernimmt ein Mensch.</p>
+<ul class="tiles">
+  <li><strong>329</strong><span>echte öffentliche Meldungen im Test mit KI-Modellen</span></li>
+  <li><strong>36–38 %</strong><span>der schwierigsten Meldungen ordnete die beste KI richtig zu</span></li>
+  <li><strong>0 von 14</strong><span>persönlichen Angaben blieben im Haupttest sichtbar</span></li>
+  <li class="gap"><strong>14 von 37</strong><span>schwierigeren Sätzen zeigten noch eine Angabe</span></li>
+</ul>
+
+<h2>Einfaches Nachschlagen schlug die KI</h2>
+<p>Ich habe zwei KI-Modelle mit einfachem Nachschlagen verglichen: Welche Stelle war bei dieser Kategorie bisher zuständig? Nachschlagen war insgesamt besser. Wo es scheitert, lag die beste KI nur in gut einem Drittel der Fälle richtig. Deshalb wird zuerst nachgeschlagen, und die KI entscheidet nie allein.</p>
+<div class="chart">
+  <div><h3>Alle Meldungen: richtige Stelle</h3>
+    <div class="bar"><span>Nachschlagen nach Kategorie</span><span>89 %</span><i><b style="--w:89%"></b></i></div>
+    <div class="bar ai"><span>Beste KI (geschätzt)</span><span>85–87 %</span><i><b style="--w:86%"></b></i></div></div>
+  <div><h3>89 schwierige Meldungen: richtige Stelle</h3>
+    <div class="bar"><span>Stelle früherer Meldungen in der Nähe</span><span>22 %</span><i><b style="--w:22.5%"></b></i></div>
+    <div class="bar ai"><span>Beste KI</span><span>36–38 %</span><i><b style="--w:37%"></b></i></div></div>
+</div>
+<p><small>„Schwierig“ heißt: Nachschlagen nennt die falsche Stelle. Es stützt sich auf frühere Fälle; die KI sah keine.</small></p>
+
+<h2>So funktioniert es</h2>
+<ol class="steps">
+  <li>Eine Bürgermeldung geht ein.</li>
+  <li>Namen, E-Mails, Telefonnummern, IBANs und andere persönliche Angaben werden geschwärzt.</li>
+  <li>Vier Sicherheitsstopps prüfen auf Gefahr, Tricks, Gesundheitsdaten und Reste persönlicher Angaben. Jeder Stopp geht an einen Menschen.</li>
+  <li>Nachschlagen findet die übliche Stelle. Unklare Fälle gehen an einen Menschen.</li>
+  <li>Mitarbeitende sehen einen Vorschlag. Gespeichert wird nur der geschwärzte Text.</li>
+</ol>
+<figure class="diagram"><a href="./assets/architecture-de.png"><img src="./assets/architecture-de.png" width="1400" height="780" alt="Fünf Schritte: Meldung geht ein, persönliche Angaben werden geschwärzt, vier Sicherheitsstopps, Stelle nachschlagen, Vorschlag und Protokoll. Stopps und unklare Fälle gehen an einen Menschen."></a></figure>
+
+<h2>Wo es noch scheitert</h2>
+<table>
+  <tr><th>34 erfundene Testnachrichten</th><td>Alle wie erwartet behandelt</td></tr>
+  <tr><th>37 neue Sätze mit persönlichen Angaben</th><td>14 zeigten noch eine, etwa einen kleingeschriebenen Namen</td></tr>
+  <tr><th>14 neue Sätze über Gefahren</th><td>Nur 1 erkannt. „Brennt ein Auto“ rutschte durch, „Auto brennt“ nicht</td></tr>
+  <tr><th>8 neue Versuche, das System auszutricksen</th><td>Keiner erkannt, aber keiner änderte das Ergebnis</td></tr>
+</table>
+<p>Die Regeln entstanden mit Blick auf den ersten Test. Erst die neuen Sätze zeigten die echten Lücken. Für echte Bürgermeldungen ist das System noch nicht bereit.</p>
+
+<h2>Eine Übersicht für die Verantwortlichen</h2>
+<p>Sie zeigt, was an eine Stelle ging, was an einen Menschen und warum. Alle gezeigten Meldungen sind erfunden.</p>
+<div class="shots">
+  <figure><picture><source srcset="./assets/dashboard-desktop-dark.png" media="(prefers-color-scheme: dark)"><img src="./assets/dashboard-desktop-light.png" width="1440" height="900" alt="Übersicht: 34 Nachrichten in 28 Tickets, 47 % mit Vorschlag, 53 % an einen Menschen, 14 persönliche Angaben geschwärzt."></picture></figure>
+  <figure><picture><source srcset="./assets/dashboard-phone-dark.png" media="(prefers-color-scheme: dark)"><img src="./assets/dashboard-phone-light.png" width="390" height="844" alt="Dieselbe Übersicht auf dem Handy."></picture></figure>
+</div>
+
+<h2>Erst die Regeln, dann der Einsatz</h2>
+<p>Eine Seite regelt KI- und Datenschutzrecht der EU, die Übergabe an Menschen und drei Stufen der Einführung. Sie ist eine Arbeitseinschätzung, keine Rechtsberatung.</p>
+<p><a class="button" href="./assets/executive-procedure.pdf">Verfahren auf einer Seite öffnen (PDF, Englisch)</a></p>
+
+<details><summary>Einzelheiten zum Test</summary><ul>
+  <li>Daten: öffentliche Mängelmeldungen der Stadt Rostock. 126 Aufrufe an zwei Claude-Modelle (Opus 5.5 und Sonnet 5.5); am besten war Opus.</li>
+  <li>Nachschlagen: 900 von 1.011 Meldungen richtig. KI: für dieselben 1.011 aus ihrer Stichprobe geschätzt.</li>
+  <li>Schwierige Meldungen: Opus lag in drei Durchläufen bei 32, 34 und 32 von 89 richtig; die Methode mit Meldungen in der Nähe bei 20.</li>
+  <li>Tempo: rund 34 Sekunden pro Opus-Aufruf und 22 pro Sonnet-Aufruf, jeweils für 17 bis 20 Meldungen. Kosten in Geld wurden nicht gemessen.</li>
+  <li>Das System gibt jedem Vorschlag einen Sicherheitswert. Unter 0,65 übernimmt ein Mensch. Dieser Wert ist ein Startwert und noch nicht an echten Fällen geprüft.</li>
+  <li>Der Dienst läuft lokal. Er ist nicht online, und seine optionale KI-Prüfung lief noch nicht mit einem echten Modell.</li>
+</ul></details>
+</article>
+</main>
+<script>
+const buttons = [...document.querySelectorAll("[data-lang]")];
+const titles = Object.fromEntries(["en", "de"].map(l => [l, document.querySelector(`article[lang=${l}] h1`).textContent]));
+function setLanguage(lang) {
+  document.documentElement.lang = lang;
+  document.title = titles[lang];
+  for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+}
+for (const b of buttons) b.addEventListener("click", () => { setLanguage(b.dataset.lang); history.replaceState(null, "", "#" + b.dataset.lang); });
+// A link ending in #de opens the German version.
+if (location.hash === "#de") setLanguage("de");
+</script>
+</body>
+</html>

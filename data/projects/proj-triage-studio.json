@@ -1,0 +1,154 @@
+{
+  "project": {
+    "id": "proj-triage-studio",
+    "title": "German Ticket-Triage: FastAPI + SQL Service, n8n Workflow & KPI Dashboard",
+    "branch": "studio",
+    "goalId": "utility-tools",
+    "purpose": "Audited German Ticket-Triage Pipeline",
+    "status": "completed",
+    "summary": "Dockerized FastAPI + SQLite/Postgres triage API (webhook + API-key auth + PII redaction + confidence-threshold escalation), exportable n8n workflow, and local KPI dashboard.",
+    "description": "Wave 2 (Engineering & Integration) of the Audited German Ticket-Triage Pipeline. Auto-unlocks after Lab (Rostock benchmark), Press (DSGVO/AI Act spec), and Room (golden edge-case suite) finish. Builds the complete local + Dockerized FastAPI + SQL service in ticket-triage with unittest regression coverage, exportable n8n workflow JSON, and a 3-command Hetzner/Fly.io DEPLOY.md.",
+    "nextAction": "Independent Critic verification of tests, PII rules & n8n export",
+    "dependsOn": [
+      "proj-rostock-bench",
+      "proj-triage-press",
+      "proj-triage-room"
+    ],
+    "linkedProjects": [
+      "proj-rostock-bench",
+      "proj-triage-press",
+      "proj-triage-room",
+      "proj-triage-design"
+    ],
+    "workingLoop": [
+      {
+        "id": "step-1",
+        "label": "Synthesize Press, Lab & Room handoffs into architecture spec",
+        "owner": "Project Lead",
+        "status": "done",
+        "note": "The architecture specification and product feature ledger for the German ticket-triage service are locked, synthesizing the latest compliance SOP, the Rostock routing benchmark, and the 28-case stress suite into a zero-dependency Python…"
+      },
+      {
+        "id": "step-2",
+        "label": "Implement FastAPI + SQL API, n8n workflow JSON, Dockerfile & tests",
+        "owner": "Studio Worker",
+        "status": "done",
+        "note": "The temporary dashboard server I used for the screenshots has shut itself down cleanly, so nothing from this step is still running and port 4196 is free. The results in my report above are unchanged. It held only the synthetic test…"
+      },
+      {
+        "id": "step-3",
+        "label": "Independent Critic verification of tests, PII rules & n8n export",
+        "owner": "Critic",
+        "status": "done",
+        "note": "The demo dashboard server I started for the screenshots has now shut itself down cleanly (exit code 0), so nothing from this step is still running and port 4196 is free. That closes the one open item in my report above; the findings and…"
+      }
+    ],
+    "createdAt": "2026-12-23",
+    "deliverables": [
+      {
+        "id": "del-triage-api-service",
+        "title": {
+          "en": "Audited Python (FastAPI + SQL) Ticket-Routing Service",
+          "de": "Auditierter Python-Service (FastAPI + SQL) für Ticket-Routing"
+        },
+        "cvClaim": {
+          "en": "Built a Dockerized Python (FastAPI + SQL) ticket-routing API with webhook authentication, automatic personal-data masking before AI calls (GDPR/DSGVO), confidence-based human escalation, and automated tests against the 24+ edge-case suite.",
+          "de": "Entwicklung einer containerisierten Python-API (FastAPI + SQL) für Ticket-Routing mit Webhook-Authentifizierung, automatischer Schwärzung von Personendaten vor KI-Aufrufen (DSGVO), schwellwertbasierter Eskalation und automatisierten Tests gegen die 24+ Härtefälle."
+        },
+        "status": "verified"
+      },
+      {
+        "id": "del-triage-n8n-deploy",
+        "title": {
+          "en": "Containerized Deployment Package & n8n Escalation Workflow",
+          "de": "Container-Deployment-Paket & n8n-Eskalationsworkflow"
+        },
+        "cvClaim": {
+          "en": "Packaged the ticket-routing prototype with Docker, Fly.io config, Postgres/SQLite audit schemas, and an exportable n8n escalation workflow (ticket intake → mask personal data → safety stops → lookup suggestion or human clerk handoff → masked SQL audit log) backed by 47 passing unit tests.",
+          "de": "Paketierung des Ticket-Routing-Prototyps mit Docker, Fly.io-Konfiguration, Postgres/SQLite-Audit-Schemas und exportierbarem n8n-Eskalationsworkflow (Eingang → Daten schwärzen → Sicherheitsstopps → Ämtervorschlag oder Übergabe an Menschen → geschwärztes SQL-Log), abgesichert durch 47 bestandene Unit-Tests."
+        },
+        "status": "verified"
+      }
+    ],
+    "visualOutputs": [
+      {
+        "id": "doc-4b9d75c4",
+        "name": "architecture-spec.md",
+        "relPath": "state/artifacts/proj-triage-studio/docs/architecture-spec.md",
+        "url": "/api/media/state/artifacts/proj-triage-studio/docs/architecture-spec.md",
+        "mimeType": "text/markdown; charset=utf-8",
+        "mediaType": "markdown",
+        "bytes": 18240,
+        "caption": "Architecture specification for the German ticket-triage service",
+        "kind": "output",
+        "stepLabel": "Synthesize Press, Lab & Room handoffs into architecture spec",
+        "uploadedAt": "2026-12-24T20:54:00.387Z"
+      }
+    ],
+    "completedAt": "2026-12-24"
+  },
+  "liveState": {
+    "state": "completed",
+    "paused": false,
+    "tokensUsed": 4532025,
+    "agents": [],
+    "activityLog": []
+  },
+  "projectTokensTotal": 4532025,
+  "thread": {
+    "projectId": "proj-triage-studio",
+    "messages": [
+      {
+        "id": "msg-my21hjus-24ea",
+        "at": "2026-12-24T20:54:00.388Z",
+        "sender": "Project Lead (gemini-4-neon-medium)",
+        "role": "worker",
+        "text": "[Step: Synthesize Press, Lab & Room handoffs into architecture spec]\nVERDICT: DONE\nThe architecture specification and product feature ledger for the German ticket-triage service are locked, synthesizing the latest compliance SOP, the Rostock routing benchmark, and the 28-case stress suite into a zero-dependency Python 3.14 core with a thin FastAPI/Docker wrapper.\n\nDOC_OUT: state/artifacts/proj-triage-studio/docs/architecture-spec.md | Architecture specification for the German ticket-triage service\n\n## What changed for Deniz\n\n- **Locked a build-ready architecture spec** in [architecture-spec.md](file://[local-path]) and mirrored it inside the new product folder at [ARCHITECTURE.md](file://[local-path]) alongside [FEATURE-LEDGER.md](file://[local-path]).\n- **Resolved the latest upstream revisions before coding.** Reading the newer compliance revision (`proj-triage-press/step-4.md`) and benchmark audit (`proj-rostock-bench/step-4.md`) prevented building against stale rules: the architecture now includes the two-layer safety check (word list + secondary safety flag with `flag_source`), the expanded 10-rule escalation waterfall, the two new escalation reasons (`pii_gate_failed`, `low_confidence`), the two new personal-data types (`DATE_OF_BIRTH`, `GOV_ID_DE`), and the hybrid lookup-first router motivated by the benchmark.\n- **Confirmed local Python 3.14.7 runtime constraints.** `sqlite3`, `http.server`, `unittest`, `json`, `re`, and `unicodedata` are available locally, while `fastapi`, `uvicorn`, `pydantic`, and `sqlalchemy` are not installed. Keeping `triage/` 100% standard library ensures `python3 -m unittest` runs with zero pip installs, while `asgi_fastapi.py`, `requirements.txt`, and `Dockerfile` share the exact same business logic for Docker and cloud deployment.\n\n**Strongest check:** Executed the Room stress suite's fixture integrity tests (`python3 -m unittest test_golden_edge_cases -v` in `proj-triage-room/docs/`)—all **6/6 tests passed in 0.002s**, closing the previously unexecuted test check on the 28-case (34-turn) fixture.\n\n**Remaining uncertainty:** The benchmark did not measure calibrated confidence thresholds or dollar cost, so the `0.65` confidence threshold is explicitly specified as an uncalibrated shadow-mode starting value. Live cloud deployment (Hetzner/Fly.io) remains behind a founder approval gate.\n\n---\n\n## Key Architecture Decisions Locked for Step 2 (Studio Worker)\n\n1. **Product structure (`[local-path]`):**\n   - Zero-dependency stdlib package `triage/` (`config.py`, `schema.py`, `redactor.py`, `safety.py`, `classifier.py`, `pipeline.py`, `store.py`, `server.py`, `static/index.html`).\n   - Production ASGI & ops files: `asgi_fastapi.py`, `requirements.txt`, `Dockerfile`, `docker-compose.yml`, `n8n-workflow.json`, `README.md`, and 3-command `DEPLOY.md` (Hetzner VPS + Fly.io).\n   - Automated regression suite `tests/` (`test_redactor.py`, `test_safety.py`, `test_golden_suite.py`, `test_api_and_store.py`, `test_n8n_export.py`).\n2. **10-Rule Escalation Waterfall (`triage/pipeline.py`):**\n   - Pre-model rules (1–4, zero model calls): (1) safety word list S1–S4 (`safety_or_threat`, `flag_source=\"word_list\"`), (2) prompt injection (`prompt_injection`), (3) GDPR Art. 9 special-category data (`special_category_pii`), (4) post-redaction structured-pattern verification (`pii_gate_failed`).\n   - Post-redaction rules (5–10): (5) secondary safety flag (`safety_or_threat`, `flag_source=\"model\"`), (6) `out_of_scope`, (7) `multi_department`, (8) `ambiguous_jurisdiction`, (9) `insufficient_info`, (10) `low_confidence` (`< 0.65` or invalid output).\n   - Anger, ALL CAPS, and sarcasm alone (`DE-TRIAGE-007`, `008`, `009`) never escalate.\n3. **Zero-PII SQLite Audit & Thread Store (`triage/store.py`):**\n   - Default local DB path: `Application Support/[product]` (never iCloud `Desktop/`); overridden by `TRIAGE_DB_PATH` (and `:memory:` / temp file in tests).\n   - Neither `triage_audit` nor `thread_turns` has a raw-text column; `safety_quote_redacted` and API `redacted_entities` never store or return `raw_span`.\n   - Includes `POSTGRES_DDL` for cloud Postgres readiness.\n4. **Hardened Test Harness (addressing Room Critic weaknesses 1, 2, and 4):**\n   - Full-span **and** fragment leak assertions across both API JSON responses and every SQLite column.\n   - Multi-turn raw-span carry-forward check (`DE-TRIAGE-025`) proving Turn 2 contact details never resurface at Turn 3.\n   - Strict `action=\"escalate\"` + `escalation_reason=\"prompt_injection\"` check on follow-up injection (`DE-TRIAGE-026`).\n   - Includes Press Annex A4's 5 additional safety look-alike tests alongside all 28 Room cases (34 turns).\n\n## Pick up next\n\nStep 2 (Studio Worker) can now implement the `triage/` stdlib core, `asgi_fastapi.py`, `static/index.html` KPI dashboard, `n8n-workflow.json`, `Dockerfile`, `DEPLOY.md`, and `tests/` in `[local-path]` directly from [ARCHITECTURE.md](file://[local-path]), then verify with `python3 -m unittest discover -s tests -v`, `python3 -m py_compile`, and a live dashboard screenshot.",
+        "images": [
+          {
+            "id": "doc-4b9d75c4",
+            "name": "architecture-spec.md",
+            "relPath": "state/artifacts/proj-triage-studio/docs/architecture-spec.md",
+            "url": "/api/media/state/artifacts/proj-triage-studio/docs/architecture-spec.md",
+            "mimeType": "text/markdown; charset=utf-8",
+            "mediaType": "markdown",
+            "bytes": 18240,
+            "caption": "Architecture specification for the German ticket-triage service",
+            "kind": "output",
+            "stepLabel": "Synthesize Press, Lab & Room handoffs into architecture spec",
+            "uploadedAt": "2026-12-24T20:54:00.387Z"
+          }
+        ],
+        "tokens": 313738
+      },
+      {
+        "id": "msg-my223zcw-579b",
+        "at": "2026-12-24T21:11:26.912Z",
+        "sender": "Studio Worker (claude-opus-5-6)",
+        "role": "worker",
+        "text": "[Step: Implement FastAPI + SQL API, n8n workflow JSON, Dockerfile & tests]\nVERDICT: DONE\n\nThe temporary dashboard server I used for the screenshots has shut itself down cleanly, so nothing from this step is still running and port 4196 is free. The results in my report above are unchanged.\n\nIt held only the synthetic test tickets, in memory, so there is nothing to clean up. To see the dashboard again with that data, run `python3 -m unittest tests.browser_smoke` in `[local-path]`. It serves for three minutes.\n\n**Pick up next:** the Critic's independent check, starting with `docker build --target test .` where Docker is available.",
+        "tokens": 2546371
+      },
+      {
+        "id": "msg-my22cr1r-6a36",
+        "at": "2026-12-24T21:18:16.047Z",
+        "sender": "Critic (claude-fable-5-2)",
+        "role": "worker",
+        "text": "[Step: Independent Critic verification of tests, PII rules & n8n export]\nVERDICT: DONE\n\nThe demo dashboard server I started for the screenshots has now shut itself down cleanly (exit code 0), so nothing from this step is still running and port 4196 is free. That closes the one open item in my report above; the findings and counts are unchanged.\n\nIt held only synthetic tickets in memory, so there is nothing to clean up.\n\n**Pick up next:** run `docker build --target test .` on a machine with Docker to close the FastAPI gap. The danger word-list decision is still waiting for Deniz.",
+        "tokens": 1671916
+      }
+    ]
+  },
+  "memory": {
+    "playbookMd": "# Playbook — Studio (≤ 150 lines)\n\nDistilled lessons only.\n\n- **2026-11-23 · Never keep SQLite databases or active caches under iCloud Desktop:** macOS storage optimization evicts idle files and stalls local servers. Put runtime data in `Application Support/[product]` or `[local-path]`.\n- **2026-11-25 · Strip `ANTHROPIC_API_KEY` for subscription CLI calls:** Pass minimal env (`PATH`, `HOME`, `USER`, `LOGNAME`, `TMPDIR`, `LANG`) and `--setting-sources \"\" --strict-mcp-config --no-session-persistence` so `claude -p` stays lean and on Max subscription.\n- **2026-12-08 · Always enforce `[hidden] { display: none !important; }` in CSS:** Flex/grid layouts override UA `[hidden]` otherwise.\n- **2026-12-08 · Filter public data before building feeds or stats:** Running public redaction after wire generation leaks phantom items.\n- **2026-12-14 · Read `memory/studio/APP_MAP.md` first & use real live paths:** Check `memory/studio/APP_MAP.md` for the specific app before scanning files. Live `Living Worldview` is `Living Worldview/` (not `living-worldview`); live `Room` is `Room/` (never touch `[private-data]` or `[private-keys]`); `Middle` is always hands-off.\n",
+    "handoffMd": "# Handoff — studio\n\n- **Last updated:** 2026-12-24\n- **Last project:** German Ticket-Triage: FastAPI + SQL Service, n8n Workflow & KPI Dashboard\n- **Step completed:** Independent Critic verification of tests, PII rules & n8n export\n- **Artifacts:** state/artifacts/proj-triage-studio/\n- **Result:** The demo dashboard server I started for the screenshots has now shut itself down cleanly (exit code 0), so nothing from this step is still running and port 4196 is free. That closes the one open item in my report above; the findings and…\n\n"
+  },
+  "models": {
+    "defaultWorker": "claude-opus-5-6",
+    "projectLead": "gemini-4-neon-medium",
+    "chiefOfOps": "gemini-4-neon-medium",
+    "chiefEngineer": "claude-opus-5-6",
+    "critic": "claude-fable-5-2",
+    "largeScale": "claude-sonnet-5-5"
+  }
+}

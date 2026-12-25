@@ -11,4 +11,4 @@
   3. **Lab → Design:** Autonomous cross-department MCP server fix cutting a bloated 586KB status payload by 95% and removing false `readOnlyHint` flags (117/117 tests).
   4. **Design:** Unifying 3 web apps onto one WCAG-verified light/dark token sheet (192/192 color pairs tested in 1440px & 390px browsers, 116/116 tests).
 - **Flagship Benchmark:** Rostock Civic Ticket Routing (33 offices, CC0 open data) showing a 30-line geographic kNN-3 baseline tying Claude Opus 5.5 without reading citizen text.
-- **Last synced activity:** `2026-12-17` (33 public projects, 4 replays, 0 privacy leaks).
+- **Last synced activity:** `2026-12-25` (41 public projects, 4 replays, 0 privacy leaks).

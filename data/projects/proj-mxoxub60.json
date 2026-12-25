@@ -7,7 +7,7 @@
     "purpose": "Platform Upgrades (Station, Worldview & Design)",
     "dependsOn": [],
     "linkedProjects": [],
-    "status": "active",
+    "status": "completed",
     "modelProfile": "defaultWorker",
     "description": "In src/workbench/cli.ts, people.ts, and experiment condition specs, add optional claude-cli settings: jsonSchema (--json-schema + structured_output) and thinking: 'off' (--settings '{\"alwaysThinkingEnabled\":false}' + env MAX_THINKING_TOKENS=0). Parse stream-json when either is set so each attempt records thinking_blocks count and verified structured output. Keep existing claude-cli runs backwards-compatible and verify with npm run test:workbench and npx tsc --noEmit",
     "summary": "In src/workbench/cli.ts, people.ts, and experiment condition specs, add optional claude-cli settings: jsonSchema (--json-schema + structured_output) and thinking: 'off' (--settings '{\"alwaysThinkingEnabled\":false}' + env MAX_THINKING_TOKENS=0). Parse… Target output: implement the changes (Internal first, public once verified).",
@@ -31,20 +31,21 @@
         "id": "step-3",
         "label": "Approve one live claude-cli test call for the new structured-output and thinking-off settings",
         "owner": "Room Worker",
-        "status": "queued",
-        "note": "Live smoke call PASSED (thinking_blocks: 0, structuredOutputValid: true) — ready for Room to record verification & close."
+        "status": "done",
+        "note": "The new structured-output and thinking-off settings for Room's claude-cli driver are now verified against the real Claude CLI. The driver's notes and WORKBENCH.md now say this instead of \"not verified live\". This closes the project's…"
       }
     ],
-    "createdAt": "2026-12-15"
+    "createdAt": "2026-12-15",
+    "completedAt": "2026-12-17"
   },
   "liveState": {
-    "state": "idle",
+    "state": "completed",
     "paused": false,
-    "tokensUsed": 2065757,
+    "tokensUsed": 2381268,
     "agents": [],
     "activityLog": []
   },
-  "projectTokensTotal": 2065757,
+  "projectTokensTotal": 2381268,
   "thread": {
     "projectId": "proj-mxoxub60",
     "messages": [
@@ -129,17 +130,26 @@
         "sender": "Engineering Triage",
         "role": "Founder",
         "text": "Engineering resolution (Room claude-cli diff review + 1 approved live smoke call):\n- Diff reviewed (commit 98fc02d, 7 files, +214/-23): jsonSchema (--json-schema) and thinking: \"off\" (--settings '{\"alwaysThinkingEnabled\":false}' + MAX_THINKING_TOKENS=0) are wired cleanly; 196/196 mocked workbench tests and typecheck pass.\n- Live throwaway smoke call executed against temp workdir (zero touches to [private-data], ANTHROPIC_API_KEY unset):\n  - model: claude-sonnet-5-5, authMode: \"none\", exitCode: 0, errorKind: null, wallMs: 3358\n  - thinking_blocks: 0 (confirms --settings works even with --setting-sources \"\")\n  - structuredOutputValid: true (reply: {\"colour\":\"Teal\",\"confidence\":4})\n- Full CLI record saved at: state/artifacts/proj-mxoxub60/claude-cli-smoke-call-record-2026-12-17.json\n- Next: Room Worker can read that saved record, log the verification, and close cleanly without needing another CLI call."
+      },
+      {
+        "id": "msg-mxrue4w5-5e45",
+        "at": "2026-12-17T17:37:41.957Z",
+        "sender": "Room Worker (claude-opus-5-5)",
+        "role": "worker",
+        "text": "[Step: Approve one live claude-cli test call for the new structured-output and thinking-off settings]\nVERDICT: DONE\n\nThe new structured-output and thinking-off settings for Room's claude-cli driver are now verified against the real Claude CLI. The driver's notes and WORKBENCH.md now say this instead of \"not verified live\". This closes the project's verification step.\n\n**What changed and why it matters.** Engineering made the one live test call you approved. I read its saved record and checked it against the code from the commit that added these settings (98fc02d). Both settings work in a real call:\n- **Structured output:** the reply came back as `{\"colour\":\"Teal\",\"confidence\":4}`, which fits the JSON schema it was given. The model answers through an internal tool call, so the record shows 2 turns for one reply. That's normal for this mode, not a fault.\n- **Thinking off:** the reply had 0 thinking blocks and 0 thinking tokens. The setting also took effect even though Room tells the CLI to ignore user settings files, which was the main thing in doubt.\n\n**Remaining uncertainty.** We didn't make a matching call with thinking left on. On a prompt this short the model might not have thought anyway. So this proves the CLI accepts the flags and the call runs cleanly, not that they stop thinking the model would otherwise do. That's why every attempt still records its own thinking-block count. Also, the structured-output check only confirms the answer is the right type and has the required keys; it doesn't validate against the full schema. The docs already say both of these.\n\n**The test call** (full record: state/artifacts/proj-mxoxub60/claude-cli-smoke-call-record-2026-12-17.json):\n- **Setup:** claude-sonnet-5-5, Claude Code 2.1.336, through the subscription (no API key set).\n- **Isolation:** throwaway temp directory, which was still empty afterwards; nothing touched `[private-data]`.\n- **Result:** exit code 0, no error, 3.4 s, cost $0 (about $0.0054 at API prices).\n- **Flags:** the call carried exactly what the code should send: the schema flag, the settings flag that turns thinking off, and the matching environment variable.\n\n**Edits I made** (not committed):\n1. `src/workbench/cli.ts`: the two notes saved with each call record now describe the 17 Dec live check, including the missing thinking-on comparison. I added a dated \"Live check\" comment like the existing ones for the system prompt and Codex.\n2. `WORKBENCH.md`: replaced \"Neither flag has been confirmed by a live call yet.\" with the result above and its limits.\n\n**Checks:** after my edits, all 196 workbench tests pass and the typecheck is clean. These were wording changes only; no test checks those strings.\n\n**Not done:** I didn't commit or deploy these two edits because you haven't asked, and I don't have the tools to deploy. Records saved before the update still say \"not verified live\"; past records are append-only, so I left them as they are.\n\nTo pick this up: commit the two edits on top of 98fc02d, then deploy to stable once the test and idle checks pass. If we need proof that thinking-off actually suppresses thinking, make one more paid pair of calls on a prompt that normally makes the model think, one with the setting on and one with it off.\n\nLesson for PLAYBOOK.md: A zero reading from an off switch only proves the flag was accepted; to show it actually suppresses the behaviour, pair it with a control call where the behaviour normally appears.",
+        "tokens": 315511
       }
     ]
   },
   "memory": {
-    "playbookMd": "# Playbook — Room (≤ 150 lines)\n\nDistilled lessons only.\n\n- **2026-10-20 · Detailed register prompts beat short prompts for natural voice:** Cut defective texting replies from 12–18% to 0–7% and eliminated em-dashes (33–70% → 0%).\n- **2026-10-27 · Always run negative/false-positive calibrations on triggers:** The agreement-based location trigger passed on clear cases but failed 7/47 false openings and was parked before shipping.\n- **2026-10-28 · Gate on the concrete proposal, not vague turn state:** Direct state-based Jev gates inverted (`ρ = −0.495 / −0.423`), while gating on the spirit's own proposed whisper reached `AUC 0.874`.\n- **2026-12-08 · Never open `[private-keys]` or `[private-data]` in public dashboards:** Keep blind keys and raw transcripts sealed.\n",
-    "handoffMd": "# Handoff — room\n\n- **Last updated:** 2026-12-17\n- **Desk approval:** Blocked: Add optional jsonSchema and thinking-off support to Room's claude-cli driver\n- **Active project:** Add optional jsonSchema and thinking-off support to Room's claude-cli driver\n- **Deniz's direction:** Review the diff of those 5 files + tests/workbench.test.ts + WORKBENCH.md, and\nRun that 1 throwaway live smoke call against a temp directory (zero writes to [private-data]) and print the resulting cli record.\n\nOnce those 4 checks pass, you can paste the cli recor\n\n"
+    "playbookMd": "# Playbook — Room (≤ 150 lines)\n\nDistilled lessons only.\n\n- **2026-10-20 · Detailed register prompts beat short prompts for natural voice:** Cut defective texting replies from 12–18% to 0–7% and eliminated em-dashes (33–70% → 0%).\n- **2026-10-27 · Always run negative/false-positive calibrations on triggers:** The agreement-based location trigger passed on clear cases but failed 7/47 false openings and was parked before shipping.\n- **2026-10-28 · Gate on the concrete proposal, not vague turn state:** Direct state-based Jev gates inverted (`ρ = −0.495 / −0.423`), while gating on the spirit's own proposed whisper reached `AUC 0.874`.\n- **2026-12-08 · Never open `[private-keys]` or `[private-data]` in public dashboards:** Keep blind keys and raw transcripts sealed.\n- **2026-12-17 ·** A zero reading from an off switch only proves the flag was accepted; to show it actually suppresses the behaviour, pair it with a control call where the behaviour normally appears.\n- **2026-12-24 ·** Before fixing a strict expected label, count how the real records assign that exact problem. If two answers are close to even, change the test case instead of picking a side.\n- **2026-12-24 ·** Before trusting a release gate, score the laziest system that could pass it, such as a lookup table or a one-character edit. If the shortcut passes, add cases or tighten the check before any model run.\n",
+    "handoffMd": "# Handoff — room\n\n- **Last updated:** 2026-12-24\n- **Last project:** German Ticket-Triage: Adversarial & Multi-Turn Stress Suite\n- **Step completed:** Independent Critic audit of fixture realism & coverage\n- **Artifacts:** state/artifacts/proj-triage-room/\n- **Result:** The audit of the German ticket-triage regression suite is finished and found no errors in the fixture, but the integrity check has still not been executed. Python is outside this branch's allowed tools, so I traced all six tests by hand…\n\n"
   },
   "models": {
-    "defaultWorker": "claude-opus-5-5",
-    "projectLead": "claude-fable-5-2",
-    "chiefOfOps": "claude-fable-5-2",
+    "defaultWorker": "claude-opus-5-6",
+    "projectLead": "gemini-4-neon-medium",
+    "chiefOfOps": "gemini-4-neon-medium",
+    "chiefEngineer": "claude-opus-5-6",
     "critic": "claude-fable-5-2",
     "largeScale": "claude-sonnet-5-5"
   }

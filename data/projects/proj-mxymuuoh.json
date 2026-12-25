@@ -1,0 +1,117 @@
+{
+  "project": {
+    "id": "proj-mxymuuoh",
+    "title": "quick press intake",
+    "branch": "press",
+    "goalId": "reliable-sources",
+    "purpose": "Source Intake",
+    "dependsOn": [],
+    "linkedProjects": [],
+    "status": "on_hold",
+    "modelProfile": "defaultWorker",
+    "description": "check this source for worthiness",
+    "attachments": [
+      {
+        "id": "url-mxymto7v-77a94f",
+        "name": "Archive | The Ergon Brief",
+        "relPath": "state/artifacts/uploads/url-mxymto7v-77a94f-archive.md",
+        "url": "/api/media/state/artifacts/uploads/url-mxymto7v-77a94f-archive.md",
+        "mimeType": "text/markdown; charset=utf-8",
+        "mediaType": "url",
+        "bytes": 3362,
+        "caption": "ergonbrief.com · 461 words",
+        "kind": "input",
+        "uploadedAt": "2026-12-22T11:40:13.578Z",
+        "sourceUrl": "https://www.ergonbrief.com/en/archive",
+        "domain": "ergonbrief.com",
+        "renderMode": "static-html",
+        "wordCount": 461
+      }
+    ],
+    "summary": "check this source for worthiness Target output: accepted or not accepted along with reasons (Internal first, public once verified).",
+    "nextAction": "Pull real evidence on the source",
+    "workingLoop": [
+      {
+        "id": "step-1",
+        "label": "Confirm the source and set the ruler",
+        "owner": "Press Worker",
+        "status": "done",
+        "note": "The source to judge is The Ergon Brief (https://www.ergonbrief.com/en/archive). The test is set and recorded in Living Worldview before any web fetching. I reused the six-point test from the earlier vetted-list project rather than the…",
+        "brief": "If the brief still has no URL or name, stop and return 'blocked: no source provided'; do not guess. Otherwise, use Read/Grep in Living Worldview/ to look for any acceptance criteria left by the completed vetted-list project (proj-mxnsbu2d) and reuse them if they exist. If none exist, use these five criteria: (1) identifiable author or owner, (2) links to primary evidence, (3) track record on past checkable claims, (4) visible corrections when wrong, (5) disclosed conflicts or incentives. Done means the source identifier and the criteria are written down before any fetching."
+      },
+      {
+        "id": "step-2",
+        "label": "Pull real evidence on the source",
+        "owner": "Press Worker",
+        "status": "queued",
+        "note": "Sample actual output and trace claims to primary sources.",
+        "brief": "Use WebFetch to pull the source's about/ownership page and at least 5 dated items, including older ones whose claims have had time to resolve. Use WebSearch to trace 3 or more specific claims to primary sources, and to find independent criticism, corrections or retractions. Check whether the source is already cited in Living Worldview records and how those claims held up. Every finding needs a URL and a retrieval date. Mark anything unreachable as 'not checked', never as a pass."
+      },
+      {
+        "id": "step-3",
+        "label": "Write the verdict",
+        "owner": "Press Worker",
+        "status": "pending",
+        "note": "Accepted or not accepted, with reasons per criterion.",
+        "brief": "Score each criterion as pass, fail or insufficient evidence, with the supporting URL. Give one overall verdict, 'accepted' or 'not accepted', with 3–5 plain-English reasons and the one thing that would change the verdict. Record it through the Living Worldview MCP so it is file-backed. Keep it internal; nothing is published externally without Deniz's sign-off. Done means the record exists on disk with the verdict, reasons and evidence links."
+      },
+      {
+        "id": "step-4",
+        "label": "Audit the verdict against the evidence",
+        "owner": "Critic",
+        "status": "pending",
+        "note": "Check that the reasons are backed by what was actually retrieved.",
+        "brief": "Re-open at least 3 cited URLs and confirm each says what the verdict claims. Confirm the criteria were set before the evidence was gathered and that no 'insufficient evidence' item was counted as a pass. Confirm at least one of the checked claims was old enough to have resolved. Return pass, or specific fixes. There is a maximum of 2 review rounds, after which it escalates to Deniz's Desk with the open disagreement stated in one question."
+      }
+    ],
+    "createdAt": "2026-12-22"
+  },
+  "liveState": {
+    "state": "idle",
+    "paused": false,
+    "tokensUsed": 272263,
+    "agents": [],
+    "activityLog": []
+  },
+  "projectTokensTotal": 272263,
+  "thread": {
+    "projectId": "proj-mxymuuoh",
+    "messages": [
+      {
+        "id": "msg-mxymvaox-d8c8",
+        "at": "2026-12-22T11:41:28.929Z",
+        "sender": "Chief of Ops (claude-fable-5-2)",
+        "role": "chief",
+        "text": "Proposed execution plan for \"quick press intake\":\n\nThe brief does not name the source, so nothing can start until Deniz supplies the URL or name. Once it is in, Press will pull a sample of the source's real past output, check its track record, sourcing and independence, and record an accepted or not-accepted verdict with reasons, which the Critic then audits.\n\nProposed working loop (4 steps):\n1. [Press Worker] Confirm the source and set the ruler — Do not start without a named source; fix the acceptance criteria before looking at evidence.\n   Brief: If the brief still has no URL or name, stop and return 'blocked: no source provided'; do not guess. Otherwise, use Read/Grep in Living Worldview/ to look for any acceptance criteria left by the completed vetted-list project (proj-mxnsbu2d) and reuse them if they exist. If none exist, use these five criteria: (1) identifiable author or owner, (2) links to primary evidence, (3) track record on past checkable claims, (4) visible corrections when wrong, (5) disclosed conflicts or incentives. Done means the source identifier and the criteria are written down before any fetching.\n2. [Press Worker] Pull real evidence on the source — Sample actual output and trace claims to primary sources.\n   Brief: Use WebFetch to pull the source's about/ownership page and at least 5 dated items, including older ones whose claims have had time to resolve. Use WebSearch to trace 3 or more specific claims to primary sources, and to find independent criticism, corrections or retractions. Check whether the source is already cited in Living Worldview records and how those claims held up. Every finding needs a URL and a retrieval date. Mark anything unreachable as 'not checked', never as a pass.\n3. [Press Worker] Write the verdict — Accepted or not accepted, with reasons per criterion.\n   Brief: Score each criterion as pass, fail or insufficient evidence, with the supporting URL. Give one overall verdict, 'accepted' or 'not accepted', with 3–5 plain-English reasons and the one thing that would change the verdict. Record it through the Living Worldview MCP so it is file-backed. Keep it internal; nothing is published externally without Deniz's sign-off. Done means the record exists on disk with the verdict, reasons and evidence links.\n4. [Critic] Audit the verdict against the evidence — Check that the reasons are backed by what was actually retrieved.\n   Brief: Re-open at least 3 cited URLs and confirm each says what the verdict claims. Confirm the criteria were set before the evidence was gathered and that no 'insufficient evidence' item was counted as a pass. Confirm at least one of the checked claims was old enough to have resolved. Return pass, or specific fixes. There is a maximum of 2 review rounds, after which it escalates to Deniz's Desk with the open disagreement stated in one question.\n\nRisks / limits: The brief has no source attached, and running without it would produce a verdict on nothing. A single quick pass can judge track record only from what is publicly retrievable, so paywalled, very new or thinly archived sources may come out as 'not accepted: insufficient evidence' rather than a real yes or no. If the source covers AI, this should be folded…\n\nRecommendation: Reply with the source URL or name (and the topic you would use it for), then approve; this is a small Press job that fits within spare quota.",
+        "tokens": 6963
+      },
+      {
+        "id": "msg-mxync6t4-fb7a",
+        "at": "2026-12-22T11:54:37.048Z",
+        "sender": "Deniz",
+        "role": "Founder",
+        "text": "Approved Desk item: Chief of Ops Plan: quick press intake\n\nRecommendation accepted: Reply with the source URL or name (and the topic you would use it for), then approve; this is a small Press job that fits within spare quota."
+      },
+      {
+        "id": "msg-my03jjqy-4707",
+        "at": "2026-12-23T12:16:00.442Z",
+        "sender": "Press Worker (claude-opus-5-5)",
+        "role": "worker",
+        "text": "[Step: Confirm the source and set the ruler]\nVERDICT: DONE\n\nThe source to judge is The Ergon Brief (https://www.ergonbrief.com/en/archive). The test is set and recorded in Living Worldview before any web fetching. I reused the six-point test from the earlier vetted-list project rather than the Chief of Ops' five-point fallback. One open point: the earlier project had no overall pass mark, so the one used here is my own and is yours to change before step 3.\n\n**Source**\n- The source is The Ergon Brief, from the URL snapshot you uploaded on 2026-12-22.\n- It describes itself as a free weekly newsletter: \"5 minutes a week to discover how AI improves efficiency and income in your profession.\"\n- The archive lists \"78 issues\" across 7 pages.\n- You didn't say what topic you'd use it for, so I'm judging it as a weekly-check source for the Curated Source Radar.\n- Ergon appears nowhere in Living Worldview's data, so there's no earlier record of it to rely on.\n\n**The test**\nThis is copied word for word from the vetted reading-list inquiry (05cc3a57-accf-4bb0-81b8-56e46a2e1b48, project proj-mxnsbu2d). Each item will be scored pass, fail or not enough evidence, and \"not enough evidence\" never counts as a pass.\n1. Does original work (research, code, data or reporting) rather than re-summarising others.\n2. Links its sources and shows its method.\n3. Discloses affiliations and conflicts.\n4. Shows uncertainty or publishes corrections.\n5. Publishes at least roughly weekly. I'll check this by counting how many weeks of the last quarter had a post.\n6. A course or tool-affiliate funnel isn't the main business.\n\nNot selecting a source is not an accusation that it's a grift.\n\n**Overall pass mark (new)**\n- I couldn't find one in the earlier project's data; it scored each item 0 or 1 and stopped there.\n- My working rule is accepted only if there are no fails and at most one \"not enough evidence\"; otherwise not accepted, naming the one thing that would change it.\n- It's set before any evidence is looked at.\n- If you'd prefer a different bar, say so before step 3 scores it. Otherwise this one stands.\n\n**Leads from the snapshot for step 2 (not scored)**\n- **Ownership and money (items 3 and 6):** the footer links to \"The Ergon Test\", \"My Ergon space\", \"My account\", \"Media kit\" and \"Legal notice\". The 18 Dec 2026 issue is titled \"All of Ergon's prompts, skills and newsletters, right inside Claude\", which suggests a product tie-in.\n- **Disclosure (item 3):** the 30 Oct issue compares ChatGPT, Claude, Gemini, Grok and Mistral, so it's worth checking for affiliate or sponsor disclosure.\n- **Links and method (item 2):** the 28 Oct issue cites \"psychology and the AI studies\".\n- **Uncertainty (item 4):** posts use first-person framing like \"My take, open for debate.\"\n- **Cadence (item 5):** visible issues run from 22 Sep to 18 Dec 2026, with a three-week gap between 27 Nov and 18 Dec.\n\n**What I recorded in Living Worldview** (Research Partner profile)\n- The intake inquiry, \"Should The Ergon Brief be accepted onto the Radar?\": d5e0b63e-cc29-4d41-a844-88b2fbdd5892. Its notes hold the source details, the test, the pass mark and the leads.\n- A comment on where the test came from: 00e82099-5814-43f5-9ea4-1679750c8bb1. It says the six items are copied from the earlier project, the pass mark is new, and no use-topic was given.\n- No facts or claims are recorded yet; those come in step 2.\n\n**Limits:** I checked only the uploaded snapshot, which is page 1 of 7 of the archive. Nothing was fetched from the web and no Radar sources were inspected, so there are no source-change lines this step.\n\n**To pick it up:** in step 2, fetch the legal notice, media kit and \"Ergon Test\" pages plus at least five issues, including the 30 Oct and 28 Oct ones. Count weeks with a post from archive pages 1–2, and record each finding as a cited fact in the intake inquiry.",
+        "tokens": 265300
+      }
+    ]
+  },
+  "memory": {
+    "playbookMd": "# Playbook — Press (≤ 150 lines)\n\nDistilled lessons only. Never dump raw logs here.\n\n- **2026-11-20 · Refusal discipline beats forced extraction:** Untestable rumors (e.g., anonymous stealth-model speculation) must return `0/0` claims rather than fabricated checkable criteria.\n- **2026-11-20 · Primary sources over echo blogs:** Check official model cards, regulatory filings, and direct announcements first; clearly separate circulation of a rumor from proof of its claim.\n- **2026-11-24 · Answer-first legibility:** Put a 2–5 sentence evidence-linked brief at the top so Deniz can read the current state in 10 seconds without clicking through raw notes.\n- **2026-12-08 · Firewall personal views:** Keep Deniz's `human` profile opinions out of public editorial digests and screen-share views.\n- **2026-12-08 · Direct quote vs. paraphrase:** Sort out verbatim quotes from reporter paraphrases before logging a claim; headlines often turn paraphrase into a firm-sounding quote.\n\n## Investigating a claim\n\n- Check the original page through the end, using offsets for long fetches. Look for supplementary links in the full text before reporting missing evidence.\n- Separate a source's statement, an internal recount and an independent replication. An author's leaderboard can corroborate transcription while sharing every underlying error.\n- Check the current revision of the raw file. Break totals down by status, missing values and traceable evidence before interpreting a headline number.\n- Use \"quote-confirmed\" for words located in the original and \"independently-tested\" for a result checked against independent evidence. Default to unverified when no independent check exists.\n- For a confidence note, count distinct records cited by the current answer by verification label. Recheck the version before saving.\n- If an editorial decision is open, describe the competing interpretations and leave the choice open.\n\n## Checkups and shared work\n\n- Before freezing a test, calculate how often a meaningless result would pass. A test that almost always passes provides little evidence.\n- Before a backfill, separate writable profiles from private ones. Read the latest decision, sibling checkups and target history. Skip duplicate or superseded work.\n- Check the branch's current tool permissions and the native handler before proposing a platform fix. Distinguish missing history from hidden history.\n- After a restart, probe the due list today, just before a due date and on it. Compare counts and the next date without writing.\n- Keep confidence notes short (about 300 characters), default grades brief and checkup tests under about 1,800 characters. Read back saved text to detect silent clipping.\n- **2026-12-12 ·** When a repo has several data files for the same results, find which file the build script actually reads and count evidence fields in each; an audit file and a public export can disagree on what is backed.\n- **2026-12-14 ·** When vetting sources, score transparency (original work, disclosed ties) separately from accuracy, and label any reason you haven't checked as a working judgment, so \"not selected\" is never read as an accusation.\n- **2026-12-14 ·** Before setting a posting-frequency test, count weeks-with-a-post over the last quarter for each source; a bar that today's pace already fails mislabels the source and guarantees a false alarm at checkup.\n- **2026-12-14 ·** When a stopgap copies another record's deadline into a checkup, quote the governing record's test instead of retyping it, and write in the replacement trigger, so the copy can't drift or outlive its purpose.\n- **2026-12-14 ·** Before a checkup names a data source, try one real query with the tools the grader will have; if it needs a login or key, name who pulls it or give a keyless fallback in the test.\n- **2026-12-14 ·** When publishing part of an internal inquiry, cite only records that are safe to make public in the public answer, and leave a scope comment listing the excluded records, because linked records can expose what the text leaves out.\n- **2026-12-14 ·** When re-dating a checkup because data can't be reached, write the real blocker and who must act into the new test, and make the next miss go back to the Desk instead of allowing another re-date, so the deadline can't keep sliding.\n- **2026-12-15 ·** When a tip states a dollar figure \"left to\" someone, trace the number to its origin (net-worth index, filing, or bequest) before logging it; headline totals often relabel market-value estimates as legal transfers.\n- **2026-12-15 ·** When a text fetch returns an unreadable PDF, open the saved file as page images before reporting the document unseen; scanned court filings have no text layer, and the wording often differs from press summaries.\n- **2026-12-15 ·** Before scoping a batch from earlier leads, trace each lead's Desk decision, project status and ledger presence; an approved-then-cancelled project or an already-logged sibling changes what is left to do.\n- **2026-12-15 ·** When a vendor claims \"first on all N benchmarks\", count how many of the N have an independent public leaderboard before setting the test, and state that coverage in the test; otherwise a \"supported\" grade silently covers only part of the claim.\n- **2026-12-15 ·** Before writing that a benchmark has no independent leaderboard, check whether the vendor's own table marks any competitor's score on it as independently run; such a mark means an outside board exists and must be found.\n- **2026-12-17 ·** When a paper reports a \"gap\" or \"drop\", find what it's measured against (the pre-change score or a tuned ceiling) and whether that ceiling was tuned on the scored items. A ceiling tuned on the test inflates the gap and changes what the claim means.\n- **2026-12-17 ·** When a fetched summary gives a transfer or regression number, find the paper's defining sentence for its comparison point (untuned baseline or each model's own tuned optimum) before grouping it with similar-looking figures; same-sign numbers against different baselines aren't the same finding.\n- **2026-12-17 ·** When grading a claim on \"current models\", split the verdict by the kind of move (up a tier, sideways between peers, down a tier) and the model class (open or frontier), and grade each separately; one blended grade hides cells nobody has tested.\n- **2026-12-17 ·** When a paper lists many models, sort them by role (scored target, or helper that writes or judges prompts) before saying which models it tested; only scored targets count as evidence about those models, and count the cells per target.\n- **2026-12-18 ·** When one owner reports a headline figure in several of its own channels (post, leaderboard, blog), note which statistic each one reports (mean, best run, rounded) before quoting one, since they can differ by an order of magnitude.\n- **2026-12-18 ·** When a benchmark is retired over an exploit, check from the owner's changelog whether the exploited component was carried over from an earlier version; an inherited flaw changes how far back earlier leaderboard scores can be trusted.\n- **2026-12-18 ·** When an owner announces a record, check its leaderboard for a sibling entry that used the same exploit; \"previous record\" may mean the last honest score, and the owner's detailed evidence may describe the sibling, not the headline model.\n- **2026-12-21 ·** When a filing is too large to fetch, look in the same company's filing list for smaller filed documents (8-K, free-writing prospectus, IPO website) that restate the headline financials, and cite those as primary before falling back on secondary analyses.\n- **2026-12-23 ·** When a Substack archive page shows only its title and the RSS feed is too large because it carries full posts, read /api/v1/archive?sort=new&limit=N for titles, dates and URLs, then open the newest and oldest post pages to confirm them.\n- **2026-12-23 ·** When a primary PDF is over the fetch size limit, look for the same company's smaller pages (launch post, blog) that repeat the specific claim before falling back on secondary trackers. Mark any figure only a tracker confirms as unverified, and name the page number someone needs to read.\n- **2026-12-24 ·** Before relying on an exemption from a legal category, check whether the regulator's own examples, including drafts, place the use outside the category altogether; an exemption can bring duties that being out of scope does not. Label draft guidance as draft.\n- **2026-12-24 ·** When a law postpones named sections, look up which section each duty and its trigger sit in before giving a start date; a duty outside the postponed sections can still be dormant if its trigger is postponed. Label the result as a reading.\n- **2026-12-24 ·** When an approved design adds a component, retest each legal reason against that component alone; a reason that covered the old part may not carry over. Never count human review as a classification defence without checking the regulator's text.\n",
+    "handoffMd": "# Handoff — press\n\n- **Last updated:** 2026-12-24\n- **Last project:** German Ticket-Triage: DSGVO, EU AI Act Brief & 1-Page SOP\n- **Step completed:** Emergency and threat detection in ticket triage: word list only, or word list plus model flag\n- **Artifacts:** state/artifacts/proj-triage-press/\n- **Result:** The approved design (word list first, plus a model flag that can only escalate) is now a buildable rule in the corrected SOP below. It is most likely still not high-risk under the EU AI Act, but the model flag has weaker legal support…\n\n"
+  },
+  "models": {
+    "defaultWorker": "claude-opus-5-6",
+    "projectLead": "gemini-4-neon-medium",
+    "chiefOfOps": "gemini-4-neon-medium",
+    "chiefEngineer": "claude-opus-5-6",
+    "critic": "claude-fable-5-2",
+    "largeScale": "claude-sonnet-5-5"
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "project": {
+    "id": "proj-my2xajfz",
+    "title": "Check on rumors about frontier ai research",
+    "branch": "press",
+    "goalId": "own-narratives",
+    "purpose": "AI Future Predictions",
+    "cadence": "long_term",
+    "watch": {
+      "triggerType": "cadence",
+      "nextCheckAt": "2027-01-24",
+      "intervalDays": 30,
+      "triggerCondition": "",
+      "metrics": []
+    },
+    "checkIns": [],
+    "dependsOn": [],
+    "linkedProjects": [],
+    "status": "on_hold",
+    "modelProfile": "defaultWorker",
+    "description": "these are rumors so a web search probably won't return anything, but still do one to get leads. determine the claims and their latent consequences that we can check routinely",
+    "summary": "these are rumors so a web search probably won't return anything, but still do one to get leads. determine the claims and their latent consequences that we can check routinely Target output: decide what are we watching for and the recurring cadence, give me a rundown of current situation (Internal first, public once verified).",
+    "nextAction": "Waiting on Desk approval of Chief of Ops plan. Guardrails: Real data only; keep within spare weekly quota",
+    "workingLoop": [
+      {
+        "id": "step-1",
+        "label": "Sweep vetted leads and scope 3–5 rumors",
+        "owner": "Press Worker",
+        "status": "queued",
+        "note": "Hunt public leads from vetted sources first and collapse echoes to 3–5 distinct rumor clusters.",
+        "brief": "Read state/artifacts/proj-mxnsbu2d/step-3.md (the vetted list of non-grifter AI researchers and newsletters) plus any specific rumors Deniz adds on approval. Use WebSearch and WebFetch to surface current frontier AI research rumors, trace each to its earliest public origin (sources sharing an origin count once), and cap scope at 3–5 distinct clusters. Label every item explicitly as unverified rumor vs. primary evidence. Done when a dated rundown of the 3–5 clusters with fetched URLs and origin traces is written.",
+        "checkInNumber": 1,
+        "checkInLabel": "Baseline"
+      },
+      {
+        "id": "step-2",
+        "label": "Map latent consequences and counter-explanations",
+        "owner": "Press Worker",
+        "status": "pending",
+        "note": "Turn each rumor into publicly observable downstream signals that can confirm or discredit it.",
+        "brief": "For each rumor cluster, write (1) the exact falsifiable claim, (2) at least one competing explanation (e.g., benchmark gaming, marketing spin, or routine scaling), and (3) 2–3 latent observable consequences checkable via public web data (arXiv preprints, benchmark leaderboards, system cards, API pricing/latency shifts, or hiring/compute disclosures) with clear confirm vs. discredit thresholds. Done when every cluster has a balanced scorecard that can resolve either way.",
+        "checkInNumber": 1,
+        "checkInLabel": "Baseline"
+      },
+      {
+        "id": "step-3",
+        "label": "Log baseline in Living Worldview and set watch cadence",
+        "owner": "Press Worker",
+        "status": "pending",
+        "note": "Record the baseline rundown, set the recurring checkup schedule, and emit WATCH_PROMOTE.",
+        "brief": "Using mcp__living-worldview__* under an agent profile (never 'human'), create the inquiry, record fetched sources and baseline observations with verification labels, and call set_checkup. Evaluate whether the 30-day cadence starting 2027-01-24 fits all clusters or recommend faster/slower intervals per signal type. Produce the concise 'current situation + what we are watching for + cadence' artifact and emit WATCH_PROMOTE. Done when Living Worldview records, the rundown artifact, and WATCH_PROMOTE are filed.",
+        "checkInNumber": 1,
+        "checkInLabel": "Baseline"
+      },
+      {
+        "id": "step-4",
+        "label": "Audit rumor discipline, signals, and cadence",
+        "owner": "Critic",
+        "status": "pending",
+        "note": "Verify fetched origins, test whether latent signals separate rumor from hype, and check quota fit (2-round cap).",
+        "brief": "Re-fetch key cited URLs to confirm no fabricated claims or double-counted echoes, stress-test each latent consequence to verify it actually distinguishes the rumor from its competing explanation, and confirm no Living Worldview writes touched the 'human' profile. Check that the recurring cadence stays within spare weekly quota and keep public output gated on Deniz's sign-off. Done when the audit passes or escalates to Desk after at most 2 rounds.",
+        "checkInNumber": 1,
+        "checkInLabel": "Baseline"
+      }
+    ],
+    "createdAt": "2026-12-25",
+    "watchDue": false
+  },
+  "liveState": {
+    "state": "idle",
+    "paused": false,
+    "tokensUsed": 87691,
+    "agents": [],
+    "activityLog": []
+  },
+  "projectTokensTotal": 87691,
+  "thread": {
+    "projectId": "proj-my2xajfz",
+    "messages": [
+      {
+        "id": "msg-my2xbji3-2e0a",
+        "at": "2026-12-25T11:45:07.707Z",
+        "sender": "Chief of Ops (gemini-4-neon-medium)",
+        "role": "chief",
+        "text": "Proposed execution plan for \"Check on rumors about frontier ai research\":\n\nPress will sweep late-2026 frontier AI research rumors starting from the vetted non-grifter researcher list (proj-mxnsbu2d) and narrow them to 3–5 concrete claims traced to their earliest public origin. For each rumor, Press will map competing explanations and publicly checkable latent consequences (papers, system cards, benchmarks, pricing, and hiring/compute signals), log the baseline in Living Worldview, and set a recurring Long-Term Watch cadence.\n\nProposed working loop (4 steps):\n1. [Press Worker] Sweep vetted leads and scope 3–5 rumors — Hunt public leads from vetted sources first and collapse echoes to 3–5 distinct rumor clusters.\n   Brief: Read state/artifacts/proj-mxnsbu2d/step-3.md (the vetted list of non-grifter AI researchers and newsletters) plus any specific rumors Deniz adds on approval. Use WebSearch and WebFetch to surface current frontier AI research rumors, trace each to its earliest public origin (sources sharing an origin count once), and cap scope at 3–5 distinct clusters. Label every item explicitly as unverified rumor vs. primary evidence. Done when a dated rundown of the 3–5 clusters with fetched URLs and origin traces is written.\n2. [Press Worker] Map latent consequences and counter-explanations — Turn each rumor into publicly observable downstream signals that can confirm or discredit it.\n   Brief: For each rumor cluster, write (1) the exact falsifiable claim, (2) at least one competing explanation (e.g., benchmark gaming, marketing spin, or routine scaling), and (3) 2–3 latent observable consequences checkable via public web data (arXiv preprints, benchmark leaderboards, system cards, API pricing/latency shifts, or hiring/compute disclosures) with clear confirm vs. discredit thresholds. Done when every cluster has a balanced scorecard that can resolve either way.\n3. [Press Worker] Log baseline in Living Worldview and set watch cadence — Record the baseline rundown, set the recurring checkup schedule, and emit WATCH_PROMOTE.\n   Brief: Using mcp__living-worldview__* under an agent profile (never 'human'), create the inquiry, record fetched sources and baseline observations with verification labels, and call set_checkup. Evaluate whether the 30-day cadence starting 2027-01-24 fits all clusters or recommend faster/slower intervals per signal type. Produce the concise 'current situation + what we are watching for + cadence' artifact and emit WATCH_PROMOTE. Done when Living Worldview records, the rundown artifact, and WATCH_PROMOTE are filed.\n4. [Critic] Audit rumor discipline, signals, and cadence — Verify fetched origins, test whether latent signals separate rumor from hype, and check quota fit (2-round cap).\n   Brief: Re-fetch key cited URLs to confirm no fabricated claims or double-counted echoes, stress-test each latent consequence to verify it actually distinguishes the rumor from its competing explanation, and confirm no Living Worldview writes touched the 'human' profile. Check that the recurring cadence stays within spare weekly quota and keep public output gated on Deniz's sign-off. Done when the audit passes or escalates to Desk after at most 2 rounds.\n\nRisks / limits: The brief does not name specific rumors yet, so an unconstrained web search risks pulling in social-media hype or circular echoes; capping at 3–5 clusters anchored on vetted sources limits noise. Press can only inspect public web records (no private insider access), so quiet rumors may stay unresolved until indirect public signals appear over multiple…\n\nRecommendation: Approve as a Press Long-Term Watch under Frontier AI Research & Verification (1 spare-quota baseline sprint, internal-only until Critic passes), and paste any specific rumors or labs you have in mind in the approval note to focus Step 1.",
+        "tokens": 87691
+      }
+    ]
+  },
+  "memory": {
+    "playbookMd": "# Playbook — Press (≤ 150 lines)\n\nDistilled lessons only. Never dump raw logs here.\n\n- **2026-11-20 · Refusal discipline beats forced extraction:** Untestable rumors (e.g., anonymous stealth-model speculation) must return `0/0` claims rather than fabricated checkable criteria.\n- **2026-11-20 · Primary sources over echo blogs:** Check official model cards, regulatory filings, and direct announcements first; clearly separate circulation of a rumor from proof of its claim.\n- **2026-11-24 · Answer-first legibility:** Put a 2–5 sentence evidence-linked brief at the top so Deniz can read the current state in 10 seconds without clicking through raw notes.\n- **2026-12-08 · Firewall personal views:** Keep Deniz's `human` profile opinions out of public editorial digests and screen-share views.\n- **2026-12-08 · Direct quote vs. paraphrase:** Sort out verbatim quotes from reporter paraphrases before logging a claim; headlines often turn paraphrase into a firm-sounding quote.\n\n## Investigating a claim\n\n- Check the original page through the end, using offsets for long fetches. Look for supplementary links in the full text before reporting missing evidence.\n- Separate a source's statement, an internal recount and an independent replication. An author's leaderboard can corroborate transcription while sharing every underlying error.\n- Check the current revision of the raw file. Break totals down by status, missing values and traceable evidence before interpreting a headline number.\n- Use \"quote-confirmed\" for words located in the original and \"independently-tested\" for a result checked against independent evidence. Default to unverified when no independent check exists.\n- For a confidence note, count distinct records cited by the current answer by verification label. Recheck the version before saving.\n- If an editorial decision is open, describe the competing interpretations and leave the choice open.\n\n## Checkups and shared work\n\n- Before freezing a test, calculate how often a meaningless result would pass. A test that almost always passes provides little evidence.\n- Before a backfill, separate writable profiles from private ones. Read the latest decision, sibling checkups and target history. Skip duplicate or superseded work.\n- Check the branch's current tool permissions and the native handler before proposing a platform fix. Distinguish missing history from hidden history.\n- After a restart, probe the due list today, just before a due date and on it. Compare counts and the next date without writing.\n- Keep confidence notes short (about 300 characters), default grades brief and checkup tests under about 1,800 characters. Read back saved text to detect silent clipping.\n- **2026-12-12 ·** When a repo has several data files for the same results, find which file the build script actually reads and count evidence fields in each; an audit file and a public export can disagree on what is backed.\n- **2026-12-14 ·** When vetting sources, score transparency (original work, disclosed ties) separately from accuracy, and label any reason you haven't checked as a working judgment, so \"not selected\" is never read as an accusation.\n- **2026-12-14 ·** Before setting a posting-frequency test, count weeks-with-a-post over the last quarter for each source; a bar that today's pace already fails mislabels the source and guarantees a false alarm at checkup.\n- **2026-12-14 ·** When a stopgap copies another record's deadline into a checkup, quote the governing record's test instead of retyping it, and write in the replacement trigger, so the copy can't drift or outlive its purpose.\n- **2026-12-14 ·** Before a checkup names a data source, try one real query with the tools the grader will have; if it needs a login or key, name who pulls it or give a keyless fallback in the test.\n- **2026-12-14 ·** When publishing part of an internal inquiry, cite only records that are safe to make public in the public answer, and leave a scope comment listing the excluded records, because linked records can expose what the text leaves out.\n- **2026-12-14 ·** When re-dating a checkup because data can't be reached, write the real blocker and who must act into the new test, and make the next miss go back to the Desk instead of allowing another re-date, so the deadline can't keep sliding.\n- **2026-12-15 ·** When a tip states a dollar figure \"left to\" someone, trace the number to its origin (net-worth index, filing, or bequest) before logging it; headline totals often relabel market-value estimates as legal transfers.\n- **2026-12-15 ·** When a text fetch returns an unreadable PDF, open the saved file as page images before reporting the document unseen; scanned court filings have no text layer, and the wording often differs from press summaries.\n- **2026-12-15 ·** Before scoping a batch from earlier leads, trace each lead's Desk decision, project status and ledger presence; an approved-then-cancelled project or an already-logged sibling changes what is left to do.\n- **2026-12-15 ·** When a vendor claims \"first on all N benchmarks\", count how many of the N have an independent public leaderboard before setting the test, and state that coverage in the test; otherwise a \"supported\" grade silently covers only part of the claim.\n- **2026-12-15 ·** Before writing that a benchmark has no independent leaderboard, check whether the vendor's own table marks any competitor's score on it as independently run; such a mark means an outside board exists and must be found.\n- **2026-12-17 ·** When a paper reports a \"gap\" or \"drop\", find what it's measured against (the pre-change score or a tuned ceiling) and whether that ceiling was tuned on the scored items. A ceiling tuned on the test inflates the gap and changes what the claim means.\n- **2026-12-17 ·** When a fetched summary gives a transfer or regression number, find the paper's defining sentence for its comparison point (untuned baseline or each model's own tuned optimum) before grouping it with similar-looking figures; same-sign numbers against different baselines aren't the same finding.\n- **2026-12-17 ·** When grading a claim on \"current models\", split the verdict by the kind of move (up a tier, sideways between peers, down a tier) and the model class (open or frontier), and grade each separately; one blended grade hides cells nobody has tested.\n- **2026-12-17 ·** When a paper lists many models, sort them by role (scored target, or helper that writes or judges prompts) before saying which models it tested; only scored targets count as evidence about those models, and count the cells per target.\n- **2026-12-18 ·** When one owner reports a headline figure in several of its own channels (post, leaderboard, blog), note which statistic each one reports (mean, best run, rounded) before quoting one, since they can differ by an order of magnitude.\n- **2026-12-18 ·** When a benchmark is retired over an exploit, check from the owner's changelog whether the exploited component was carried over from an earlier version; an inherited flaw changes how far back earlier leaderboard scores can be trusted.\n- **2026-12-18 ·** When an owner announces a record, check its leaderboard for a sibling entry that used the same exploit; \"previous record\" may mean the last honest score, and the owner's detailed evidence may describe the sibling, not the headline model.\n- **2026-12-21 ·** When a filing is too large to fetch, look in the same company's filing list for smaller filed documents (8-K, free-writing prospectus, IPO website) that restate the headline financials, and cite those as primary before falling back on secondary analyses.\n- **2026-12-23 ·** When a Substack archive page shows only its title and the RSS feed is too large because it carries full posts, read /api/v1/archive?sort=new&limit=N for titles, dates and URLs, then open the newest and oldest post pages to confirm them.\n- **2026-12-23 ·** When a primary PDF is over the fetch size limit, look for the same company's smaller pages (launch post, blog) that repeat the specific claim before falling back on secondary trackers. Mark any figure only a tracker confirms as unverified, and name the page number someone needs to read.\n- **2026-12-24 ·** Before relying on an exemption from a legal category, check whether the regulator's own examples, including drafts, place the use outside the category altogether; an exemption can bring duties that being out of scope does not. Label draft guidance as draft.\n- **2026-12-24 ·** When a law postpones named sections, look up which section each duty and its trigger sit in before giving a start date; a duty outside the postponed sections can still be dormant if its trigger is postponed. Label the result as a reading.\n- **2026-12-24 ·** When an approved design adds a component, retest each legal reason against that component alone; a reason that covered the old part may not carry over. Never count human review as a classification defence without checking the regulator's text.\n",
+    "handoffMd": "# Handoff — press\n\n- **Last updated:** 2026-12-24\n- **Last project:** German Ticket-Triage: DSGVO, EU AI Act Brief & 1-Page SOP\n- **Step completed:** Emergency and threat detection in ticket triage: word list only, or word list plus model flag\n- **Artifacts:** state/artifacts/proj-triage-press/\n- **Result:** The approved design (word list first, plus a model flag that can only escalate) is now a buildable rule in the corrected SOP below. It is most likely still not high-risk under the EU AI Act, but the model flag has weaker legal support…\n\n"
+  },
+  "models": {
+    "defaultWorker": "claude-opus-5-6",
+    "projectLead": "gemini-4-neon-medium",
+    "chiefOfOps": "gemini-4-neon-medium",
+    "chiefEngineer": "claude-opus-5-6",
+    "critic": "claude-fable-5-2",
+    "largeScale": "claude-sonnet-5-5"
+  }
+}

@@ -8,6 +8,9 @@ const state = {
   ledgerTab: 'lab',
   deskFilter: 'all',
   showDecidedDesk: false,
+  showTriageDesk: false,
+  sourceKindFilter: 'all',
+  showAddSource: false,
   showCancelledProjects: false,
   appetitePasses: '1',
   appetiteTokens: '2000000',
@@ -116,12 +119,24 @@ const pendingUploads = new Map(); // slotKey -> Array<{ id, name, relPath, url, 
 const ACCEPT_MEDIA_ATTR = 'image/*,.pdf,.md,.markdown,text/markdown,application/pdf';
 
 function detectMediaType(item) {
+  if (item?.mediaType === 'url' || item?.sourceUrl) return 'url';
   if (item?.mediaType === 'pdf' || item?.mediaType === 'markdown' || item?.mediaType === 'image') return item.mediaType;
   const src = String(item?.name || item?.relPath || item?.url || '').toLowerCase();
   const mime = String(item?.mimeType || '').toLowerCase();
   if (mime === 'application/pdf' || src.endsWith('.pdf')) return 'pdf';
   if (mime.includes('markdown') || src.endsWith('.md') || src.endsWith('.markdown')) return 'markdown';
   return 'image';
+}
+
+function isBareHttpUrl(text) {
+  const s = String(text || '').trim();
+  if (!/^https?:\/\/\S+$/i.test(s) || s.length > 1000) return false;
+  try {
+    const u = new URL(s);
+    return (u.protocol === 'http:' || u.protocol === 'https:') && Boolean(u.hostname);
+  } catch {
+    return false;
+  }
 }
 
 function isSupportedUploadFile(f) {
@@ -259,20 +274,42 @@ async function uploadImageFile(file, { projectId = '', caption = '' } = {}) {
   return data.image;
 }
 
+async function attachUrlRequest(rawUrl, { projectId = '', branch = '', captureScreenshot, caption = '' } = {}) {
+  const res = await fetch('/api/media/url', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      url: rawUrl,
+      ...(projectId ? { projectId } : {}),
+      ...(branch ? { branch } : {}),
+      ...(typeof captureScreenshot === 'boolean' ? { captureScreenshot } : {}),
+      ...(caption ? { caption } : {}),
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.image) {
+    throw new Error(data.error || `URL attach failed (HTTP ${res.status})`);
+  }
+  return data.image;
+}
+
 function renderPendingChips(slotKey) {
   const list = getPendingUploads(slotKey);
   if (!list.length) return '';
   return list
     .map((img, idx) => {
       const mt = detectMediaType(img);
+      const extraAttrs = `${img.sourceUrl ? ` data-lightbox-source-url="${esc(img.sourceUrl)}"` : ''}${img.screenshotUrl ? ` data-lightbox-screenshot-url="${esc(img.screenshotUrl)}"` : ''}`;
       const preview =
         mt === 'image'
           ? `<img src="${esc(img.url)}" alt="${esc(img.name)}" data-lightbox-url="${esc(img.url)}" data-lightbox-type="image" data-lightbox-name="${esc(img.name)}" data-lightbox-caption="${esc(img.caption || '')}">`
-          : `<span class="media-chip-badge ${mt === 'pdf' ? 'is-pdf' : 'is-md'}" data-lightbox-url="${esc(img.url)}" data-lightbox-type="${mt}" data-lightbox-name="${esc(img.name)}" data-lightbox-caption="${esc(img.caption || '')}">${mt === 'pdf' ? 'PDF' : 'MD'}</span>`;
+          : mt === 'url' && img.screenshotUrl
+            ? `<img src="${esc(img.screenshotUrl)}" alt="${esc(img.name)}" data-lightbox-url="${esc(img.url)}" data-lightbox-type="url" data-lightbox-name="${esc(img.name)}" data-lightbox-caption="${esc(img.caption || '')}"${extraAttrs}>`
+            : `<span class="media-chip-badge ${mt === 'pdf' ? 'is-pdf' : mt === 'url' ? 'is-url' : 'is-md'}" data-lightbox-url="${esc(img.url)}" data-lightbox-type="${mt}" data-lightbox-name="${esc(img.name)}" data-lightbox-caption="${esc(img.caption || '')}"${extraAttrs}>${mt === 'pdf' ? 'PDF' : mt === 'url' ? 'URL' : 'MD'}</span>`;
       return `
     <span class="media-chip-thumb">
       ${preview}
-      <span class="media-chip-name" title="${esc(img.name)}">${esc(img.name)}</span>
+      <span class="media-chip-name" title="${esc(img.sourceUrl || img.name)}">${esc(img.name)}${img.screenshotUrl ? ' · 📷' : ''}</span>
       <button type="button" class="media-chip-remove" data-image-remove-slot="${esc(slotKey)}" data-image-remove-idx="${idx}" aria-label="Remove ${esc(img.name)}">✕</button>
     </span>`;
     })
@@ -284,14 +321,28 @@ function refreshComposerStrip(slotKey) {
   if (strip) strip.innerHTML = renderPendingChips(slotKey);
 }
 
-function renderImageComposerBar(slotKey, { projectId = '', hint = 'Paste ⌘V, drop, or pick images / PDF / .md' } = {}) {
+function renderUrlInlineBar(slotKey, { projectId = '', branch = '' } = {}) {
+  const autoShot = String(branch || '').toLowerCase() === 'design';
+  return `
+    <div class="media-url-bar" data-url-bar-slot="${esc(slotKey)}" hidden>
+      <input type="url" class="field-input media-url-input" data-url-input-slot="${esc(slotKey)}" ${projectId ? `data-url-project-id="${esc(projectId)}"` : ''} ${branch ? `data-url-branch="${esc(branch)}"` : ''} placeholder="https://… (or paste a bare URL straight into the text box)">
+      <label class="mono-muted media-url-shot-label" title="Capture a 1280×800 visual screenshot via local headless Chrome (automatic for Design)">
+        <input type="checkbox" data-url-shot-slot="${esc(slotKey)}" ${autoShot ? 'checked' : ''}> Screenshot
+      </label>
+      <button type="button" class="mini-action approve" data-url-submit-slot="${esc(slotKey)}" ${projectId ? `data-url-project-id="${esc(projectId)}"` : ''} ${branch ? `data-url-branch="${esc(branch)}"` : ''}>Attach</button>
+    </div>`;
+}
+
+function renderImageComposerBar(slotKey, { projectId = '', branch = '', hint = 'Drop or ⌘V paste images, PDF, .md, or a bare URL' } = {}) {
   if (IS_STATIC) return '';
   return `
     <div class="media-composer-row">
       <button type="button" class="mini-action" data-image-pick-slot="${esc(slotKey)}">+ Attach file</button>
+      <button type="button" class="mini-action" data-url-toggle-slot="${esc(slotKey)}">+ Attach URL</button>
       <span class="mono-muted">${esc(hint)}</span>
       <input type="file" accept="${ACCEPT_MEDIA_ATTR}" multiple hidden data-image-file-slot="${esc(slotKey)}" ${projectId ? `data-image-project-id="${esc(projectId)}"` : ''}>
     </div>
+    ${renderUrlInlineBar(slotKey, { projectId, branch })}
     <div class="media-strip" data-image-strip="${esc(slotKey)}">${renderPendingChips(slotKey)}</div>`;
 }
 
@@ -304,15 +355,21 @@ function renderImageGallery(images, { compact = false } = {}) {
         .map((img) => {
           const mt = detectMediaType(img);
           const sizeTxt = fmtBytes(img.bytes);
+          const extraAttrs = `${img.sourceUrl ? ` data-lightbox-source-url="${esc(img.sourceUrl)}"` : ''}${img.screenshotUrl ? ` data-lightbox-screenshot-url="${esc(img.screenshotUrl)}"` : ''}`;
           const visual =
             mt === 'image'
               ? `<img src="${esc(img.url)}" alt="${esc(img.caption || img.name || 'Visual')}" loading="lazy">`
-              : `<div class="media-doc-tile">
-                   <span class="media-doc-badge ${mt === 'pdf' ? 'is-pdf' : 'is-md'}">${mt === 'pdf' ? 'PDF' : 'MD'}</span>
-                   <span class="media-doc-size">${esc(sizeTxt || (mt === 'pdf' ? 'PDF document' : 'Markdown doc'))}</span>
-                 </div>`;
+              : mt === 'url' && img.screenshotUrl
+                ? `<div class="media-url-shot-wrap">
+                     <img src="${esc(img.screenshotUrl)}" alt="${esc(img.name || 'Webpage screenshot')}" loading="lazy">
+                     <span class="media-doc-badge is-url media-url-shot-badge">URL · 📷</span>
+                   </div>`
+                : `<div class="media-doc-tile">
+                     <span class="media-doc-badge ${mt === 'pdf' ? 'is-pdf' : mt === 'url' ? 'is-url' : 'is-md'}">${mt === 'pdf' ? 'PDF' : mt === 'url' ? 'URL' : 'MD'}</span>
+                     <span class="media-doc-size">${esc(mt === 'url' ? img.domain || 'Web snapshot' : sizeTxt || (mt === 'pdf' ? 'PDF document' : 'Markdown doc'))}</span>
+                   </div>`;
           return `
-        <button type="button" class="media-card ${mt !== 'image' ? 'is-doc' : ''}" data-lightbox-url="${esc(img.url)}" data-lightbox-type="${mt}" data-lightbox-name="${esc(img.name || 'File')}" data-lightbox-caption="${esc(img.caption || img.stepLabel || '')}">
+        <button type="button" class="media-card ${mt !== 'image' && !(mt === 'url' && img.screenshotUrl) ? 'is-doc' : ''}" data-lightbox-url="${esc(img.url)}" data-lightbox-type="${mt}" data-lightbox-name="${esc(img.name || 'File')}" data-lightbox-caption="${esc(img.caption || img.stepLabel || '')}"${extraAttrs}>
           ${visual}
           <div class="media-card-foot">
             <span class="media-card-title">${esc(img.name || 'File')}</span>
@@ -322,6 +379,52 @@ function renderImageGallery(images, { compact = false } = {}) {
         })
         .join('')}
     </div>`;
+}
+
+async function attachUrlForSlot(slotKey, rawUrl, { projectId = '', branch = '', captureScreenshot } = {}) {
+  if (IS_STATIC) return;
+  const cleanUrl = String(rawUrl || '').trim();
+  if (!isBareHttpUrl(cleanUrl)) {
+    showToast('Enter a valid http(s) URL (e.g. https://example.com)', { kind: 'error', title: 'Attach URL' });
+    return;
+  }
+  const effectiveBranch =
+    branch || (slotKey === 'idea' ? document.getElementById('idea-branch-input')?.value || '' : '');
+  const shotBox = document.querySelector(`[data-url-shot-slot="${CSS.escape(slotKey)}"]`);
+  const wantShot =
+    typeof captureScreenshot === 'boolean'
+      ? captureScreenshot
+      : shotBox
+        ? Boolean(shotBox.checked)
+        : effectiveBranch === 'design';
+
+  let hostLabel = cleanUrl;
+  try { hostLabel = new URL(cleanUrl).hostname.replace(/^www\./i, ''); } catch { /* ignore */ }
+  showToast(`Snapshotting ${hostLabel}${wantShot ? ' + visual screenshot' : ''}…`, { kind: 'info', title: 'Attach URL', duration: 2800 });
+
+  beginUserAction();
+  try {
+    const att = await attachUrlRequest(cleanUrl, {
+      projectId: slotKey.startsWith('proj-direct:') ? slotKey.slice('proj-direct:'.length) : projectId,
+      branch: effectiveBranch,
+      captureScreenshot: wantShot,
+    });
+    if (slotKey.startsWith('proj-direct:')) {
+      const pid = slotKey.slice('proj-direct:'.length);
+      if (state.openProjectId === pid) await openProjectDrawer(pid);
+    } else {
+      const next = [...getPendingUploads(slotKey), att];
+      setPendingUploads(slotKey, next);
+    }
+    showToast(
+      `Attached "${att.name}" (${att.renderMode}${att.screenshotUrl ? ' + screenshot' : ''}).`,
+      { kind: att.renderMode === 'js-shell' && !att.screenshotUrl ? 'warn' : 'go', title: 'URL Attached' },
+    );
+  } catch (err) {
+    showToast(err.message || 'Could not attach URL', { kind: 'error', title: 'Attach URL' });
+  } finally {
+    endUserAction();
+  }
 }
 
 async function uploadImageFilesForSlot(slotKey, files, { projectId = '' } = {}) {
@@ -346,20 +449,24 @@ async function uploadImageFilesForSlot(slotKey, files, { projectId = '' } = {}) 
 
 let lightboxRawMd = '';
 let lightboxMdRawMode = false;
+let lightboxUrlCtx = null; // { sourceUrl, name, screenshotUrl, showingShot }
 
-async function openImageLightbox(url, name = 'File', caption = '', mediaType = '') {
+async function openImageLightbox(url, name = 'File', caption = '', mediaType = '', { sourceUrl = '', screenshotUrl = '' } = {}) {
   const box = document.getElementById('image-lightbox');
   const img = document.getElementById('lightbox-img');
   const pdf = document.getElementById('lightbox-pdf');
   const mdEl = document.getElementById('lightbox-md');
   const mdToggle = document.getElementById('lightbox-md-toggle');
+  const shotToggle = document.getElementById('lightbox-shot-toggle');
+  const srcLink = document.getElementById('lightbox-source-link');
+  const radarBtn = document.getElementById('lightbox-add-radar');
   const nameEl = document.getElementById('lightbox-name');
   const capEl = document.getElementById('lightbox-caption');
   const openEl = document.getElementById('lightbox-open');
   const dlEl = document.getElementById('lightbox-download');
   if (!box) return;
 
-  const mt = mediaType || detectMediaType({ url, name });
+  const mt = mediaType || detectMediaType({ url, name, sourceUrl });
   if (nameEl) nameEl.textContent = name || 'File';
   if (capEl) capEl.textContent = caption || '';
   if (openEl) openEl.href = url;
@@ -371,14 +478,30 @@ async function openImageLightbox(url, name = 'File', caption = '', mediaType = '
   if (pdf) { pdf.hidden = true; pdf.removeAttribute('src'); }
   if (mdEl) { mdEl.hidden = true; mdEl.innerHTML = ''; }
   if (mdToggle) mdToggle.hidden = true;
+  if (shotToggle) shotToggle.hidden = true;
+  if (srcLink) { srcLink.hidden = true; srcLink.href = '#'; }
+  if (radarBtn) radarBtn.hidden = true;
   lightboxRawMd = '';
   lightboxMdRawMode = false;
+  lightboxUrlCtx = sourceUrl ? { sourceUrl, name, screenshotUrl, showingShot: false } : null;
+
+  if (sourceUrl && srcLink) {
+    srcLink.href = safeHref(sourceUrl);
+    srcLink.hidden = false;
+  }
+  if (sourceUrl && radarBtn && !IS_STATIC) {
+    radarBtn.hidden = false;
+  }
 
   if (mt === 'pdf' && pdf) {
     pdf.src = url;
     pdf.hidden = false;
-  } else if (mt === 'markdown' && mdEl) {
-    mdEl.innerHTML = '<div class="mono-muted">Loading Markdown document…</div>';
+  } else if ((mt === 'markdown' || mt === 'url') && mdEl) {
+    if (screenshotUrl && shotToggle) {
+      shotToggle.hidden = false;
+      shotToggle.textContent = 'Screenshot';
+    }
+    mdEl.innerHTML = '<div class="mono-muted">Loading snapshot…</div>';
     mdEl.hidden = false;
     box.hidden = false;
     try {
@@ -408,13 +531,20 @@ function closeImageLightbox() {
   const pdf = document.getElementById('lightbox-pdf');
   const mdEl = document.getElementById('lightbox-md');
   const mdToggle = document.getElementById('lightbox-md-toggle');
+  const shotToggle = document.getElementById('lightbox-shot-toggle');
+  const srcLink = document.getElementById('lightbox-source-link');
+  const radarBtn = document.getElementById('lightbox-add-radar');
   if (box) box.hidden = true;
   if (img) { img.hidden = true; img.removeAttribute('src'); }
   if (pdf) { pdf.hidden = true; pdf.removeAttribute('src'); }
   if (mdEl) { mdEl.hidden = true; mdEl.innerHTML = ''; }
   if (mdToggle) mdToggle.hidden = true;
+  if (shotToggle) shotToggle.hidden = true;
+  if (srcLink) srcLink.hidden = true;
+  if (radarBtn) radarBtn.hidden = true;
   lightboxRawMd = '';
   lightboxMdRawMode = false;
+  lightboxUrlCtx = null;
 }
 
 function isProjectDone(p) {
@@ -513,12 +643,12 @@ function renderWatchCard(p) {
         <span class="mono-muted">${esc(trig.sub.slice(0, 74))}</span>
         <div class="idea-actions">
           ${
-            !isAwake && !state.publicMode
+            !isAwake && !IS_STATIC
               ? `<button class="mini-action approve" data-watch-wake="${esc(p.id)}">Wake Check-In</button>`
               : ''
           }
           ${
-            !isAwake && !state.publicMode && (p.watchDue || w.nextCheckAt)
+            !isAwake && !IS_STATIC && (p.watchDue || w.nextCheckAt)
               ? `<button class="mini-action" data-watch-snooze="${esc(p.id)}" data-snooze-days="30">Snooze 30d</button>`
               : ''
           }
@@ -691,6 +821,12 @@ function hasDirtyDrafts(root) {
     '#ghost-spec-input',
     '#watch-wake-focus',
     '#lead-chat-input',
+    '#source-url-input',
+    '#source-watch-input',
+    '[data-source-delta-input]',
+    '[data-source-hunch]',
+    '[data-url-input-slot]',
+    '[data-req-search]',
   ];
   for (const sel of draftSelectors) {
     for (const el of root.querySelectorAll(sel)) {
@@ -949,7 +1085,7 @@ function renderProjectCard(p) {
   const linkCount = new Set([...(p.dependsOn || []), ...(p.linkedProjects || [])]).size;
   const modelName = p.modelProfile === 'largeScale'
     ? state.data?.models?.largeScale || 'claude-sonnet-5-5'
-    : state.data?.models?.defaultWorker || 'claude-opus-5-5';
+    : state.data?.models?.defaultWorker || 'claude-opus-5-6';
 
   return `
     <div class="proj-card status-${esc(isCompleted ? 'completed' : p.status)}">
@@ -987,6 +1123,20 @@ function renderProjectCard(p) {
         ${lineage?.parentTitle ? `<div class="lineage-sub">↳ Follows #${lineage.parentStepNum || '?'} · ${esc(lineage.parentTitle.slice(0, 72))}${p.createdAt ? ` · ${esc(p.createdAt)}` : ''}</div>` : ''}
         ${p.summary ? `<div class="idea-plan">${esc(p.summary)}</div>` : ''}
       </button>
+      ${
+        !IS_STATIC && !state.publicMode && Array.isArray(p.targetRequirements) && p.targetRequirements.length
+          ? `<div class="req-pill-row" title="Linked Compressed Requirements (:4335 — hidden in Public Safe)">
+              ${p.targetRequirements
+                .slice(0, 8)
+                .map(
+                  (r) =>
+                    `<span class="req-pill" title="${esc(r.label || r.id)}${r.jobCount ? ` · ${r.jobCount} jobs (${r.unresolvedCount ?? 0} unresolved)` : ''}">${esc(r.id || r.label)}</span>`,
+                )
+                .join('')}
+              ${p.targetRequirements.length > 8 ? `<span class="mono-muted">+${p.targetRequirements.length - 8}</span>` : ''}
+            </div>`
+          : ''
+      }
       <div class="proj-foot-row">
         <span class="mono-muted">
           ${loop.length ? `${doneSteps}/${loop.length} steps` : 'No loop yet'} · ${esc(modelName.replace('claude-', ''))}
@@ -1490,6 +1640,138 @@ function renderShowcaseHero(d, allProjects) {
     </section>`;
 }
 
+function renderFeaturedCaseStudies(d) {
+  const progs = Array.isArray(d?.programs) ? d.programs : [];
+  if (!progs.length) return '';
+  return `
+    <section class="case-strip">
+      <div class="widget-head" style="margin-bottom:8px;">
+        <div>
+          <h2 class="widget-title">Featured Case Studies (${progs.length})</h2>
+          <div class="mono-muted" style="margin-top:2px;">
+            ${IS_STATIC ? 'Standalone EN / DE recruiter-ready briefs auto-assembled from verified multi-department work' : 'Auto-generated EN / DE Case Study pages (open in Local Full for the CV & Evidence Copy Bar)'}
+          </div>
+        </div>
+      </div>
+      <div class="case-grid">
+        ${progs
+          .map((prog) => {
+            const href = IS_STATIC
+              ? (prog.caseUrl || `./case/${encodeURIComponent(prog.slug)}/`)
+              : `/case/${encodeURIComponent(prog.slug)}${state.publicMode ? '?public=1' : ''}`;
+            const stCls = prog.status === 'shipped' ? 'go' : prog.status === 'in_progress' ? 'info' : 'warn';
+            const stLabel =
+              prog.status === 'shipped'
+                ? 'Shipped & Audited'
+                : prog.status === 'in_progress'
+                  ? `Active · ${prog.counts?.verified || 0}/${prog.counts?.deliverables || 0} verified`
+                  : `Staged · ${prog.counts?.deliverables || 0} deliverables`;
+            return `
+          <article class="case-card">
+            <div class="card-top">
+              <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+                <span class="chip ${stCls}">${esc(stLabel)}</span>
+                <span class="chip">EN / DE</span>
+                <span class="mono-muted">${prog.counts?.departments || 0} depts</span>
+              </div>
+              <div class="idea-actions">
+                ${
+                  !IS_STATIC
+                    ? `<button type="button" class="mini-action go-btn" data-program-run="${esc(prog.slug)}" ${d.runtime?.running ? 'disabled' : ''} title="Activate all waves of this Program (respecting dependencies) and run autonomously across Wave 1 → 2 → 3 until finished or Appetite cap">Run Program (AFK) ▶</button>`
+                    : ''
+                }
+                <a class="mini-action approve" href="${esc(href)}" ${IS_STATIC ? '' : 'target="_blank" rel="noopener noreferrer"'}>Open Case Study ↗</a>
+              </div>
+            </div>
+            <div class="proj-title" style="margin-top:6px;">${esc(prog.title?.en || prog.purpose)}</div>
+            <div class="idea-plan" style="margin-top:4px;">${esc(prog.thesis?.en || '')}</div>
+            ${
+              !IS_STATIC && !state.publicMode && Array.isArray(prog.blockers) && prog.blockers.length
+                ? `<div class="case-blocker-banner">
+                    ${prog.blockers
+                      .map(
+                        (b) => `
+                      <div class="case-blocker-row">
+                        <div>
+                          <strong>${esc((b.branch || '').toUpperCase())} blocked</strong>${
+                            b.holdingUp?.length
+                              ? ` · <span class="mono-muted">holding up ${esc(b.holdingUp.map((x) => x.toUpperCase()).join(', '))}</span>`
+                              : ''
+                          }
+                          <div class="mono-muted" style="margin-top:2px;">${esc(b.note || b.stepLabel || b.title)}</div>
+                        </div>
+                        <button type="button" class="mini-action" data-open-project="${esc(b.projectId)}">Inspect →</button>
+                      </div>`,
+                      )
+                      .join('')}
+                  </div>`
+                : ''
+            }
+            ${
+              prog.stack?.length
+                ? `<div class="req-pill-row" style="margin-top:8px;">${prog.stack.slice(0, 6).map((t) => `<span class="chip">${esc(t)}</span>`).join('')}</div>`
+                : ''
+            }
+          </article>`;
+          })
+          .join('')}
+      </div>
+    </section>`;
+}
+
+function renderRequirementsCoverageStrip(d) {
+  if (IS_STATIC || state.publicMode) return '';
+  const cov = d?.requirementsCoverage;
+  const idx = d?.requirementsIndex;
+  if (!cov || !cov.totalLinked) return '';
+  const appUrl = idx?.appUrl || '';
+  return `
+    <section class="req-coverage-panel">
+      <div class="widget-head" style="margin-bottom:6px;">
+        <div>
+          <h2 class="widget-title">Compressed Requirements Coverage · Local Only (${cov.totalLinked})</h2>
+          <div class="mono-muted" style="margin-top:2px;">
+            Synced read-only from :4335 (${idx?.sourceStatus === 'live' ? `${idx.meta?.totalJobs || 0} jobs · ${idx.meta?.totalClusters || 0} clusters` : 'offline — showing saved links'}) · stripped in Public Safe
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <span class="chip go">${cov.provenCount} proven</span>
+          <span class="chip info">${cov.activeCount} in progress</span>
+          ${cov.plannedCount ? `<span class="chip">${cov.plannedCount} planned</span>` : ''}
+          ${appUrl ? `<a class="mini-action" href="${safeHref(appUrl)}" target="_blank" rel="noopener noreferrer">Open :4335 ↗</a>` : ''}
+        </div>
+      </div>
+      <details class="req-coverage-details">
+        <summary class="mono-muted">View all ${cov.totalLinked} linked clusters &amp; department assignments</summary>
+        <div class="req-coverage-list">
+          ${cov.items
+            .map((item) => {
+              const stCls = item.status === 'proven' ? 'go' : item.status === 'in_progress' ? 'info' : '';
+              const stLabel = item.status === 'proven' ? 'Proven' : item.status === 'in_progress' ? 'In progress' : 'Planned';
+              return `
+            <div class="req-coverage-row">
+              <div class="req-coverage-main">
+                <span class="req-pill">${esc(item.id)}</span>
+                <span class="req-coverage-label">${esc(item.label)}</span>
+                ${item.jobCount != null ? `<span class="mono-muted">${item.jobCount} jobs · ${item.unresolvedCount ?? 0} unr</span>` : ''}
+              </div>
+              <div class="req-coverage-right">
+                ${item.projects
+                  .map(
+                    (pr) =>
+                      `<button type="button" class="mini-action" data-open-project="${esc(pr.id)}">${esc(pr.branch.toUpperCase())}</button>`,
+                  )
+                  .join('')}
+                <span class="chip ${stCls}">${stLabel}</span>
+              </div>
+            </div>`;
+            })
+            .join('')}
+        </div>
+      </details>
+    </section>`;
+}
+
 function renderHome() {
   const d = state.data;
   const focus = d.weeklyFocus || {};
@@ -1532,6 +1814,7 @@ function renderHome() {
   renderReturn(IS_STATIC ? [] : allProjects);
   document.getElementById('home-work').innerHTML = `
     ${renderShowcaseHero(d, allProjects)}
+    ${renderFeaturedCaseStudies(d)}
     ${
       IS_STATIC
         ? `<div id="showcase-replay-slot">${renderRunReplay()}</div>`
@@ -1595,6 +1878,7 @@ function renderHome() {
     }).join('')}</section>` : ''}
     ${!isRunning && !pursuingCount ? renderRunPlan(allProjects, d.runPlan || []) : ''}`
     }
+    ${renderRequirementsCoverageStrip(d)}
     ${
       watchProjects.length
         ? `<section class="watch-strip">
@@ -1741,8 +2025,8 @@ function renderHome() {
             </select>
             <button type="submit" class="btn-primary">Log</button>
           </div>
-          <textarea id="idea-desc-input" class="smart-textarea" rows="2" maxlength="1600" placeholder="General description or context (optional — spaces &amp; Enter for new lines; ⌘V to paste images; ⌘/Ctrl+Enter to log)…"></textarea>
-          ${renderImageComposerBar('idea', { hint: 'Attach images, PDF, or .md (drop or ⌘V paste)' })}
+          <textarea id="idea-desc-input" class="smart-textarea" rows="2" maxlength="1600" placeholder="General description or context (optional — ⌘V paste images or a bare URL to attach as a chip; ⌘/Ctrl+Enter to log)…"></textarea>
+          ${renderImageComposerBar('idea', { branch: 'press', hint: 'Drop or ⌘V paste files or a bare URL' })}
         </form>
         <div class="idea-list">
           ${ideas
@@ -1823,15 +2107,19 @@ function renderDesk() {
   const openItems = allFiltered.filter((i) => i.status === 'open');
   const decidedItems = allFiltered.filter((i) => i.status !== 'open');
   const items = state.showDecidedDesk ? decidedItems : openItems;
+  const allTriage = (d.triage?.items || []).filter((t) => state.deskFilter === 'all' || t.branch === state.deskFilter);
+  const openTriage = allTriage.filter((t) => t.status === 'open' || t.status === 'running');
 
   document.getElementById('view-desk').innerHTML = `
     <div class="page-head">
       <div>
-        <h1 class="page-title">Desk</h1>
+        <h1 class="page-title">${state.showTriageDesk ? 'Engineering Triage · Chief Engineer' : 'Desk'}</h1>
         <p class="page-sub">${
           IS_STATIC
             ? 'Human-in-the-loop decision inbox: agent pitches, blind predictions, and trade-offs that require Deniz\'s explicit sign-off before execution.'
-            : 'Decisions and Chief of Ops plan pitches waiting on Deniz across all five hats.'
+            : state.showTriageDesk
+              ? 'Technical blockers intercepted by Chief Engineer (Opus 5.6). Pure plumbing is fixed & tested automatically; hybrid blockers come back to your Desk with only the founder choice.'
+              : 'Founder decisions (taste, direction, spending, publishing, blind bets) plus distilled questions from Chief Engineer.'
         }</p>
       </div>
       <div class="filter-pills">
@@ -1843,13 +2131,52 @@ function renderDesk() {
               }</button>`,
           )
           .join('')}
-        <button class="filter-pill ${state.showDecidedDesk ? 'active' : ''}" id="btn-toggle-desk-decided">${
-          state.showDecidedDesk ? `Open inbox (${openItems.length})` : `Decided (${decidedItems.length})`
+        ${
+          !IS_STATIC
+            ? `<button class="filter-pill ${state.showTriageDesk ? 'active' : ''}" id="btn-toggle-desk-triage">Chief Engineer Triage (${openTriage.length})</button>`
+            : ''
+        }
+        <button class="filter-pill ${state.showDecidedDesk && !state.showTriageDesk ? 'active' : ''}" id="btn-toggle-desk-decided">${
+          state.showDecidedDesk && !state.showTriageDesk ? `Open inbox (${openItems.length})` : `Decided (${decidedItems.length})`
         }</button>
       </div>
     </div>
 
-    <div class="two-col">
+    ${
+      state.showTriageDesk
+        ? `<div class="two-col">
+            ${
+              allTriage.length
+                ? allTriage
+                    .map(
+                      (t) => `
+              <article class="desk-item ${t.status === 'resolved' || t.status === 'dismissed' ? 'decided' : ''}">
+                <div class="card-top">
+                  <span class="hat-badge">Chief Engineer · ${esc((t.branch || 'ops').toUpperCase())}</span>
+                  ${statusChip(t.status)}
+                </div>
+                <h3 class="card-title">${esc(t.title)}</h3>
+                <div class="card-desc">${esc(t.summary)}</div>
+                ${t.resolutionNote ? `<div class="desk-rec"><strong>Chief Engineer:</strong> ${esc(t.resolutionNote)}</div>` : ''}
+                <div class="desk-footer">
+                  <span class="mono-muted">${esc(t.reason || 'plumbing')} · attempts: ${t.attempts || 0} · ${esc(t.createdAt || '')}</span>
+                  <div class="idea-actions desk-actions-row">
+                    ${t.projectId ? `<button class="mini-action" data-open-project="${esc(t.projectId)}">Open Project →</button>` : ''}
+                    ${
+                      !state.publicMode && (t.status === 'open' || t.status === 'needs_founder')
+                        ? `<button class="mini-action approve" data-triage-run="${esc(t.id)}">Run Chief Engineer</button>
+                           <button class="mini-action" data-triage-dismiss="${esc(t.id)}">Dismiss</button>`
+                        : ''
+                    }
+                  </div>
+                </div>
+              </article>`,
+                    )
+                    .join('')
+                : `<div class="panel mono-muted">Engineering Triage is clear — no technical blockers waiting on Chief Engineer.</div>`
+            }
+          </div>`
+        : `<div class="two-col">
       ${
         items.length
           ? items
@@ -1899,7 +2226,7 @@ function renderDesk() {
               ? `<div class="desk-reply-box" data-image-drop-slot="desk:${esc(item.id)}">
                   ${item.promptHint ? `<div class="mono-muted" style="margin-bottom:4px;">${esc(item.promptHint)}</div>` : ''}
                   <textarea class="desk-note-input" data-desk-note-for="${esc(item.id)}" rows="2" maxlength="1200" placeholder="${esc(item.betCount ? 'e.g. 7 5 3  or  H1 7 H2 5 H3 3' : (item.promptHint || 'Add direction, blind bets, or paste reference images (⌘V) before approving/deferring…'))}"></textarea>
-                  ${!item.betCount ? renderImageComposerBar(`desk:${item.id}`, { projectId: item.projectId || '', hint: 'Attach image, PDF, or .md (drop or ⌘V)' }) : ''}
+                  ${!item.betCount ? renderImageComposerBar(`desk:${item.id}`, { projectId: item.projectId || '', branch: item.department || '', hint: 'Attach file or URL (drop or ⌘V)' }) : ''}
                   <div class="mono-muted" data-desk-error-for="${esc(item.id)}" style="color:var(--danger,#c0392b);margin-top:4px;display:none;"></div>
                 </div>`
               : ''
@@ -1929,6 +2256,11 @@ function renderDesk() {
                               </select>`
                            : ''
                        }
+                       ${
+                         !(item.digest && item.betCount) && item.hat !== 'Chief Engineer'
+                           ? `<button class="mini-action pursue" data-desk-send-triage="${esc(item.id)}" title="Route technical plumbing off your Desk to Chief Engineer">→ Chief Engineer</button>`
+                           : ''
+                       }
                        <button class="mini-action approve" data-desk-id="${esc(item.id)}" data-desk-status="approved">Approve &amp; Send</button>
                        <button class="mini-action" data-desk-id="${esc(item.id)}" data-desk-status="deferred">Defer</button>`
                     : `<button class="mini-action" data-desk-id="${esc(item.id)}" data-desk-status="open">Reopen</button>`
@@ -1945,7 +2277,8 @@ function renderDesk() {
                 : 'Desk clear — no open decisions waiting on you right now.'
             }</div>`
       }
-    </div>
+    </div>`
+    }
   `;
 }
 
@@ -2058,9 +2391,243 @@ function renderLab() {
   `;
 }
 
+function renderPressSources(sources) {
+  const list = Array.isArray(sources) ? sources : [];
+  const filter = state.sourceKindFilter || 'all';
+  const kindsPresent = ['dashboard', 'leaderboard', 'tracker', 'newsletter', 'dataset'].filter((k) =>
+    list.some((s) => s.kind === k),
+  );
+  const dueCount = list.filter((s) => s.isDue).length;
+  const visible = (filter === 'all' ? list : list.filter((s) => s.kind === filter))
+    .slice()
+    .sort((a, b) => Number(Boolean(b.isDue)) - Number(Boolean(a.isDue)));
+  const hostOf = (u) => {
+    try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; }
+  };
+
+  return `
+    <section class="watch-strip sources-shelf" id="press-sources-shelf">
+      <div class="widget-head">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h2 class="widget-title">Sources (${list.length})</h2>
+            ${
+              dueCount > 0
+                ? `<span class="chip warn">${dueCount} due for check</span>`
+                : `<span class="chip go">All caught up</span>`
+            }
+          </div>
+          <div class="mono-muted" style="margin-top:2px;">Curated radar feeding Press, Lab &amp; Room · live embedded-data diffing + trajectory history</div>
+        </div>
+        <div class="filter-pills">
+          <button type="button" class="filter-pill ${filter === 'all' ? 'active' : ''}" data-source-kind="all">All (${list.length})</button>
+          ${kindsPresent
+            .map((k) => {
+              const cnt = list.filter((s) => s.kind === k).length;
+              return `<button type="button" class="filter-pill ${filter === k ? 'active' : ''}" data-source-kind="${k}">${k[0].toUpperCase() + k.slice(1)} (${cnt})</button>`;
+            })
+            .join('')}
+          ${
+            !IS_STATIC
+              ? `<button type="button" class="mini-action pursue" id="btn-source-sweep" title="Probe due sources (0 tokens) and queue a bounded Press sweep pass">${
+                  dueCount > 0 ? `Run Radar Sweep (${dueCount} due)` : 'Run Radar Sweep'
+                }</button>
+                 <button type="button" class="mini-action approve" id="btn-toggle-add-source">${state.showAddSource ? 'Close' : '+ Add Source'}</button>`
+              : ''
+          }
+        </div>
+      </div>
+
+      ${
+        !IS_STATIC && state.showAddSource
+          ? `<form id="add-source-form" class="source-add-form">
+              <div class="source-add-row">
+                <input id="source-url-input" class="field-input" type="url" placeholder="https://example.org/tracker" required>
+                <input id="source-watch-input" class="field-input" type="text" maxlength="320" placeholder="What kind of delta matters? (1 line)" required>
+                <button type="submit" class="btn-primary">Add</button>
+              </div>
+              <div class="source-add-meta">
+                <input id="source-name-input" class="field-input" type="text" maxlength="100" placeholder="Name (optional — defaults to domain)">
+                <select id="source-kind-input" class="dial-select" aria-label="Source kind">
+                  <option value="dashboard">Dashboard</option>
+                  <option value="tracker" selected>Tracker</option>
+                  <option value="leaderboard">Leaderboard</option>
+                  <option value="newsletter">Newsletter</option>
+                  <option value="dataset">Dataset</option>
+                </select>
+                <select id="source-cadence-input" class="dial-select" aria-label="Check cadence">
+                  <option value="weekly" selected>Weekly</option>
+                  <option value="monthly">Monthly</option>
+                  <option value="manual">Manual</option>
+                </select>
+                <div class="source-feeds-checks" aria-label="Feeds departments">
+                  <span class="mono-muted">Feeds:</span>
+                  ${['press', 'lab', 'room', 'studio', 'design']
+                    .map(
+                      (b) =>
+                        `<label class="mono-muted"><input type="checkbox" name="source-feeds" value="${b}" ${b === 'press' ? 'checked' : ''}> ${b[0].toUpperCase() + b.slice(1)}</label>`,
+                    )
+                    .join('')}
+                </div>
+              </div>
+              <input id="source-why-input" class="field-input" type="text" maxlength="320" placeholder="Why it earned a spot (optional — 1 line)">
+            </form>`
+          : ''
+      }
+
+      ${
+        visible.length
+          ? `<div class="source-grid">
+              ${visible
+                .map((s) => {
+                  const defaultSpin = (s.feeds || [])[0] || 'press';
+                  const dueCls = s.isDue ? (s.daysUntilDue < 0 ? 'nogo' : 'warn') : '';
+                  const deltas = Array.isArray(s.deltas) ? s.deltas : [];
+                  const fetchBadge =
+                    s.fetchMode === 'embedded-json'
+                      ? `<span class="chip go" title="Embedded JSON chart series parsed deterministically at 0 tokens">JS data parsed</span>`
+                      : s.fetchMode === 'js-shell'
+                        ? `<span class="chip warn" title="Client-rendered JS shell — plain WebFetch cannot read charts here">JS shell</span>`
+                        : '';
+                  const seriesList = Array.isArray(s.seriesPreview?.series) ? s.seriesPreview.series : [];
+                  const fmtSeriesVal = (v) => {
+                    if (typeof v !== 'number' || !Number.isFinite(v)) return String(v ?? '—');
+                    return Number.isInteger(v) ? v.toLocaleString('en-US') : v.toLocaleString('en-US', { maximumFractionDigits: 2 });
+                  };
+                  return `
+                <article class="source-card ${s.isDue ? 'is-due' : ''}">
+                  <div class="card-top">
+                    <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+                      <span class="chip info">${esc(s.kind || 'tracker')}</span>
+                      <span class="chip ${dueCls}" title="${s.nextDueAt ? `Next check: ${s.nextDueAt}` : 'Manual cadence'}">${esc(s.statusLabel || s.cadence || 'weekly')}</span>
+                      ${fetchBadge}
+                      ${(s.feeds || []).map((f) => `<span class="mono-muted">${esc(f.toUpperCase())}</span>`).join('<span class="mono-muted">·</span>')}
+                    </div>
+                    <div class="idea-actions">
+                      ${!IS_STATIC ? `<button type="button" class="mini-action" data-source-check="${esc(s.id)}" title="Live probe & diff right now (0 tokens)">Check now</button>` : ''}
+                      <a class="mini-action" href="${safeHref(s.url)}" target="_blank" rel="noopener noreferrer" title="Open ${esc(s.name)}">Open ↗</a>
+                    </div>
+                  </div>
+                  <div class="source-title-row">
+                    <a class="source-name-link" href="${safeHref(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>
+                    <span class="mono-muted">${esc(hostOf(s.url))}</span>
+                  </div>
+                  <div class="source-watch-line"><strong>Watch for:</strong> ${esc(s.watchFor || '—')}</div>
+                  <div class="source-delta-box">
+                    <div class="mono-muted">${s.lastCheckedAt ? `Last checked ${esc(s.lastCheckedAt)}` : 'Not checked yet'}${s.nextDueAt ? ` · next ${esc(s.nextDueAt)}` : ''}</div>
+                    <div>${esc(s.lastDelta || 'No delta logged yet.')}</div>
+                    ${
+                      seriesList.length
+                        ? `<details class="source-series-details">
+                            <summary class="mono-muted">Live series (${seriesList.length} · newest ${esc(s.seriesPreview.newestPeriod || '—')})</summary>
+                            <div class="source-series-grid">
+                              ${seriesList
+                                .map((item) => {
+                                  const valStr = fmtSeriesVal(item.latestValue);
+                                  let pctHtml = '';
+                                  if (
+                                    typeof item.latestValue === 'number' &&
+                                    typeof item.previousValue === 'number' &&
+                                    item.previousValue !== 0
+                                  ) {
+                                    const pct = ((item.latestValue - item.previousValue) / Math.abs(item.previousValue)) * 100;
+                                    const sign = pct > 0 ? '+' : '';
+                                    pctHtml = `<span class="mono-muted source-series-pct">${sign}${pct.toFixed(1)}%</span>`;
+                                  }
+                                  const prefill = `${s.name} — ${item.key} hit ${valStr} (${item.latestPeriod}): `;
+                                  return `
+                                    <div class="source-series-row">
+                                      <span class="source-series-key">${esc(item.key)}</span>
+                                      <span class="mono-muted">${esc(item.latestPeriod || '—')}</span>
+                                      <span class="source-series-val">${esc(valStr)} ${pctHtml}</span>
+                                      ${
+                                        !IS_STATIC
+                                          ? `<button type="button" class="mini-action source-series-pick" data-source-prefill-hunch="${esc(s.id)}" data-hunch-text="${esc(prefill)}" title="Drop into hunch box below">Hunch</button>`
+                                          : ''
+                                      }
+                                    </div>`;
+                                })
+                                .join('')}
+                            </div>
+                          </details>`
+                        : ''
+                    }
+                    ${
+                      deltas.length > 1
+                        ? `<details class="source-history-details">
+                            <summary class="mono-muted">Trajectory (${deltas.length} checks)</summary>
+                            <ul class="source-history-list">
+                              ${deltas.map((d) => `<li><span class="mono-muted">${esc(d.at || '—')}</span> · ${esc(d.delta)}</li>`).join('')}
+                            </ul>
+                          </details>`
+                        : ''
+                    }
+                  </div>
+                  ${s.why ? `<div class="source-why-line">${esc(s.why)}</div>` : ''}
+                  ${
+                    !IS_STATIC
+                      ? `<div class="source-foot">
+                          <div class="source-spin-row">
+                            <input class="field-input source-hunch-input" data-source-hunch="${esc(s.id)}" type="text" maxlength="240" placeholder="What caught your eye? (optional hunch)">
+                            <select class="dial-select" data-source-spin-branch="${esc(s.id)}" aria-label="Target branch for Spin into Idea">
+                              ${['press', 'lab', 'room', 'studio', 'design']
+                                .map((b) => `<option value="${b}" ${b === defaultSpin ? 'selected' : ''}>${b[0].toUpperCase() + b.slice(1)}</option>`)
+                                .join('')}
+                            </select>
+                            <button type="button" class="mini-action pursue" data-source-spin="${esc(s.id)}">Spin →</button>
+                          </div>
+                          <details class="source-edit-details">
+                            <summary class="mono-muted">Edit / Log delta</summary>
+                            <form class="source-delta-form" data-source-delta-form="${esc(s.id)}">
+                              <label class="mono-muted">Log new delta (appends to trajectory)</label>
+                              <input class="field-input" data-source-delta-input="${esc(s.id)}" type="text" maxlength="320" placeholder="What changed since last look?">
+                              <label class="mono-muted">Watch for</label>
+                              <input class="field-input" data-source-edit-watch="${esc(s.id)}" type="text" maxlength="320" value="${esc(s.watchFor || '')}">
+                              <label class="mono-muted">Why it earned a spot</label>
+                              <input class="field-input" data-source-edit-why="${esc(s.id)}" type="text" maxlength="320" value="${esc(s.why || '')}">
+                              <div class="source-add-meta">
+                                <select class="dial-select" data-source-edit-kind="${esc(s.id)}">
+                                  ${['dashboard', 'tracker', 'leaderboard', 'newsletter', 'dataset']
+                                    .map((k) => `<option value="${k}" ${k === s.kind ? 'selected' : ''}>${k[0].toUpperCase() + k.slice(1)}</option>`)
+                                    .join('')}
+                                </select>
+                                <select class="dial-select" data-source-edit-cadence="${esc(s.id)}">
+                                  ${['weekly', 'monthly', 'manual']
+                                    .map((c) => `<option value="${c}" ${c === s.cadence ? 'selected' : ''}>${c[0].toUpperCase() + c.slice(1)}</option>`)
+                                    .join('')}
+                                </select>
+                                <div class="source-feeds-checks">
+                                  ${['press', 'lab', 'room', 'studio', 'design']
+                                    .map(
+                                      (b) =>
+                                        `<label class="mono-muted"><input type="checkbox" name="edit-feeds" value="${b}" ${(s.feeds || []).includes(b) ? 'checked' : ''}> ${b[0].toUpperCase() + b.slice(1)}</label>`,
+                                    )
+                                    .join('')}
+                                </div>
+                              </div>
+                              <div class="idea-actions" style="margin-top:6px;">
+                                <button type="submit" class="mini-action approve">Save changes</button>
+                                <button type="button" class="mini-action" data-source-check-press="${esc(s.id)}" title="Probe live + queue a Press Worker verification step">Queue Press check</button>
+                                <button type="button" class="mini-action stop-btn" data-source-delete="${esc(s.id)}">Remove</button>
+                              </div>
+                            </form>
+                          </details>
+                        </div>`
+                      : ''
+                  }
+                </article>`;
+                })
+                .join('')}
+            </div>`
+          : `<div class="mono-muted">No sources in this filter yet. Click <strong>+ Add Source</strong> to absorb a dashboard, tracker, or newsletter in 10 seconds.</div>`
+      }
+    </section>`;
+}
+
 function renderPress() {
   const press = state.data.departments.press;
   const goals = press.goalConfig?.goals || [];
+  const sources = press.sources || state.data.sources || [];
 
   document.getElementById('view-press').innerHTML = `
     <div class="page-head">
@@ -2080,6 +2647,7 @@ function renderPress() {
 
     ${renderPlateBar(press)}
     ${renderBranchWatches(press)}
+    ${renderPressSources(sources)}
 
     <div class="section-bar"><h2 class="section-title">Editorial Goals</h2></div>
     <div class="two-col" style="margin-bottom:20px;">
@@ -2691,7 +3259,7 @@ function renderOrg() {
             : 'Pipeline, roles, what is currently on each lead\'s plate, and the objective rulers that check their work.'
         }</p>
       </div>
-      <span class="mono-muted">7 roles · 5 branches · 2-round review cap</span>
+      <span class="mono-muted">8 roles · 5 branches · 2-round review cap</span>
     </div>
 
     <div class="notice-bar"><strong>Runtime note:</strong> ${esc(org?.runtimeHonesty || '')}</div>
@@ -2703,9 +3271,10 @@ function renderOrg() {
           <div class="org-node-sub">Principal · Chief Editor · Client · Director · Art Director</div>
         </div>
       </div>
-      <div class="org-arrow">▼ Master GO/STOP, Active Projects &amp; Chief of Ops Intake ▼</div>
+      <div class="org-arrow">▼ Master GO/STOP, Founder Desk &amp; Chief of Ops / Chief Engineer Layer ▼</div>
       <div class="org-tier">
         <div class="org-node"><div class="org-node-title">Chief of Ops</div><div class="org-node-sub">Intake questions &amp; plan pitches</div></div>
+        <div class="org-node"><div class="org-node-title">Chief Engineer</div><div class="org-node-sub">Plumbing triage &amp; distilled escalations</div></div>
         <div class="org-node critic"><div class="org-node-title">Independent Critic</div><div class="org-node-sub">Objective rulers only</div></div>
       </div>
       <div class="org-arrow">▼ 5 autonomous branches — any branch can feed findings to any other ▼</div>
@@ -2753,7 +3322,7 @@ function renderOrg() {
 
     <div class="section-bar">
       <h2 class="section-title">Ghost Roles (Dormant Specialists · Reawakened With Full Playbook)</h2>
-      <span class="mono-muted">0 tokens while dormant · models: Opus 5.5 default · Fable 5.2 leads/critic · Sonnet 5.5 large scale</span>
+      <span class="mono-muted">0 tokens while dormant · models: Opus 5.6 default · Gemini Neon leads/ops · Fable 5.2 critic · Sonnet 5.5 large scale</span>
     </div>
     <div class="three-col" style="margin-bottom:16px;">
       ${(state.data.ghosts || [])
@@ -2785,8 +3354,9 @@ function renderOrg() {
             <input id="ghost-name-input" class="idea-input" type="text" maxlength="80" placeholder="Spawn new Ghost role (e.g., Video Script Editor)…" required>
             <input id="ghost-spec-input" class="idea-input" type="text" maxlength="220" placeholder="Specialty / what it owns…">
             <select id="ghost-model-input" class="idea-select">
-              <option value="claude-opus-5-5">Opus 5.5 (default)</option>
-              <option value="claude-fable-5-2">Fable 5.2 (lead/critic)</option>
+              <option value="claude-opus-5-6">Opus 5.6 (default)</option>
+              <option value="gemini-4-neon-medium">Gemini Neon (lead/ops)</option>
+              <option value="claude-fable-5-2">Fable 5.2 (critic)</option>
               <option value="claude-sonnet-5-5">Sonnet 5.5 (large scale)</option>
             </select>
             <button type="submit" class="btn-primary">+ Spawn Ghost</button>
@@ -3204,7 +3774,7 @@ function renderWatchDrawerSection(project) {
   const metricsLines = metrics.map((m) => `${m.label}: ${m.value}`).join('\n');
 
   if (!isWatch) {
-    if (state.publicMode) return '';
+    if (IS_STATIC) return '';
     return `
       <div class="dossier-section">
         <details class="tech-toggle">
@@ -3268,7 +3838,7 @@ function renderWatchDrawerSection(project) {
           : ''
       }
       ${
-        !state.publicMode && project.status === 'watching'
+        !IS_STATIC && project.status === 'watching'
           ? `<form id="watch-wake-form" class="wake-inline-form" data-project-id="${esc(project.id)}">
               <input id="watch-wake-focus" class="field-input" type="text" maxlength="400" placeholder="Optional focus for Check-In #${nextNum} (e.g., check probate docket PR 26-1950)…">
               <button type="submit" class="mini-action approve">Wake for Check-In #${nextNum}</button>
@@ -3321,7 +3891,7 @@ function renderWatchDrawerSection(project) {
           : ''
       }
       ${
-        !state.publicMode
+        !IS_STATIC
           ? `<details class="tech-toggle" style="margin-top:10px;">
               <summary>Edit Watch Trigger &amp; Scorecard</summary>
               <form id="watch-config-form" class="modal-form" data-project-id="${esc(project.id)}" style="margin-top:8px;">
@@ -3361,6 +3931,162 @@ function renderWatchDrawerSection(project) {
     </section>`;
 }
 
+function filterRequirementsPickerHtml(projectId, linkedList, query = '') {
+  const idx = state.data?.requirementsIndex;
+  const clusters = Array.isArray(idx?.clusters) ? idx.clusters : [];
+  if (!clusters.length) {
+    return `<div class="mono-muted" style="margin-top:6px;">${
+      idx?.sourceStatus === 'offline'
+        ? 'Capability Landscape (:4335) is offline — start it to search & link live compressed requirements.'
+        : 'No compressed clusters loaded yet.'
+    }</div>`;
+  }
+  const linkedIds = new Set((linkedList || []).map((r) => r.id));
+  const q = String(query || '').trim().toLowerCase();
+  const matches = clusters
+    .filter((c) => !linkedIds.has(c.id))
+    .filter((c) => {
+      if (!q) return c.type === 'capability';
+      const hay = `${c.id} ${c.label} ${c.category} ${(c.tools || []).join(' ')}`.toLowerCase();
+      return hay.includes(q);
+    })
+    .slice(0, 10);
+  if (!matches.length) {
+    return `<div class="mono-muted" style="margin-top:6px;">No matching unlinked clusters for "${esc(query)}".</div>`;
+  }
+  return `
+    <div class="req-picker-list">
+      ${matches
+        .map(
+          (c) => `
+        <div class="req-picker-row">
+          <div>
+            <span class="req-pill">${esc(c.id)}</span>
+            <strong>${esc(c.label)}</strong>
+            <div class="mono-muted">${esc(c.category)} · ${c.jobCount} jobs · ${c.unresolvedCount} unr / ${c.fitCount} fit${c.tools?.length ? ` · ${esc(c.tools.slice(0, 4).join(', '))}` : ''}</div>
+          </div>
+          <button type="button" class="mini-action approve" data-req-add-proj="${esc(projectId)}" data-req-add-id="${esc(c.id)}">+ Link</button>
+        </div>`,
+        )
+        .join('')}
+    </div>`;
+}
+
+function renderProjectDeliverablesSection(project) {
+  const dels = Array.isArray(project.deliverables) ? project.deliverables : [];
+  if (IS_STATIC && !dels.length) return '';
+  const showPrivate = !IS_STATIC && !state.publicMode;
+  return `
+    <section class="dossier-section">
+      <div class="proj-meta-row" style="margin-bottom:6px;">
+        <h4 style="margin:0;">CV-Grade Deliverables (${dels.length})</h4>
+        <span class="mono-muted">Target 1–3 standalone artifacts · CV Claim is public-safe, Proof Bar stays internal</span>
+      </div>
+      ${
+        dels.length
+          ? `<div class="req-linked-list">
+              ${dels
+                .map((d) => {
+                  const titleEn = typeof d.title === 'object' ? d.title.en || d.title.de : d.title;
+                  const claimEn = typeof d.cvClaim === 'object' ? d.cvClaim.en || d.cvClaim.de : d.cvClaim || '';
+                  const stCls = d.status === 'verified' ? 'go' : d.status === 'in_progress' ? 'info' : 'warn';
+                  return `
+                <div class="del-drawer-card">
+                  <div class="card-top">
+                    <strong>${esc(titleEn)}</strong>
+                    <div style="display:flex;gap:5px;align-items:center;">
+                      <span class="chip ${stCls}">${esc(d.status || 'planned')}</span>
+                      ${
+                        !IS_STATIC
+                          ? `<button type="button" class="mini-action" data-del-toggle-proj="${esc(project.id)}" data-del-toggle-id="${esc(d.id)}" title="Toggle verified status">${d.status === 'verified' ? 'Unverify' : 'Mark Verified'}</button>
+                             <button type="button" class="mini-action" data-del-remove-proj="${esc(project.id)}" data-del-remove-id="${esc(d.id)}" title="Remove deliverable">✕</button>`
+                          : ''
+                      }
+                    </div>
+                  </div>
+                  ${claimEn ? `<div style="font-size:12.5px;color:var(--ink-2);margin-top:4px;"><strong>CV Claim:</strong> ${esc(claimEn)}</div>` : ''}
+                  ${showPrivate && d.proofBar ? `<div class="mono-muted" style="margin-top:3px;"><strong>Internal Proof Bar:</strong> ${esc(d.proofBar)}</div>` : ''}
+                  ${
+                    showPrivate && Array.isArray(d.requirements) && d.requirements.length
+                      ? `<div class="req-pill-row">${d.requirements.map((r) => `<span class="req-pill" title="${esc(r.label || r.id)}">${esc(r.id || r.label)}</span>`).join('')}</div>`
+                      : ''
+                  }
+                </div>`;
+                })
+                .join('')}
+            </div>`
+          : `<div class="mono-muted">No deliverables locked yet. Add 1–2 standalone CV-grade artifacts before starting execution.</div>`
+      }
+      ${
+        !IS_STATIC
+          ? `<details class="tech-toggle" style="margin-top:8px;">
+              <summary>+ Add CV Deliverable</summary>
+              <form class="modal-form" data-del-add-form="${esc(project.id)}" style="margin-top:8px;">
+                <input class="field-input" name="titleEn" type="text" maxlength="140" placeholder="Deliverable title (EN — e.g. Empirical German Ticket-Routing Benchmark)" required>
+                <input class="field-input" name="titleDe" type="text" maxlength="140" placeholder="Titel (DE — optional)">
+                <textarea class="field-input smart-textarea" name="claimEn" rows="2" maxlength="500" placeholder="CV Claim (EN — plain recruiter-facing summary, zero internal jargon)" required></textarea>
+                <textarea class="field-input smart-textarea" name="claimDe" rows="2" maxlength="500" placeholder="Lebenslauf-Punkt (DE — optional)"></textarea>
+                <input class="field-input" name="proofBar" type="text" maxlength="400" placeholder="Internal Proof Bar (for NE·ONE & Critic — exact files, tests, counts; never exported)">
+                <input class="field-input" name="reqIds" type="text" maxlength="160" placeholder="Optional :4335 requirement IDs (comma-separated, e.g. c047, c048)">
+                <div class="modal-actions"><button type="submit" class="btn-primary">Save Deliverable</button></div>
+              </form>
+            </details>`
+          : ''
+      }
+    </section>`;
+}
+
+function renderProjectRequirementsSection(project) {
+  if (IS_STATIC) return '';
+  if (state.publicMode) {
+    return `
+      <section class="dossier-section req-local-notice">
+        <span class="mono-muted">Compressed Requirements (:4335) are hidden in <strong>Public Safe</strong> mode. Switch to <strong>Local Full</strong> (top right) to view or link requirements.</span>
+      </section>`;
+  }
+  const linked = Array.isArray(project.targetRequirements) ? project.targetRequirements : [];
+  const idx = state.data?.requirementsIndex;
+  const appUrl = idx?.appUrl || '';
+  return `
+    <section class="dossier-section" data-req-section="${esc(project.id)}">
+      <div class="proj-meta-row" style="margin-bottom:6px;">
+        <h4 style="margin:0;">Compressed Requirements · Local Only (${linked.length})</h4>
+        ${appUrl ? `<a class="mini-action" href="${safeHref(appUrl)}" target="_blank" rel="noopener noreferrer">Open :4335 ↗</a>` : ''}
+      </div>
+      ${
+        linked.length
+          ? `<div class="req-linked-list">
+              ${linked
+                .map(
+                  (r) => `
+                <div class="req-linked-card">
+                  <div style="min-width:0;">
+                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                      <span class="req-pill">${esc(r.id || 'req')}</span>
+                      <strong>${esc(r.label || r.id)}</strong>
+                      ${r.shifted ? `<span class="chip warn" title="Re-matched automatically from saved ID ${esc(r.savedId)}">re-matched</span>` : ''}
+                    </div>
+                    <div class="mono-muted">
+                      ${r.category ? `${esc(r.category)}` : ''}${r.jobCount != null ? ` · ${r.jobCount} jobs · ${r.unresolvedCount ?? 0} unr / ${r.fitCount ?? 0} fit` : ''}${r.tools?.length ? ` · ${esc(r.tools.join(', '))}` : ''}
+                    </div>
+                  </div>
+                  <button type="button" class="mini-action" data-req-remove-proj="${esc(project.id)}" data-req-remove-id="${esc(r.id || r.label)}" title="Unlink requirement">✕</button>
+                </div>`,
+                )
+                .join('')}
+            </div>`
+          : `<div class="mono-muted">No compressed requirements linked yet. Link clusters below so Project Lead &amp; Workers optimize deliverables to close real capability gaps.</div>`
+      }
+      <details class="tech-toggle" style="margin-top:8px;">
+        <summary>+ Link Compressed Requirement from :4335</summary>
+        <div style="margin-top:8px;">
+          <input type="search" class="field-input" data-req-search="${esc(project.id)}" placeholder="Search by ID (e.g. c060), skill, or tool (e.g. n8n, Python, EU AI Act)…">
+          <div data-req-picker-results="${esc(project.id)}">${filterRequirementsPickerHtml(project.id, linked, '')}</div>
+        </div>
+      </details>
+    </section>`;
+}
+
 const leadForms = new Map();
 let drawerFetchSeq = 0;
 let lastDrawerFingerprint = '';
@@ -3372,7 +4098,9 @@ async function openProjectDrawer(projectId, polling = false) {
     if (activeMutations > 0 || isUserInteracting(drawerEl)) return;
   }
   const mySeq = ++drawerFetchSeq;
-  const liveUrl = IS_STATIC ? `./data/projects/${encodeURIComponent(projectId)}.json` : `/api/projects/${encodeURIComponent(projectId)}/live`;
+  const liveUrl = IS_STATIC
+    ? `./data/projects/${encodeURIComponent(projectId)}.json`
+    : `/api/projects/${encodeURIComponent(projectId)}/live?public=${state.publicMode ? '1' : '0'}`;
   const res = await fetch(liveUrl);
   if (!res.ok) return;
   const payload = await res.json();
@@ -3390,18 +4118,24 @@ async function openProjectDrawer(projectId, polling = false) {
   const mediaOutputs = media?.outputs || rawProject?.visualOutputs || [];
   const snapProject = (state.data?.projects || []).find((p) => p.id === projectId);
   const project = snapProject
-    ? { ...rawProject, watch: snapProject.watch || rawProject.watch, watchDue: snapProject.watchDue }
+    ? {
+        ...rawProject,
+        watch: snapProject.watch || rawProject.watch,
+        watchDue: snapProject.watchDue,
+        ...(state.publicMode ? {} : { targetRequirements: snapProject.targetRequirements || rawProject.targetRequirements || [] }),
+      }
     : rawProject;
 
   const isPaused = Boolean(liveState?.paused);
   const isRunning = liveState?.state === 'running';
-  const isNeedsInput = liveState?.state === 'needs_input' || (project.workingLoop || []).some((s) => s.status === 'needs_input');
-  const isBlocked = !isNeedsInput && (liveState?.state === 'blocked' || (project.workingLoop || []).some((s) => s.status === 'blocked'));
-  const leadModel = models?.projectLead || 'claude-fable-5-2';
+  const loop = project.workingLoop || [];
+  const hasOrphanedRunningStep = !isRunning && loop.some((s) => s.status === 'running');
+  const isNeedsInput = liveState?.state === 'needs_input' || loop.some((s) => s.status === 'needs_input');
+  const isBlocked = !isNeedsInput && (liveState?.state === 'blocked' || loop.some((s) => s.status === 'blocked'));
+  const leadModel = models?.projectLead || 'gemini-4-neon-medium';
   const workerModel = project.modelProfile === 'largeScale'
     ? models?.largeScale || 'claude-sonnet-5-5'
-    : models?.defaultWorker || 'claude-opus-5-5';
-  const loop = project.workingLoop || [];
+    : models?.defaultWorker || 'claude-opus-5-6';
   const agents = liveState?.agents || [];
   const allMessages = thread?.messages || [];
   const stepReports = allMessages.filter((m) => String(m.text || '').startsWith('[Step:')).slice().reverse();
@@ -3414,15 +4148,15 @@ async function openProjectDrawer(projectId, polling = false) {
     <div class="dossier-section" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
         ${statusChip(project.status)}
-        ${isRunning ? `<span class="chip info">Running ●</span>` : isNeedsInput ? `<span class="chip warn">Needs your input</span>` : isBlocked ? `<span class="chip nogo">Blocked — needs unblock</span>` : isPaused ? `<span class="chip warn">Paused individually</span>` : `<span class="chip">Idle</span>`}
+        ${isRunning ? `<span class="chip info">Running ●</span>` : hasOrphanedRunningStep ? `<span class="chip warn">Stale running step — re-queue</span>` : isNeedsInput ? `<span class="chip warn">Needs your input</span>` : isBlocked ? `<span class="chip nogo">Blocked — needs unblock</span>` : isPaused ? `<span class="chip warn">Paused individually</span>` : `<span class="chip">Idle</span>`}
         <span class="mono-muted">Worker: ${esc(workerModel)} · Lead: ${esc(leadModel)}</span>
       </div>
       ${
         !IS_STATIC
           ? `<div class="idea-actions">
               ${
-                isPaused || isBlocked || isNeedsInput
-                  ? `<button class="mini-action approve" data-proj-resume="${esc(project.id)}">${isNeedsInput ? 'Re-queue Step' : isBlocked ? 'Reset Blocked Step' : 'Resume Project'}</button>`
+                isPaused || isBlocked || isNeedsInput || hasOrphanedRunningStep
+                  ? `<button class="mini-action approve" data-proj-resume="${esc(project.id)}">${hasOrphanedRunningStep || isNeedsInput ? 'Re-queue Step' : isBlocked ? 'Reset Blocked Step' : 'Resume Project'}</button>`
                   : `<button class="mini-action" data-proj-pause="${esc(project.id)}">Pause Project</button>`
               }
             </div>`
@@ -3438,6 +4172,8 @@ async function openProjectDrawer(projectId, polling = false) {
         `<button class="run-title" data-open-project="${esc(p.id)}">See the change · ${esc(p.title)} ↗</button>`).join('')}
     </section>` : ''}
     ${renderWatchDrawerSection(project)}
+    ${renderProjectDeliverablesSection(project)}
+    ${renderProjectRequirementsSection(project)}
     ${!IS_STATIC ? trialLinks(project.id) : ''}
     ${!IS_STATIC && project.roomPlan?.first ? `<a class="mini-action" target="_blank" rel="noopener" href="http://127.0.0.1:4317/?experiment=${encodeURIComponent(project.roomPlan.first)}">Inspect conditions &amp; trial logs in Room ↗</a>` : ''}
     ${projectHistory(project)}
@@ -3492,11 +4228,13 @@ async function openProjectDrawer(projectId, polling = false) {
         ? `<div class="dossier-section" data-image-drop-slot="proj-direct:${esc(project.id)}">
             <div class="visuals-subhead" style="margin-top:0;">
               <h4 style="margin:0;">Files, Visuals &amp; Docs (${mediaOutputs.length} output${mediaOutputs.length === 1 ? '' : 's'} · ${mediaInputs.length} input${mediaInputs.length === 1 ? '' : 's'})</h4>
-              <div>
-                <button type="button" class="mini-action" data-direct-upload-pick="${esc(project.id)}">+ Upload Image / PDF / .md</button>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="mini-action" data-direct-upload-pick="${esc(project.id)}">+ Upload file</button>
+                <button type="button" class="mini-action" data-url-toggle-slot="proj-direct:${esc(project.id)}">+ Attach URL</button>
                 <input type="file" accept="${ACCEPT_MEDIA_ATTR}" multiple hidden data-direct-upload-input="${esc(project.id)}">
               </div>
             </div>
+            ${renderUrlInlineBar(`proj-direct:${project.id}`, { projectId: project.id, branch: project.branch || '' })}
             ${
               mediaOutputs.length
                 ? `<div class="visuals-subhead"><span class="plate-col-label">Deliverables from ${esc(project.branch.toUpperCase())} (${mediaOutputs.length})</span><span class="mono-muted">Click any image, PDF, or .md to preview &amp; download</span></div>
@@ -3657,7 +4395,7 @@ async function openProjectDrawer(projectId, polling = false) {
         !IS_STATIC
           ? `<form id="lead-chat-form" class="lead-chat-form" data-project-id="${esc(project.id)}" data-image-drop-slot="lead:${esc(project.id)}">
               <textarea id="lead-chat-input" class="lead-chat-input" rows="5" maxlength="1200" aria-label="Message Project Lead" aria-describedby="lead-keys" placeholder="Message your project lead or paste/drop reference images (⌘V)…"></textarea>
-              ${renderImageComposerBar(`lead:${project.id}`, { projectId: project.id, hint: 'Drop or ⌘V paste images, PDFs, or .md docs for Lead & Workers' })}
+              ${renderImageComposerBar(`lead:${project.id}`, { projectId: project.id, branch: project.branch || '', hint: 'Drop or ⌘V paste files or a bare URL for Lead & Workers' })}
               <div class="lead-chat-row">
                 <span class="mono-muted" id="lead-keys">Enter for a new line · ⌘/Ctrl + Enter to send</span>
                 <span class="mono-muted" id="lead-count">0 / 1,200</span>
@@ -4128,9 +4866,249 @@ document.addEventListener('click', async (ev) => {
     return;
   }
 
+  if (ev.target.closest('#btn-toggle-add-source')) {
+    state.showAddSource = !state.showAddSource;
+    renderPress();
+    if (state.showAddSource) document.getElementById('source-url-input')?.focus();
+    return;
+  }
+
+  const srcKindBtn = ev.target.closest('[data-source-kind]');
+  if (srcKindBtn) {
+    state.sourceKindFilter = srcKindBtn.dataset.sourceKind;
+    return renderPress();
+  }
+
+  if (ev.target.closest('#btn-source-sweep')) {
+    const btn = ev.target.closest('#btn-source-sweep');
+    btn.disabled = true;
+    const prevTxt = btn.textContent;
+    btn.textContent = 'Probing due sources…';
+    beginUserAction();
+    try {
+      const res = await fetch('/api/sources/sweep', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ queuePress: true }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      await fetchOffice();
+      showToast(
+        data.dueCount === 0
+          ? 'No sources are due right now.'
+          : data.queuedProject
+            ? `Probed ${data.probedCount} due source(s) at 0 tokens — queued Press Worker for ${data.flaggedCount} changed/flagged source(s)${data.skippedUnchangedCount ? ` (${data.skippedUnchangedCount} unchanged skipped)` : ''}.`
+            : `Probed ${data.probedCount} due source(s) at 0 tokens — no changes detected (skipped Press Worker to save quota).`,
+        { kind: data.queuedProject ? 'go' : 'info', title: 'Radar Sweep' },
+      );
+    } catch (err) {
+      showToast(err.message || 'Radar sweep failed', { kind: 'error', title: 'Radar Sweep' });
+    } finally {
+      btn.disabled = false;
+      btn.textContent = prevTxt;
+      endUserAction();
+    }
+    return;
+  }
+
+  const checkSrcBtn = ev.target.closest('[data-source-check], [data-source-check-press]');
+  if (checkSrcBtn) {
+    const queuePress = Boolean(checkSrcBtn.dataset.sourceCheckPress);
+    const id = checkSrcBtn.dataset.sourceCheck || checkSrcBtn.dataset.sourceCheckPress;
+    checkSrcBtn.disabled = true;
+    const prevTxt = checkSrcBtn.textContent;
+    checkSrcBtn.textContent = 'Checking…';
+    beginUserAction();
+    try {
+      const res = await fetch(`/api/sources/${encodeURIComponent(id)}/check`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ queuePress }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      await fetchOffice();
+      showToast(
+        queuePress
+          ? `Probed [${data.probe?.renderMode}] and queued a Press Worker check — hit GO to run.`
+          : `[${data.probe?.renderMode}] ${data.probe?.deltaSummary || 'Checked cleanly.'}`,
+        { kind: data.probe?.renderMode === 'js-shell' ? 'warn' : 'go', title: data.source?.name || 'Source Check' },
+      );
+    } catch (err) {
+      showToast(err.message || 'Source check failed', { kind: 'error', title: 'Source Check' });
+    } finally {
+      checkSrcBtn.disabled = false;
+      checkSrcBtn.textContent = prevTxt;
+      endUserAction();
+    }
+    return;
+  }
+
+  const prefillHunchBtn = ev.target.closest('[data-source-prefill-hunch]');
+  if (prefillHunchBtn) {
+    const id = prefillHunchBtn.dataset.sourcePrefillHunch;
+    const text = prefillHunchBtn.dataset.hunchText || '';
+    const hunchEl = document.querySelector(`[data-source-hunch="${CSS.escape(id)}"]`);
+    if (hunchEl) {
+      hunchEl.value = text;
+      hunchEl.focus();
+      hunchEl.setSelectionRange(text.length, text.length);
+    }
+    return;
+  }
+
+  const spinBtn = ev.target.closest('[data-source-spin]');
+  if (spinBtn) {
+    const id = spinBtn.dataset.sourceSpin;
+    const branchSel = document.querySelector(`[data-source-spin-branch="${CSS.escape(id)}"]`);
+    const hunchEl = document.querySelector(`[data-source-hunch="${CSS.escape(id)}"]`);
+    const branch = branchSel ? branchSel.value : 'press';
+    const hunch = hunchEl ? hunchEl.value.trim() : '';
+    spinBtn.disabled = true;
+    const prevTxt = spinBtn.textContent;
+    spinBtn.textContent = 'Spinning…';
+    beginUserAction();
+    try {
+      const res = await fetch(`/api/sources/${encodeURIComponent(id)}/spin`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ branch, ...(hunch ? { text: hunch } : {}) }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      if (hunchEl) hunchEl.value = '';
+      await fetchOffice();
+      showToast(`Added "${data.idea?.text?.slice(0, 72) || 'Idea'}" to ${branch.toUpperCase()} Idea Scratchpad on Home.`, {
+        kind: 'go',
+        title: 'Spun into Idea',
+      });
+    } catch (err) {
+      showToast(err.message || 'Could not spin into Idea', { kind: 'error', title: 'Sources' });
+    } finally {
+      spinBtn.disabled = false;
+      spinBtn.textContent = prevTxt;
+      endUserAction();
+    }
+    return;
+  }
+
+  const delSrcBtn = ev.target.closest('[data-source-delete]');
+  if (delSrcBtn) {
+    const id = delSrcBtn.dataset.sourceDelete;
+    delSrcBtn.disabled = true;
+    beginUserAction();
+    try {
+      const res = await fetch(`/api/sources/${encodeURIComponent(id)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'delete' }),
+      });
+      if (res.ok) {
+        await fetchOffice();
+        showToast('Removed source from radar.', { kind: 'info', title: 'Sources' });
+      }
+    } finally {
+      delSrcBtn.disabled = false;
+      endUserAction();
+    }
+    return;
+  }
+
+  if (ev.target.closest('#btn-toggle-desk-triage')) {
+    state.showTriageDesk = !state.showTriageDesk;
+    if (state.showTriageDesk) state.showDecidedDesk = false;
+    return renderDesk();
+  }
+
   if (ev.target.closest('#btn-toggle-desk-decided')) {
+    state.showTriageDesk = false;
     state.showDecidedDesk = !state.showDecidedDesk;
     return renderDesk();
+  }
+
+  const sendTriageBtn = ev.target.closest('[data-desk-send-triage]');
+  if (sendTriageBtn) {
+    const id = sendTriageBtn.dataset.deskSendTriage;
+    sendTriageBtn.disabled = true;
+    sendTriageBtn.textContent = 'Sending…';
+    beginUserAction();
+    try {
+      const res = await fetch(`/api/desk/${encodeURIComponent(id)}/triage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ runNow: false }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      state.showTriageDesk = true;
+      await fetchOffice();
+      showToast('Moved off your Desk into Chief Engineer Triage. Click "Run Chief Engineer" (or press GO) to fix.', {
+        kind: 'go',
+        title: 'Chief Engineer Triage',
+      });
+    } catch (err) {
+      showToast(err.message || 'Could not send to Chief Engineer', { kind: 'error', title: 'Triage' });
+    } finally {
+      sendTriageBtn.disabled = false;
+      endUserAction();
+    }
+    return;
+  }
+
+  const runTriageBtn = ev.target.closest('[data-triage-run]');
+  if (runTriageBtn) {
+    const id = runTriageBtn.dataset.triageRun;
+    runTriageBtn.disabled = true;
+    runTriageBtn.textContent = 'Chief Engineer working…';
+    beginUserAction();
+    try {
+      const res = await fetch(`/api/triage/${encodeURIComponent(id)}/run`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      await fetchOffice();
+      if (data.outcome === 'resolved') {
+        showToast('Chief Engineer fixed the plumbing and re-queued the blocked project.', { kind: 'go', title: 'Resolved' });
+      } else if (data.outcome === 'needs_founder') {
+        state.showTriageDesk = false;
+        renderDesk();
+        showToast('Chief Engineer finished the engineering part and placed only the founder choice on your Desk.', {
+          kind: 'info',
+          title: 'Founder decision needed',
+        });
+      } else {
+        showToast(data.triage?.resolutionNote || 'Chief Engineer logged a blocker.', { kind: 'warn', title: 'Chief Engineer' });
+      }
+    } catch (err) {
+      showToast(err.message || 'Chief Engineer run failed', { kind: 'error', title: 'Chief Engineer' });
+    } finally {
+      runTriageBtn.disabled = false;
+      endUserAction();
+    }
+    return;
+  }
+
+  const dismissTriageBtn = ev.target.closest('[data-triage-dismiss]');
+  if (dismissTriageBtn) {
+    const id = dismissTriageBtn.dataset.triageDismiss;
+    dismissTriageBtn.disabled = true;
+    beginUserAction();
+    try {
+      const res = await fetch(`/api/triage/${encodeURIComponent(id)}/dismiss`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      if (res.ok) await fetchOffice();
+    } finally {
+      dismissTriageBtn.disabled = false;
+      endUserAction();
+    }
+    return;
   }
 
   const deskFilterBtn = ev.target.closest('[data-desk-filter]');
@@ -4154,7 +5132,71 @@ document.addEventListener('click', async (ev) => {
       lightboxEl.dataset.lightboxName || 'File',
       lightboxEl.dataset.lightboxCaption || '',
       lightboxEl.dataset.lightboxType || '',
+      {
+        sourceUrl: lightboxEl.dataset.lightboxSourceUrl || '',
+        screenshotUrl: lightboxEl.dataset.lightboxScreenshotUrl || '',
+      },
     );
+  }
+  if (ev.target.id === 'lightbox-shot-toggle') {
+    const img = document.getElementById('lightbox-img');
+    const mdEl = document.getElementById('lightbox-md');
+    const mdToggle = document.getElementById('lightbox-md-toggle');
+    if (lightboxUrlCtx?.screenshotUrl && img && mdEl) {
+      lightboxUrlCtx.showingShot = !lightboxUrlCtx.showingShot;
+      if (lightboxUrlCtx.showingShot) {
+        img.src = lightboxUrlCtx.screenshotUrl;
+        img.alt = lightboxUrlCtx.name || 'Webpage screenshot';
+        img.hidden = false;
+        mdEl.hidden = true;
+        if (mdToggle) mdToggle.hidden = true;
+        ev.target.textContent = 'Text Snapshot';
+      } else {
+        img.hidden = true;
+        mdEl.hidden = false;
+        if (mdToggle && lightboxRawMd) mdToggle.hidden = false;
+        ev.target.textContent = 'Screenshot';
+      }
+    }
+    return;
+  }
+  if (ev.target.id === 'lightbox-add-radar') {
+    if (!lightboxUrlCtx?.sourceUrl) return;
+    const btn = ev.target;
+    btn.disabled = true;
+    const prev = btn.textContent;
+    btn.textContent = 'Adding…';
+    beginUserAction();
+    try {
+      const res = await fetch('/api/sources', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          url: lightboxUrlCtx.sourceUrl,
+          name: lightboxUrlCtx.name || '',
+          kind: 'tracker',
+          cadence: 'weekly',
+          feeds: ['press'],
+          watchFor: 'Substantive updates, new data, or new releases.',
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 409) {
+        showToast('Already on your Press Source Radar.', { kind: 'info', title: 'Source Radar' });
+      } else if (!res.ok) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      } else {
+        await fetchOffice();
+        showToast(`Added "${data.source?.name || lightboxUrlCtx.name}" to Press Source Radar.`, { kind: 'go', title: 'Source Radar' });
+      }
+    } catch (err) {
+      showToast(err.message || 'Could not add to Source Radar', { kind: 'error', title: 'Source Radar' });
+    } finally {
+      btn.disabled = false;
+      btn.textContent = prev;
+      endUserAction();
+    }
+    return;
   }
   if (ev.target.id === 'lightbox-md-toggle') {
     const mdEl = document.getElementById('lightbox-md');
@@ -4167,6 +5209,190 @@ document.addEventListener('click', async (ev) => {
   }
   if (ev.target.id === 'lightbox-close' || ev.target.id === 'image-lightbox') {
     return closeImageLightbox();
+  }
+  const runProgBtn = ev.target.closest('[data-program-run]');
+  if (runProgBtn) {
+    const slug = runProgBtn.dataset.programRun;
+    runProgBtn.disabled = true;
+    const prevTxt = runProgBtn.textContent;
+    runProgBtn.textContent = 'Starting Program…';
+    beginUserAction();
+    try {
+      const tokVal = document.getElementById('dial-tokens')?.value;
+      const minVal = document.getElementById('dial-minutes')?.value;
+      const res = await fetch(`/api/programs/${encodeURIComponent(slug)}/run`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          passes: 'cap',
+          autonomous: true,
+          maxTokens: tokVal !== undefined ? (tokVal === '0' ? 0 : Number(tokVal)) : 15000000,
+          maxMinutes: minVal !== undefined ? (minVal === '0' ? 0 : Number(minVal)) : 180,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      await fetchOffice();
+      showToast(
+        `Program "${data.purpose}" started in AFK mode (Wave 1 → 2 → 3). Press STOP anytime.`,
+        { kind: 'go', title: 'Program Running' },
+      );
+    } catch (err) {
+      showToast(err.message || 'Could not start Program', { kind: 'error', title: 'Run Program' });
+    } finally {
+      runProgBtn.disabled = false;
+      runProgBtn.textContent = prevTxt;
+      endUserAction();
+    }
+    return;
+  }
+
+  const delToggleBtn = ev.target.closest('[data-del-toggle-proj]');
+  if (delToggleBtn) {
+    const pid = delToggleBtn.dataset.delToggleProj;
+    const did = delToggleBtn.dataset.delToggleId;
+    const proj = (state.data?.projects || []).find((p) => p.id === pid);
+    const cur = Array.isArray(proj?.deliverables) ? proj.deliverables : [];
+    const next = cur.map((d) => (d.id === did ? { ...d, status: d.status === 'verified' ? 'in_progress' : 'verified' } : d));
+    delToggleBtn.disabled = true;
+    beginUserAction();
+    try {
+      const res = await fetch(`/api/projects/${encodeURIComponent(pid)}/deliverables`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ deliverables: next }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await fetchOffice();
+      if (state.openProjectId === pid) await openProjectDrawer(pid);
+    } finally {
+      delToggleBtn.disabled = false;
+      endUserAction();
+    }
+    return;
+  }
+
+  const delRemBtn = ev.target.closest('[data-del-remove-proj]');
+  if (delRemBtn) {
+    const pid = delRemBtn.dataset.delRemoveProj;
+    const did = delRemBtn.dataset.delRemoveId;
+    const proj = (state.data?.projects || []).find((p) => p.id === pid);
+    const cur = Array.isArray(proj?.deliverables) ? proj.deliverables : [];
+    const next = cur.filter((d) => d.id !== did);
+    delRemBtn.disabled = true;
+    beginUserAction();
+    try {
+      const res = await fetch(`/api/projects/${encodeURIComponent(pid)}/deliverables`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ deliverables: next }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await fetchOffice();
+      if (state.openProjectId === pid) await openProjectDrawer(pid);
+    } finally {
+      delRemBtn.disabled = false;
+      endUserAction();
+    }
+    return;
+  }
+
+  const reqAddBtn = ev.target.closest('[data-req-add-proj]');
+  if (reqAddBtn) {
+    const pid = reqAddBtn.dataset.reqAddProj;
+    const cid = reqAddBtn.dataset.reqAddId;
+    const proj = (state.data?.projects || []).find((p) => p.id === pid);
+    const cur = Array.isArray(proj?.targetRequirements) ? proj.targetRequirements : [];
+    const next = [...cur.map((r) => ({ id: r.id, label: r.label, category: r.category, tools: r.tools, nodeIds: r.nodeIds })), { id: cid }];
+    reqAddBtn.disabled = true;
+    beginUserAction();
+    try {
+      const res = await fetch(`/api/projects/${encodeURIComponent(pid)}/requirements`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ requirements: next }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await fetchOffice();
+      if (state.openProjectId === pid) await openProjectDrawer(pid);
+      showToast(`Linked requirement ${cid}.`, { kind: 'go', title: 'Compressed Requirements' });
+    } catch (err) {
+      showToast(err.message || 'Could not link requirement', { kind: 'error', title: 'Requirements' });
+    } finally {
+      reqAddBtn.disabled = false;
+      endUserAction();
+    }
+    return;
+  }
+
+  const reqRemBtn = ev.target.closest('[data-req-remove-proj]');
+  if (reqRemBtn) {
+    const pid = reqRemBtn.dataset.reqRemoveProj;
+    const rid = reqRemBtn.dataset.reqRemoveId;
+    const proj = (state.data?.projects || []).find((p) => p.id === pid);
+    const cur = Array.isArray(proj?.targetRequirements) ? proj.targetRequirements : [];
+    const next = cur
+      .filter((r) => (r.id || r.label) !== rid)
+      .map((r) => ({ id: r.id, label: r.label, category: r.category, tools: r.tools, nodeIds: r.nodeIds }));
+    reqRemBtn.disabled = true;
+    beginUserAction();
+    try {
+      const res = await fetch(`/api/projects/${encodeURIComponent(pid)}/requirements`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ requirements: next }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await fetchOffice();
+      if (state.openProjectId === pid) await openProjectDrawer(pid);
+      showToast(`Unlinked requirement ${rid}.`, { kind: 'info', title: 'Compressed Requirements' });
+    } catch (err) {
+      showToast(err.message || 'Could not unlink requirement', { kind: 'error', title: 'Requirements' });
+    } finally {
+      reqRemBtn.disabled = false;
+      endUserAction();
+    }
+    return;
+  }
+
+  const urlToggleBtn = ev.target.closest('[data-url-toggle-slot]');
+  if (urlToggleBtn) {
+    const slot = urlToggleBtn.dataset.urlToggleSlot;
+    const bar = document.querySelector(`[data-url-bar-slot="${CSS.escape(slot)}"]`);
+    if (bar) {
+      bar.hidden = !bar.hidden;
+      if (!bar.hidden) {
+        if (slot === 'idea') {
+          const b = document.getElementById('idea-branch-input')?.value || '';
+          const cb = bar.querySelector('[data-url-shot-slot]');
+          if (cb && !cb.dataset.userTouched) cb.checked = b === 'design';
+        }
+        bar.querySelector('[data-url-input-slot]')?.focus();
+      }
+    }
+    return;
+  }
+  const urlSubmitBtn = ev.target.closest('[data-url-submit-slot]');
+  if (urlSubmitBtn) {
+    const slot = urlSubmitBtn.dataset.urlSubmitSlot;
+    const inp = document.querySelector(`[data-url-input-slot="${CSS.escape(slot)}"]`);
+    const rawUrl = inp?.value?.trim() || '';
+    if (!rawUrl) { inp?.focus(); return; }
+    const projectId = urlSubmitBtn.dataset.urlProjectId || '';
+    const branch = urlSubmitBtn.dataset.urlBranch || '';
+    urlSubmitBtn.disabled = true;
+    const prev = urlSubmitBtn.textContent;
+    urlSubmitBtn.textContent = 'Fetching…';
+    try {
+      await attachUrlForSlot(slot, rawUrl, { projectId, branch });
+      if (inp) inp.value = '';
+      const bar = document.querySelector(`[data-url-bar-slot="${CSS.escape(slot)}"]`);
+      if (bar) bar.hidden = true;
+    } finally {
+      urlSubmitBtn.disabled = false;
+      urlSubmitBtn.textContent = prev;
+    }
+    return;
   }
   const pickBtn = ev.target.closest('[data-image-pick-slot]');
   if (pickBtn) {
@@ -4264,6 +5490,71 @@ document.addEventListener('click', async (ev) => {
 });
 
 document.addEventListener('submit', async (ev) => {
+  if (ev.target.id === 'add-source-form') {
+    ev.preventDefault();
+    const urlVal = document.getElementById('source-url-input')?.value.trim() || '';
+    const watchFor = document.getElementById('source-watch-input')?.value.trim() || '';
+    const name = document.getElementById('source-name-input')?.value.trim() || '';
+    const kind = document.getElementById('source-kind-input')?.value || 'tracker';
+    const cadence = document.getElementById('source-cadence-input')?.value || 'weekly';
+    const why = document.getElementById('source-why-input')?.value.trim() || '';
+    const feeds = [...ev.target.querySelectorAll('input[name="source-feeds"]:checked')].map((c) => c.value);
+    if (!urlVal || !watchFor) return;
+    beginUserAction();
+    try {
+      const res = await fetch('/api/sources', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: urlVal, watchFor, name, kind, cadence, feeds: feeds.length ? feeds : ['press'], why }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      state.showAddSource = false;
+      await fetchOffice();
+      showToast(`Added "${data.source?.name}" to your Press Source Radar.`, { kind: 'go', title: 'Source Added' });
+    } catch (err) {
+      showToast(err.message || 'Could not add source', { kind: 'error', title: 'Sources' });
+    } finally {
+      endUserAction();
+    }
+    return;
+  }
+
+  if (ev.target.matches('[data-source-delta-form]')) {
+    ev.preventDefault();
+    const id = ev.target.dataset.sourceDeltaForm;
+    const deltaInp = ev.target.querySelector('[data-source-delta-input]');
+    const watchInp = ev.target.querySelector('[data-source-edit-watch]');
+    const whyInp = ev.target.querySelector('[data-source-edit-why]');
+    const kindSel = ev.target.querySelector('[data-source-edit-kind]');
+    const cadenceSel = ev.target.querySelector('[data-source-edit-cadence]');
+    const feeds = [...ev.target.querySelectorAll('input[name="edit-feeds"]:checked')].map((c) => c.value);
+    const payload = {
+      ...(deltaInp?.value.trim() ? { lastDelta: deltaInp.value.trim() } : {}),
+      ...(watchInp?.value.trim() ? { watchFor: watchInp.value.trim() } : {}),
+      ...(whyInp ? { why: whyInp.value.trim() } : {}),
+      ...(kindSel ? { kind: kindSel.value } : {}),
+      ...(cadenceSel ? { cadence: cadenceSel.value } : {}),
+      ...(feeds.length ? { feeds } : {}),
+    };
+    beginUserAction();
+    try {
+      const res = await fetch(`/api/sources/${encodeURIComponent(id)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await fetchOffice();
+      showToast('Saved source changes.', { kind: 'go', title: 'Sources' });
+    } catch (err) {
+      showToast(err.message || 'Could not save source changes', { kind: 'error', title: 'Sources' });
+    } finally {
+      endUserAction();
+    }
+    return;
+  }
+
   if (ev.target.id === 'idea-form') {
     ev.preventDefault();
     const textInput = document.getElementById('idea-text-input');
@@ -4381,6 +5672,43 @@ document.addEventListener('submit', async (ev) => {
     showToast('Check-In queued in Active Projects. Press GO when ready to run.', { kind: 'go', title: 'Watch woken' });
     await fetchOffice();
     await openProjectDrawer(projectId);
+    return;
+  }
+
+  if (ev.target?.matches?.('[data-del-add-form]')) {
+    ev.preventDefault();
+    const pid = ev.target.dataset.delAddForm;
+    const fd = new FormData(ev.target);
+    const titleEn = String(fd.get('titleEn') || '').trim();
+    const titleDe = String(fd.get('titleDe') || '').trim() || titleEn;
+    const claimEn = String(fd.get('claimEn') || '').trim();
+    const claimDe = String(fd.get('claimDe') || '').trim() || claimEn;
+    const proofBar = String(fd.get('proofBar') || '').trim();
+    const reqIds = String(fd.get('reqIds') || '')
+      .split(/[,\s]+/)
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((id) => ({ id }));
+    if (!titleEn || !claimEn) return;
+    const proj = (state.data?.projects || []).find((p) => p.id === pid);
+    const cur = Array.isArray(proj?.deliverables) ? proj.deliverables : [];
+    const next = [...cur, { title: { en: titleEn, de: titleDe }, cvClaim: { en: claimEn, de: claimDe }, proofBar, requirements: reqIds, status: 'planned' }];
+    beginUserAction();
+    try {
+      const res = await fetch(`/api/projects/${encodeURIComponent(pid)}/deliverables`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ deliverables: next }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await fetchOffice();
+      if (state.openProjectId === pid) await openProjectDrawer(pid);
+      showToast(`Saved deliverable "${titleEn}".`, { kind: 'go', title: 'Deliverables' });
+    } catch (err) {
+      showToast(err.message || 'Could not save deliverable', { kind: 'error', title: 'Deliverables' });
+    } finally {
+      endUserAction();
+    }
     return;
   }
 
@@ -4656,6 +5984,34 @@ document.addEventListener('keydown', (ev) => {
   }
 });
 
+document.addEventListener('input', (ev) => {
+  if (ev.target?.matches?.('[data-req-search]')) {
+    const pid = ev.target.dataset.reqSearch;
+    const proj = (state.data?.projects || []).find((p) => p.id === pid);
+    const linked = Array.isArray(proj?.targetRequirements) ? proj.targetRequirements : [];
+    const box = document.querySelector(`[data-req-picker-results="${CSS.escape(pid)}"]`);
+    if (box) box.innerHTML = filterRequirementsPickerHtml(pid, linked, ev.target.value);
+  }
+});
+
+document.addEventListener('change', (ev) => {
+  if (ev.target?.id === 'idea-branch-input') {
+    const cb = document.querySelector('[data-url-shot-slot="idea"]');
+    if (cb && !cb.dataset.userTouched) cb.checked = ev.target.value === 'design';
+  }
+  if (ev.target?.matches?.('[data-url-shot-slot]')) {
+    ev.target.dataset.userTouched = '1';
+  }
+});
+
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Enter' && ev.target?.matches?.('[data-url-input-slot]')) {
+    ev.preventDefault();
+    const slot = ev.target.dataset.urlInputSlot;
+    document.querySelector(`[data-url-submit-slot="${CSS.escape(slot)}"]`)?.click();
+  }
+});
+
 document.addEventListener('paste', (ev) => {
   if (IS_STATIC) return;
   const dropZone = ev.target?.closest?.('[data-image-drop-slot]');
@@ -4665,9 +6021,25 @@ document.addEventListener('paste', (ev) => {
     .filter((i) => i.kind === 'file' && String(i.type || '').startsWith('image/'))
     .map((i) => i.getAsFile())
     .filter(Boolean);
-  if (!imgFiles.length) return;
-  ev.preventDefault();
   const slot = dropZone.dataset.imageDropSlot;
+  if (!imgFiles.length) {
+    if (ev.target?.matches?.('[data-url-input-slot]')) return;
+    const text = (ev.clipboardData?.getData?.('text/plain') || '').trim();
+    if (!isBareHttpUrl(text)) return;
+    ev.preventDefault();
+    const projectId = slot.startsWith('lead:')
+      ? slot.slice('lead:'.length)
+      : slot.startsWith('proj-direct:')
+        ? slot.slice('proj-direct:'.length)
+        : document.querySelector(`[data-url-submit-slot="${CSS.escape(slot)}"]`)?.dataset.urlProjectId || '';
+    const branch =
+      slot === 'idea'
+        ? document.getElementById('idea-branch-input')?.value || ''
+        : document.querySelector(`[data-url-submit-slot="${CSS.escape(slot)}"]`)?.dataset.urlBranch || '';
+    attachUrlForSlot(slot, text, { projectId, branch });
+    return;
+  }
+  ev.preventDefault();
   if (slot.startsWith('proj-direct:')) {
     const pid = slot.slice('proj-direct:'.length);
     (async () => {
@@ -4735,6 +6107,16 @@ document.addEventListener('drop', (ev) => {
   }
   const projectId = slot.startsWith('lead:') ? slot.slice('lead:'.length) : '';
   uploadImageFilesForSlot(slot, files, { projectId });
+});
+
+document.addEventListener('input', (ev) => {
+  if (ev.target?.matches?.('[data-req-search]')) {
+    const pid = ev.target.dataset.reqSearch;
+    const proj = (state.data?.projects || []).find((p) => p.id === pid);
+    const linked = Array.isArray(proj?.targetRequirements) ? proj.targetRequirements : [];
+    const box = document.querySelector(`[data-req-picker-results="${CSS.escape(pid)}"]`);
+    if (box) box.innerHTML = filterRequirementsPickerHtml(pid, linked, ev.target.value);
+  }
 });
 
 document.addEventListener('change', (ev) => {
