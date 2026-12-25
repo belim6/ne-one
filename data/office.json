@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T13:47:27.901Z",
+  "generatedAt": "2026-12-25T13:50:14.946Z",
   "snapshotSyncedAt": "2026-12-08T18:27:27.494Z",
   "publicMode": true,
   "overallSource": "live",
@@ -29359,7 +29359,7 @@
   },
   "staticShowcase": true,
   "showcase": {
-    "builtAt": "2026-12-25T13:47:27.942Z",
+    "builtAt": "2026-12-25T13:50:14.984Z",
     "lastActivityAt": "2026-12-25T11:51:53.055Z",
     "mode": "static-read-only",
     "replayCount": 4,
