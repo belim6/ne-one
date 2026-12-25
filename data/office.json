@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T11:46:11.498Z",
+  "generatedAt": "2026-12-25T13:40:05.604Z",
   "snapshotSyncedAt": "2026-12-08T18:27:27.494Z",
   "publicMode": true,
   "overallSource": "live",
@@ -248,27 +248,32 @@
     "stoppedAt": "2026-12-23T13:54:27.312Z",
     "appetite": {
       "passes": 1,
-      "maxTokens": 5000000,
+      "maxTokens": 2000000,
       "maxMinutes": 45,
       "stopOnUsageLimit": true
     },
-    "sessionTokensUsed": 1284592,
-    "lastActionNote": "Last pass · design · blocked / lab · done · 468,376 w-tok (1,284,592 raw).",
+    "sessionTokensUsed": 2413615,
+    "lastActionNote": "Last pass · press · done / design · done / lab · blocked · 1,991,881 w-tok (2,413,615 raw).",
     "authorizedProjectIds": [],
-    "updatedAt": "2026-12-25T11:40:06.048Z",
+    "updatedAt": "2026-12-25T11:51:53.055Z",
     "lastPass": [
+      {
+        "id": "proj-my2xajfz",
+        "stepId": "step-1",
+        "status": "done"
+      },
       {
         "id": "proj-triage-design",
         "stepId": "step-4",
-        "status": "blocked"
+        "status": "done"
       },
       {
-        "id": "proj-rostock-bench",
-        "stepId": "step-8",
-        "status": "done"
+        "id": "proj-mxfvl0yw",
+        "stepId": "step-6",
+        "status": "blocked"
       }
     ],
-    "sessionWeightedTokensUsed": 468376
+    "sessionWeightedTokensUsed": 1991881
   },
   "ghosts": [
     {
@@ -435,18 +440,18 @@
       "checkIns": [],
       "dependsOn": [],
       "linkedProjects": [],
-      "status": "on_hold",
+      "status": "active",
       "modelProfile": "defaultWorker",
       "description": "these are rumors so a web search probably won't return anything, but still do one to get leads. determine the claims and their latent consequences that we can check routinely",
       "summary": "these are rumors so a web search probably won't return anything, but still do one to get leads. determine the claims and their latent consequences that we can check routinely Target output: decide what are we watching for and the recurring cadence, give me a rundown of current situation (Internal first, public once verified).",
-      "nextAction": "Waiting on Desk approval of Chief of Ops plan. Guardrails: Real data only; keep within spare weekly quota",
+      "nextAction": "Map latent consequences and counter-explanations",
       "workingLoop": [
         {
           "id": "step-1",
           "label": "Sweep vetted leads and scope 3–5 rumors",
           "owner": "Press Worker",
-          "status": "queued",
-          "note": "Hunt public leads from vetted sources first and collapse echoes to 3–5 distinct rumor clusters.",
+          "status": "done",
+          "note": "I narrowed the sweep to four rumors worth watching, and none of them is confirmed. For two, the lab's own documents say something weaker than the rumor. For the other two, the lab has confirmed something nearby but not the claim itself.…",
           "brief": "Read state/artifacts/proj-mxnsbu2d/step-3.md (the vetted list of non-grifter AI researchers and newsletters) plus any specific rumors Deniz adds on approval. Use WebSearch and WebFetch to surface current frontier AI research rumors, trace each to its earliest public origin (sources sharing an origin count once), and cap scope at 3–5 distinct clusters. Label every item explicitly as unverified rumor vs. primary evidence. Done when a dated rundown of the 3–5 clusters with fetched URLs and origin traces is written.",
           "checkInNumber": 1,
           "checkInLabel": "Baseline"
@@ -455,7 +460,7 @@
           "id": "step-2",
           "label": "Map latent consequences and counter-explanations",
           "owner": "Press Worker",
-          "status": "pending",
+          "status": "queued",
           "note": "Turn each rumor into publicly observable downstream signals that can confirm or discredit it.",
           "brief": "For each rumor cluster, write (1) the exact falsifiable claim, (2) at least one competing explanation (e.g., benchmark gaming, marketing spin, or routine scaling), and (3) 2–3 latent observable consequences checkable via public web data (arXiv preprints, benchmark leaderboards, system cards, API pricing/latency shifts, or hiring/compute disclosures) with clear confirm vs. discredit thresholds. Done when every cluster has a balanced scorecard that can resolve either way.",
           "checkInNumber": 1,
@@ -533,10 +538,10 @@
       "branch": "design",
       "goalId": "workspace-ux",
       "purpose": "Audited German Ticket-Triage Pipeline",
-      "status": "active",
+      "status": "completed",
       "summary": "Browser-verified light/dark KPI dashboard polish + a single 90-second public case study tying together live demo, architecture diagram, Lab benchmark chart, Room failure log, and SOP PDF.",
       "description": "Wave 3 (Polish & Showcase) of the Audited German Ticket-Triage Pipeline. Auto-unlocks after Studio ships. Polishes the KPI dashboard across desktop (1440px) and mobile (390px) light/dark themes, renders the architecture diagram PNG and 1-page executive SOP PDF, and builds a clean public case study page.",
-      "nextAction": "Publish the whole showcase once the product tests pass. You need to run both commands in the engineering handoff yourself, then paste the results here before clicking Approve.",
+      "nextAction": "Ran 48 tests in 4.267s\n\nOK (skipped=1)\n\n> ne-one-company@1.0.0 publish:public\n> node scripts/publish-public-site.mjs\n\nPublished NE·ONE showcase (de9633a) → https://belim6.github.io/ne-one/",
       "dependsOn": [
         "proj-triage-studio"
       ],
@@ -572,8 +577,8 @@
           "id": "step-4",
           "label": "Publish the German ticket-sorting case study page",
           "owner": "Design Worker",
-          "status": "blocked",
-          "note": "The case study on sorting German citizen reports has not been published by this step. Your approval depends on the product tests passing, and no test result has been pasted into the thread. This branch isn't allowed to run the product…"
+          "status": "done",
+          "note": "The German ticket-sorting case study is published, going by your publish output, and the copy built on this Mac passes my checks in English and German. I couldn't open the live site, because my browser tool only loads local pages. Live…"
         }
       ],
       "createdAt": "2026-12-23",
@@ -942,8 +947,74 @@
           "kind": "output",
           "stepLabel": "Publish the German ticket-sorting case study page",
           "uploadedAt": "2026-12-25T11:40:06.038Z"
+        },
+        {
+          "id": "img-07e39325",
+          "name": "published-case-en-1440-light.png",
+          "relPath": "state/artifacts/screenshots/published-case-en-1440-light.png",
+          "url": "/api/media/state/artifacts/screenshots/published-case-en-1440-light.png",
+          "mimeType": "image/png",
+          "mediaType": "image",
+          "bytes": 470041,
+          "caption": "Case study in English, desktop, light (local build)",
+          "kind": "output",
+          "stepLabel": "Publish the German ticket-sorting case study page",
+          "uploadedAt": "2026-12-25T11:49:08.041Z"
+        },
+        {
+          "id": "img-2fded668",
+          "name": "published-case-de-1440-dark.png",
+          "relPath": "state/artifacts/screenshots/published-case-de-1440-dark.png",
+          "url": "/api/media/state/artifacts/screenshots/published-case-de-1440-dark.png",
+          "mimeType": "image/png",
+          "mediaType": "image",
+          "bytes": 509484,
+          "caption": "Case study in German, desktop, dark (local build)",
+          "kind": "output",
+          "stepLabel": "Publish the German ticket-sorting case study page",
+          "uploadedAt": "2026-12-25T11:49:08.042Z"
+        },
+        {
+          "id": "img-ccb06c34",
+          "name": "published-case-phone-light.png",
+          "relPath": "state/artifacts/screenshots/published-case-phone-light.png",
+          "url": "/api/media/state/artifacts/screenshots/published-case-phone-light.png",
+          "mimeType": "image/png",
+          "mediaType": "image",
+          "bytes": 454662,
+          "caption": "English and German at phone width, light (local build)",
+          "kind": "output",
+          "stepLabel": "Publish the German ticket-sorting case study page",
+          "uploadedAt": "2026-12-25T11:49:08.042Z"
+        },
+        {
+          "id": "img-53601913",
+          "name": "published-case-phone-dark.png",
+          "relPath": "state/artifacts/screenshots/published-case-phone-dark.png",
+          "url": "/api/media/state/artifacts/screenshots/published-case-phone-dark.png",
+          "mimeType": "image/png",
+          "mediaType": "image",
+          "bytes": 451584,
+          "caption": "English and German at phone width, dark (local build)",
+          "kind": "output",
+          "stepLabel": "Publish the German ticket-sorting case study page",
+          "uploadedAt": "2026-12-25T11:49:08.042Z"
+        },
+        {
+          "id": "doc-c6226c66",
+          "name": "executive-procedure.pdf",
+          "relPath": "state/artifacts/proj-triage-design/case-study/assets/executive-procedure.pdf",
+          "url": "/api/media/state/artifacts/proj-triage-design/case-study/assets/executive-procedure.pdf",
+          "mimeType": "application/pdf",
+          "mediaType": "pdf",
+          "bytes": 84568,
+          "caption": "One-page procedure: compliance and rollout",
+          "kind": "output",
+          "stepLabel": "Publish the German ticket-sorting case study page",
+          "uploadedAt": "2026-12-25T11:49:08.042Z"
         }
-      ]
+      ],
+      "completedAt": "2026-12-25"
     },
     {
       "id": "proj-triage-studio",
@@ -2823,8 +2894,8 @@
           "id": "step-6",
           "label": "Give the go for the yes/no vs 1–5 judge test?",
           "owner": "Lab Worker",
-          "status": "queued",
-          "note": "Deniz on Desk: go"
+          "status": "blocked",
+          "note": "Your go is in, but none of the 600 judge calls has run. The Checker hasn't cleared the plan, which was the condition on the card you approved. Station also shows no recorded go, and I have no terminal to run the judges. I read the…"
         }
       ],
       "createdAt": "2026-12-09",
@@ -3387,7 +3458,7 @@
   "runPlan": [],
   "ideas": [],
   "desk": {
-    "openCount": 2,
+    "openCount": 0,
     "items": [
       {
         "id": "desk-plan-my2xbji5",
@@ -3425,9 +3496,10 @@
           ],
           "risks": "The brief does not name specific rumors yet, so an unconstrained web search risks pulling in social-media hype or circular echoes; capping at 3–5 clusters anchored on vetted sources limits noise. Press can only inspect public web records (no private insider access), so quiet rumors may stay unresolved until indirect public signals appear over multiple…"
         },
-        "status": "open",
+        "status": "approved",
         "evidenceRef": "Chief of Ops (gemini-4-neon-medium) · 4 steps · proj-my2xajfz",
-        "createdAt": "2026-12-25"
+        "createdAt": "2026-12-25",
+        "decidedAt": "2026-12-25T11:48:02.373Z"
       },
       {
         "id": "desk-eng-my2x9okd-d95b",
@@ -3439,9 +3511,11 @@
         "title": "Run one command to publish the showcase",
         "summary": "You already approved this, so there's nothing new to decide. The case study isn't published because the agents working on it can't run the product tests or publish; the command does both and stops if a test fails.",
         "recommendation": "Run the one-line command in the engineering handoff, paste the end of its output into this card's note, then click Approve. Clicking Approve before that will block the step again.",
-        "status": "open",
+        "status": "approved",
         "evidenceRef": "Chief Engineer Triage · German Ticket-Triage: Executive Dashboard Polish & 90-Second Case Study",
-        "createdAt": "2026-12-25"
+        "createdAt": "2026-12-25",
+        "decidedAt": "2026-12-25T11:47:58.438Z",
+        "founderNote": "Ran 48 tests in 4.267s\n\nOK (skipped=1)\n\n> ne-one-company@1.0.0 publish:public\n> node scripts/publish-public-site.mjs\n\nPublished NE·ONE showcase (de9633a) → https://belim6.github.io/ne-one/"
       },
       {
         "id": "desk-eng-my2x4awe-ef4d",
@@ -5545,9 +5619,13 @@
       "cadence": "weekly",
       "why": "Vetted (proj-mxnsbu2d): reliable weekly research digest highlighting under-covered papers and policy moves (Anthropic co-founder conflict disclosed).",
       "watchFor": "New evaluation papers, surprising capability/failure-mode preprints, and EU/US AI policy milestones.",
-      "lastCheckedAt": "2026-12-21",
-      "lastDelta": "Baseline captured (3 headings; top: \"November 2026\").",
+      "lastCheckedAt": "2026-12-25",
+      "lastDelta": "Newest listed issue is #484 (2026-12-07), so nothing new has appeared since the 12-21 check.",
       "deltas": [
+        {
+          "at": "2026-12-25",
+          "delta": "Newest listed issue is #484 (2026-12-07), so nothing new has appeared since the 12-21 check."
+        },
         {
           "at": "2026-12-21",
           "delta": "Baseline captured (3 headings; top: \"November 2026\")."
@@ -5558,10 +5636,10 @@
         }
       ],
       "fetchMode": "static-html",
-      "nextDueAt": "2026-12-28",
-      "daysUntilDue": 3,
+      "nextDueAt": "2027-01-01",
+      "daysUntilDue": 7,
       "isDue": false,
-      "statusLabel": "Due in 3d"
+      "statusLabel": "Due in 7d"
     },
     {
       "id": "src-zvi-vase",
@@ -5574,9 +5652,13 @@
       "cadence": "weekly",
       "why": "Vetted (proj-mxnsbu2d): high-signal weekly AI roundups, unpaywalled, with explicit disclosure rules for sponsored posts.",
       "watchFor": "Contested AI claims, model-release consensus vs. reality gaps, and primary-source links worth independent Press verification.",
-      "lastCheckedAt": "2026-12-23",
-      "lastDelta": "Newest post (2026-12-22, Opus/Sonnet 5.6 system card) reviewed: 3 disputed claims taken; its fallback-model statement conflicts with Anthropic's launch page (Sonnet 5.5, not Sonnet 5).",
+      "lastCheckedAt": "2026-12-25",
+      "lastDelta": "Two posts since the 12-22 system card review: \"How Not To Torture Minds\" (12-23) and \"AI #200\" (12-24), which carries the Curran and FT self-improvement claims.",
       "deltas": [
+        {
+          "at": "2026-12-25",
+          "delta": "Two posts since the 12-22 system card review: \"How Not To Torture Minds\" (12-23) and \"AI #200\" (12-24), which carries the Curran and FT self-improvement claims."
+        },
         {
           "at": "2026-12-23",
           "delta": "Newest post (2026-12-22, Opus/Sonnet 5.6 system card) reviewed: 3 disputed claims taken; its fallback-model statement conflicts with Anthropic's launch page (Sonnet 5.5, not Sonnet 5)."
@@ -5595,10 +5677,10 @@
         }
       ],
       "fetchMode": "static-html",
-      "nextDueAt": "2026-12-30",
-      "daysUntilDue": 5,
+      "nextDueAt": "2027-01-01",
+      "daysUntilDue": 7,
       "isDue": false,
-      "statusLabel": "Due in 5d"
+      "statusLabel": "Due in 7d"
     },
     {
       "id": "src-transformer-news",
@@ -5611,9 +5693,13 @@
       "cadence": "weekly",
       "why": "Vetted (proj-mxnsbu2d): concise weekly AI policy and lab reporting with disclosed Coefficient Giving funding.",
       "watchFor": "Concrete lab governance shifts, safety-commitment revisions, and regulatory deadlines that merit Long-Term Watches.",
-      "lastCheckedAt": "2026-12-21",
-      "lastDelta": "Baseline captured (1 headings; top: \"November 2026\").",
+      "lastCheckedAt": "2026-12-25",
+      "lastDelta": "Newest post is 2026-12-23; the 12-18 issue reports OpenAI and Anthropic both saying they will not pursue full recursive self-improvement.",
       "deltas": [
+        {
+          "at": "2026-12-25",
+          "delta": "Newest post is 2026-12-23; the 12-18 issue reports OpenAI and Anthropic both saying they will not pursue full recursive self-improvement."
+        },
         {
           "at": "2026-12-21",
           "delta": "Baseline captured (1 headings; top: \"November 2026\")."
@@ -5624,10 +5710,10 @@
         }
       ],
       "fetchMode": "static-html",
-      "nextDueAt": "2026-12-28",
-      "daysUntilDue": 3,
+      "nextDueAt": "2027-01-01",
+      "daysUntilDue": 7,
       "isDue": false,
-      "statusLabel": "Due in 3d"
+      "statusLabel": "Due in 7d"
     },
     {
       "id": "src-understanding-ai",
@@ -5640,18 +5726,22 @@
       "cadence": "weekly",
       "why": "Vetted (proj-mxnsbu2d): clear, grounded technical journalism with no outside investors or donors.",
       "watchFor": "Deep-dive empirical reports on real-world AI deployment, economics, and copyright/legal rulings.",
-      "lastCheckedAt": "2026-12-14",
-      "lastDelta": "2–6 posts/month cadence and independent funding confirmed.",
+      "lastCheckedAt": "2026-12-25",
+      "lastDelta": "Newest post is 2026-12-18 (\"The rapid pace of AI progress is a little bit illusory\"); the 2026-12-09 encryption explainer fed cluster 3.",
       "deltas": [
+        {
+          "at": "2026-12-25",
+          "delta": "Newest post is 2026-12-18 (\"The rapid pace of AI progress is a little bit illusory\"); the 2026-12-09 encryption explainer fed cluster 3."
+        },
         {
           "at": "2026-12-14",
           "delta": "2–6 posts/month cadence and independent funding confirmed."
         }
       ],
-      "nextDueAt": "2026-12-21",
-      "daysUntilDue": -4,
-      "isDue": true,
-      "statusLabel": "Overdue 4d"
+      "nextDueAt": "2027-01-01",
+      "daysUntilDue": 7,
+      "isDue": false,
+      "statusLabel": "Due in 7d"
     },
     {
       "id": "src-normal-tech",
@@ -5723,7 +5813,7 @@
       "status": "shipped",
       "publishToPublic": true,
       "demoUrl": "",
-      "repoUrl": "",
+      "repoUrl": "https://github.com/belim6/german-ticket-triage",
       "sopPdfRelPath": "state/artifacts/proj-triage-design/case-study/assets/executive-procedure.pdf",
       "stack": [
         "Python",
@@ -5966,10 +6056,10 @@
   ],
   "pulse": {
     "activeProjectsCount": 2,
-    "onHoldProjectsCount": 7,
+    "onHoldProjectsCount": 6,
     "watchingProjectsCount": 4,
     "dueWatchesCount": 0,
-    "totalActiveOrHoldProjects": 9,
+    "totalActiveOrHoldProjects": 8,
     "experimentsCount": 16,
     "validRunsCount": 389,
     "excludedRunsCount": 3,
@@ -5980,10 +6070,10 @@
     "claimsTrackedCount": 5,
     "claimsCheckedCount": 0,
     "roomOperationsCount": 7,
-    "openDeskCount": 2,
-    "openTriageCount": 0,
-    "dueSourcesCount": 1,
-    "completedProjectsCount": 28
+    "openDeskCount": 0,
+    "openTriageCount": 1,
+    "dueSourcesCount": 0,
+    "completedProjectsCount": 29
   },
   "departments": {
     "lab": {
@@ -6235,8 +6325,8 @@
               "id": "step-6",
               "label": "Give the go for the yes/no vs 1–5 judge test?",
               "owner": "Lab Worker",
-              "status": "queued",
-              "note": "Deniz on Desk: go"
+              "status": "blocked",
+              "note": "Your go is in, but none of the 600 judge calls has run. The Checker hasn't cleared the plan, which was the condition on the card you approved. Station also shows no recorded go, and I have no terminal to run the judges. I read the…"
             }
           ],
           "createdAt": "2026-12-09",
@@ -23268,7 +23358,7 @@
       "workType": "Investigation",
       "plate": {
         "status": "Active",
-        "now": "German Ticket-Triage: DSGVO, EU AI Act Brief & 1-Page SOP — pass 4 completed.",
+        "now": "Check on rumors about frontier ai research — pass 1 completed.",
         "next": "Await Chief Editor pitch approvals for next week's verifiable AI claims."
       },
       "goalConfig": {
@@ -23317,18 +23407,18 @@
           "checkIns": [],
           "dependsOn": [],
           "linkedProjects": [],
-          "status": "on_hold",
+          "status": "active",
           "modelProfile": "defaultWorker",
           "description": "these are rumors so a web search probably won't return anything, but still do one to get leads. determine the claims and their latent consequences that we can check routinely",
           "summary": "these are rumors so a web search probably won't return anything, but still do one to get leads. determine the claims and their latent consequences that we can check routinely Target output: decide what are we watching for and the recurring cadence, give me a rundown of current situation (Internal first, public once verified).",
-          "nextAction": "Waiting on Desk approval of Chief of Ops plan. Guardrails: Real data only; keep within spare weekly quota",
+          "nextAction": "Map latent consequences and counter-explanations",
           "workingLoop": [
             {
               "id": "step-1",
               "label": "Sweep vetted leads and scope 3–5 rumors",
               "owner": "Press Worker",
-              "status": "queued",
-              "note": "Hunt public leads from vetted sources first and collapse echoes to 3–5 distinct rumor clusters.",
+              "status": "done",
+              "note": "I narrowed the sweep to four rumors worth watching, and none of them is confirmed. For two, the lab's own documents say something weaker than the rumor. For the other two, the lab has confirmed something nearby but not the claim itself.…",
               "brief": "Read state/artifacts/proj-mxnsbu2d/step-3.md (the vetted list of non-grifter AI researchers and newsletters) plus any specific rumors Deniz adds on approval. Use WebSearch and WebFetch to surface current frontier AI research rumors, trace each to its earliest public origin (sources sharing an origin count once), and cap scope at 3–5 distinct clusters. Label every item explicitly as unverified rumor vs. primary evidence. Done when a dated rundown of the 3–5 clusters with fetched URLs and origin traces is written.",
               "checkInNumber": 1,
               "checkInLabel": "Baseline"
@@ -23337,7 +23427,7 @@
               "id": "step-2",
               "label": "Map latent consequences and counter-explanations",
               "owner": "Press Worker",
-              "status": "pending",
+              "status": "queued",
               "note": "Turn each rumor into publicly observable downstream signals that can confirm or discredit it.",
               "brief": "For each rumor cluster, write (1) the exact falsifiable claim, (2) at least one competing explanation (e.g., benchmark gaming, marketing spin, or routine scaling), and (3) 2–3 latent observable consequences checkable via public web data (arXiv preprints, benchmark leaderboards, system cards, API pricing/latency shifts, or hiring/compute disclosures) with clear confirm vs. discredit thresholds. Done when every cluster has a balanced scorecard that can resolve either way.",
               "checkInNumber": 1,
@@ -25021,9 +25111,13 @@
           "cadence": "weekly",
           "why": "Vetted (proj-mxnsbu2d): reliable weekly research digest highlighting under-covered papers and policy moves (Anthropic co-founder conflict disclosed).",
           "watchFor": "New evaluation papers, surprising capability/failure-mode preprints, and EU/US AI policy milestones.",
-          "lastCheckedAt": "2026-12-21",
-          "lastDelta": "Baseline captured (3 headings; top: \"November 2026\").",
+          "lastCheckedAt": "2026-12-25",
+          "lastDelta": "Newest listed issue is #484 (2026-12-07), so nothing new has appeared since the 12-21 check.",
           "deltas": [
+            {
+              "at": "2026-12-25",
+              "delta": "Newest listed issue is #484 (2026-12-07), so nothing new has appeared since the 12-21 check."
+            },
             {
               "at": "2026-12-21",
               "delta": "Baseline captured (3 headings; top: \"November 2026\")."
@@ -25034,10 +25128,10 @@
             }
           ],
           "fetchMode": "static-html",
-          "nextDueAt": "2026-12-28",
-          "daysUntilDue": 3,
+          "nextDueAt": "2027-01-01",
+          "daysUntilDue": 7,
           "isDue": false,
-          "statusLabel": "Due in 3d"
+          "statusLabel": "Due in 7d"
         },
         {
           "id": "src-zvi-vase",
@@ -25050,9 +25144,13 @@
           "cadence": "weekly",
           "why": "Vetted (proj-mxnsbu2d): high-signal weekly AI roundups, unpaywalled, with explicit disclosure rules for sponsored posts.",
           "watchFor": "Contested AI claims, model-release consensus vs. reality gaps, and primary-source links worth independent Press verification.",
-          "lastCheckedAt": "2026-12-23",
-          "lastDelta": "Newest post (2026-12-22, Opus/Sonnet 5.6 system card) reviewed: 3 disputed claims taken; its fallback-model statement conflicts with Anthropic's launch page (Sonnet 5.5, not Sonnet 5).",
+          "lastCheckedAt": "2026-12-25",
+          "lastDelta": "Two posts since the 12-22 system card review: \"How Not To Torture Minds\" (12-23) and \"AI #200\" (12-24), which carries the Curran and FT self-improvement claims.",
           "deltas": [
+            {
+              "at": "2026-12-25",
+              "delta": "Two posts since the 12-22 system card review: \"How Not To Torture Minds\" (12-23) and \"AI #200\" (12-24), which carries the Curran and FT self-improvement claims."
+            },
             {
               "at": "2026-12-23",
               "delta": "Newest post (2026-12-22, Opus/Sonnet 5.6 system card) reviewed: 3 disputed claims taken; its fallback-model statement conflicts with Anthropic's launch page (Sonnet 5.5, not Sonnet 5)."
@@ -25071,10 +25169,10 @@
             }
           ],
           "fetchMode": "static-html",
-          "nextDueAt": "2026-12-30",
-          "daysUntilDue": 5,
+          "nextDueAt": "2027-01-01",
+          "daysUntilDue": 7,
           "isDue": false,
-          "statusLabel": "Due in 5d"
+          "statusLabel": "Due in 7d"
         },
         {
           "id": "src-transformer-news",
@@ -25087,9 +25185,13 @@
           "cadence": "weekly",
           "why": "Vetted (proj-mxnsbu2d): concise weekly AI policy and lab reporting with disclosed Coefficient Giving funding.",
           "watchFor": "Concrete lab governance shifts, safety-commitment revisions, and regulatory deadlines that merit Long-Term Watches.",
-          "lastCheckedAt": "2026-12-21",
-          "lastDelta": "Baseline captured (1 headings; top: \"November 2026\").",
+          "lastCheckedAt": "2026-12-25",
+          "lastDelta": "Newest post is 2026-12-23; the 12-18 issue reports OpenAI and Anthropic both saying they will not pursue full recursive self-improvement.",
           "deltas": [
+            {
+              "at": "2026-12-25",
+              "delta": "Newest post is 2026-12-23; the 12-18 issue reports OpenAI and Anthropic both saying they will not pursue full recursive self-improvement."
+            },
             {
               "at": "2026-12-21",
               "delta": "Baseline captured (1 headings; top: \"November 2026\")."
@@ -25100,10 +25202,10 @@
             }
           ],
           "fetchMode": "static-html",
-          "nextDueAt": "2026-12-28",
-          "daysUntilDue": 3,
+          "nextDueAt": "2027-01-01",
+          "daysUntilDue": 7,
           "isDue": false,
-          "statusLabel": "Due in 3d"
+          "statusLabel": "Due in 7d"
         },
         {
           "id": "src-understanding-ai",
@@ -25116,18 +25218,22 @@
           "cadence": "weekly",
           "why": "Vetted (proj-mxnsbu2d): clear, grounded technical journalism with no outside investors or donors.",
           "watchFor": "Deep-dive empirical reports on real-world AI deployment, economics, and copyright/legal rulings.",
-          "lastCheckedAt": "2026-12-14",
-          "lastDelta": "2–6 posts/month cadence and independent funding confirmed.",
+          "lastCheckedAt": "2026-12-25",
+          "lastDelta": "Newest post is 2026-12-18 (\"The rapid pace of AI progress is a little bit illusory\"); the 2026-12-09 encryption explainer fed cluster 3.",
           "deltas": [
+            {
+              "at": "2026-12-25",
+              "delta": "Newest post is 2026-12-18 (\"The rapid pace of AI progress is a little bit illusory\"); the 2026-12-09 encryption explainer fed cluster 3."
+            },
             {
               "at": "2026-12-14",
               "delta": "2–6 posts/month cadence and independent funding confirmed."
             }
           ],
-          "nextDueAt": "2026-12-21",
-          "daysUntilDue": -4,
-          "isDue": true,
-          "statusLabel": "Overdue 4d"
+          "nextDueAt": "2027-01-01",
+          "daysUntilDue": 7,
+          "isDue": false,
+          "statusLabel": "Due in 7d"
         },
         {
           "id": "src-normal-tech",
@@ -25199,7 +25305,7 @@
           "status": "shipped",
           "publishToPublic": true,
           "demoUrl": "",
-          "repoUrl": "",
+          "repoUrl": "https://github.com/belim6/german-ticket-triage",
           "sopPdfRelPath": "state/artifacts/proj-triage-design/case-study/assets/executive-procedure.pdf",
           "stack": [
             "Python",
@@ -25643,6 +25749,41 @@
               "url": "/api/media/state/artifacts/screenshots/publish-check-built-de-dark-1440.png",
               "mediaType": "image",
               "label": "Case study as the public build renders it, English, desktop dark (not yet published)",
+              "branch": "design"
+            },
+            {
+              "relPath": "state/artifacts/screenshots/published-case-en-1440-light.png",
+              "url": "/api/media/state/artifacts/screenshots/published-case-en-1440-light.png",
+              "mediaType": "image",
+              "label": "Case study in English, desktop, light (local build)",
+              "branch": "design"
+            },
+            {
+              "relPath": "state/artifacts/screenshots/published-case-de-1440-dark.png",
+              "url": "/api/media/state/artifacts/screenshots/published-case-de-1440-dark.png",
+              "mediaType": "image",
+              "label": "Case study in German, desktop, dark (local build)",
+              "branch": "design"
+            },
+            {
+              "relPath": "state/artifacts/screenshots/published-case-phone-light.png",
+              "url": "/api/media/state/artifacts/screenshots/published-case-phone-light.png",
+              "mediaType": "image",
+              "label": "English and German at phone width, light (local build)",
+              "branch": "design"
+            },
+            {
+              "relPath": "state/artifacts/screenshots/published-case-phone-dark.png",
+              "url": "/api/media/state/artifacts/screenshots/published-case-phone-dark.png",
+              "mediaType": "image",
+              "label": "English and German at phone width, dark (local build)",
+              "branch": "design"
+            },
+            {
+              "relPath": "state/artifacts/proj-triage-design/case-study/assets/executive-procedure.pdf",
+              "url": "/api/media/state/artifacts/proj-triage-design/case-study/assets/executive-procedure.pdf",
+              "mediaType": "pdf",
+              "label": "One-page procedure: compliance and rollout",
               "branch": "design"
             }
           ],
@@ -27899,7 +28040,7 @@
       "sourceStatus": "live",
       "plate": {
         "status": "Active",
-        "now": "Approved on Desk: Publish the whole showcase, or hold the case study?",
+        "now": "German Ticket-Triage: Executive Dashboard Polish & 90-Second Case Study — pass 1 completed.",
         "next": "Audit Living Worldview and Experiment Station screens for shared visual consistency."
       },
       "principles": [
@@ -27978,10 +28119,10 @@
           "branch": "design",
           "goalId": "workspace-ux",
           "purpose": "Audited German Ticket-Triage Pipeline",
-          "status": "active",
+          "status": "completed",
           "summary": "Browser-verified light/dark KPI dashboard polish + a single 90-second public case study tying together live demo, architecture diagram, Lab benchmark chart, Room failure log, and SOP PDF.",
           "description": "Wave 3 (Polish & Showcase) of the Audited German Ticket-Triage Pipeline. Auto-unlocks after Studio ships. Polishes the KPI dashboard across desktop (1440px) and mobile (390px) light/dark themes, renders the architecture diagram PNG and 1-page executive SOP PDF, and builds a clean public case study page.",
-          "nextAction": "Publish the whole showcase once the product tests pass. You need to run both commands in the engineering handoff yourself, then paste the results here before clicking Approve.",
+          "nextAction": "Ran 48 tests in 4.267s\n\nOK (skipped=1)\n\n> ne-one-company@1.0.0 publish:public\n> node scripts/publish-public-site.mjs\n\nPublished NE·ONE showcase (de9633a) → https://belim6.github.io/ne-one/",
           "dependsOn": [
             "proj-triage-studio"
           ],
@@ -28017,8 +28158,8 @@
               "id": "step-4",
               "label": "Publish the German ticket-sorting case study page",
               "owner": "Design Worker",
-              "status": "blocked",
-              "note": "The case study on sorting German citizen reports has not been published by this step. Your approval depends on the product tests passing, and no test result has been pasted into the thread. This branch isn't allowed to run the product…"
+              "status": "done",
+              "note": "The German ticket-sorting case study is published, going by your publish output, and the copy built on this Mac passes my checks in English and German. I couldn't open the live site, because my browser tool only loads local pages. Live…"
             }
           ],
           "createdAt": "2026-12-23",
@@ -28387,8 +28528,74 @@
               "kind": "output",
               "stepLabel": "Publish the German ticket-sorting case study page",
               "uploadedAt": "2026-12-25T11:40:06.038Z"
+            },
+            {
+              "id": "img-07e39325",
+              "name": "published-case-en-1440-light.png",
+              "relPath": "state/artifacts/screenshots/published-case-en-1440-light.png",
+              "url": "/api/media/state/artifacts/screenshots/published-case-en-1440-light.png",
+              "mimeType": "image/png",
+              "mediaType": "image",
+              "bytes": 470041,
+              "caption": "Case study in English, desktop, light (local build)",
+              "kind": "output",
+              "stepLabel": "Publish the German ticket-sorting case study page",
+              "uploadedAt": "2026-12-25T11:49:08.041Z"
+            },
+            {
+              "id": "img-2fded668",
+              "name": "published-case-de-1440-dark.png",
+              "relPath": "state/artifacts/screenshots/published-case-de-1440-dark.png",
+              "url": "/api/media/state/artifacts/screenshots/published-case-de-1440-dark.png",
+              "mimeType": "image/png",
+              "mediaType": "image",
+              "bytes": 509484,
+              "caption": "Case study in German, desktop, dark (local build)",
+              "kind": "output",
+              "stepLabel": "Publish the German ticket-sorting case study page",
+              "uploadedAt": "2026-12-25T11:49:08.042Z"
+            },
+            {
+              "id": "img-ccb06c34",
+              "name": "published-case-phone-light.png",
+              "relPath": "state/artifacts/screenshots/published-case-phone-light.png",
+              "url": "/api/media/state/artifacts/screenshots/published-case-phone-light.png",
+              "mimeType": "image/png",
+              "mediaType": "image",
+              "bytes": 454662,
+              "caption": "English and German at phone width, light (local build)",
+              "kind": "output",
+              "stepLabel": "Publish the German ticket-sorting case study page",
+              "uploadedAt": "2026-12-25T11:49:08.042Z"
+            },
+            {
+              "id": "img-53601913",
+              "name": "published-case-phone-dark.png",
+              "relPath": "state/artifacts/screenshots/published-case-phone-dark.png",
+              "url": "/api/media/state/artifacts/screenshots/published-case-phone-dark.png",
+              "mimeType": "image/png",
+              "mediaType": "image",
+              "bytes": 451584,
+              "caption": "English and German at phone width, dark (local build)",
+              "kind": "output",
+              "stepLabel": "Publish the German ticket-sorting case study page",
+              "uploadedAt": "2026-12-25T11:49:08.042Z"
+            },
+            {
+              "id": "doc-c6226c66",
+              "name": "executive-procedure.pdf",
+              "relPath": "state/artifacts/proj-triage-design/case-study/assets/executive-procedure.pdf",
+              "url": "/api/media/state/artifacts/proj-triage-design/case-study/assets/executive-procedure.pdf",
+              "mimeType": "application/pdf",
+              "mediaType": "pdf",
+              "bytes": 84568,
+              "caption": "One-page procedure: compliance and rollout",
+              "kind": "output",
+              "stepLabel": "Publish the German ticket-sorting case study page",
+              "uploadedAt": "2026-12-25T11:49:08.042Z"
             }
-          ]
+          ],
+          "completedAt": "2026-12-25"
         },
         {
           "id": "proj-mxnpj1mf",
@@ -29074,7 +29281,7 @@
         "asset": "An auditable, receipt-backed ledger of graded public claims/predictions and answer-first investigative briefs.",
         "plate": {
           "status": "Active",
-          "now": "German Ticket-Triage: DSGVO, EU AI Act Brief & 1-Page SOP — pass 4 completed.",
+          "now": "Check on rumors about frontier ai research — pass 1 completed.",
           "next": "Await Chief Editor pitch approvals for next week's verifiable AI claims."
         },
         "rulerLines": [
@@ -29134,7 +29341,7 @@
         "asset": "A shared visual language, component kit, and plain-English legibility standard that makes every internal lab (Experiment Station, Living Worldview, Room, DO.Inc, and NE·ONE) feel cohesive and immediately clear to humans.",
         "plate": {
           "status": "Active",
-          "now": "Approved on Desk: Publish the whole showcase, or hold the case study?",
+          "now": "German Ticket-Triage: Executive Dashboard Polish & 90-Second Case Study — pass 1 completed.",
           "next": "Audit Living Worldview and Experiment Station screens for shared visual consistency."
         },
         "rulerLines": [
@@ -29152,8 +29359,8 @@
   },
   "staticShowcase": true,
   "showcase": {
-    "builtAt": "2026-12-25T11:46:11.536Z",
-    "lastActivityAt": "2026-12-25T11:45:07.698Z",
+    "builtAt": "2026-12-25T13:40:05.648Z",
+    "lastActivityAt": "2026-12-25T11:51:53.055Z",
     "mode": "static-read-only",
     "replayCount": 4,
     "demos": [
@@ -29191,7 +29398,7 @@
     "sessionWeightedTokensUsed": 0,
     "appetite": {
       "passes": 1,
-      "maxTokens": 5000000,
+      "maxTokens": 2000000,
       "maxMinutes": 45,
       "stopOnUsageLimit": true
     },
@@ -29200,12 +29407,12 @@
   "tokenLedger": {
     "sessionTokens": 0,
     "sessionWeightedTokens": 0,
-    "todayTokens": 3518369,
-    "todayWeightedTokens": 1347680,
-    "weekTokens": 56702547,
-    "weekWeightedTokens": 20916730,
-    "totalTokens": 184235508,
-    "runsToday": 8,
+    "todayTokens": 5954619,
+    "todayWeightedTokens": 3372044,
+    "weekTokens": 59138797,
+    "weekWeightedTokens": 22941094,
+    "totalTokens": 186671758,
+    "runsToday": 12,
     "byProject": {
       "proj-press-frontier-feed": 2513936,
       "proj-rostock-bench": 32171157,
@@ -29231,7 +29438,7 @@
       "proj-mxnpj1mf": 1532137,
       "proj-mxnsbu2d": 1741574,
       "proj-mxonhpky": 2215192,
-      "proj-mxfvl0yw": 9557295,
+      "proj-mxfvl0yw": 10058566,
       "proj-mxfvkd6g": 3284316,
       "proj-mxoxub60": 2381268,
       "proj-mxruavm4": 6009720,
@@ -29243,8 +29450,8 @@
       "proj-triage-room": 1717549,
       "proj-my1rbhnc": 2852608,
       "proj-triage-studio": 4532025,
-      "proj-triage-design": 6825861,
-      "proj-my2xajfz": 87691
+      "proj-triage-design": 7155222,
+      "proj-my2xajfz": 1693309
     }
   },
   "studioApps": {

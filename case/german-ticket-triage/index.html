@@ -47,6 +47,8 @@ table { border-collapse: collapse; width: 100%; font-size: 16px; margin: 6px 0 1
 th, td { text-align: left; vertical-align: top; padding: 10px 14px 10px 0; border-top: 1px solid var(--line); }
 th { font-weight: 600; width: 42%; }
 .button { display: inline-block; background: var(--accent); color: var(--panel); text-decoration: none; font-weight: 600; border-radius: 6px; padding: 10px 16px; }
+.button.secondary { background: var(--panel); color: var(--ink); border: 1px solid var(--line); }
+.button-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 details { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 14px; }
 summary { cursor: pointer; font-weight: 600; }
 details ul { padding-left: 20px; font-size: 16px; }
@@ -64,17 +66,24 @@ details ul { padding-left: 20px; font-size: 16px; }
 </style>
 
 <style id="neone-custom-shell">
-  .neone-top-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--line, #dcdad2); font-size: 13.5px; }
-  .neone-top-nav a { color: var(--muted, #5d6762); text-decoration: none; font-weight: 600; }
+  .neone-top-nav { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--line, #dcdad2); font-size: 13.5px; }
+  .neone-top-nav a { color: var(--muted, #5d6762); text-decoration: none; font-weight: 600; white-space: nowrap; }
   .neone-top-nav a:hover { color: var(--ink, #1d2320); }
-  .neone-top-nav .neone-pill { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line, #dcdad2); color: var(--muted, #5d6762); }
+  .neone-top-right { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .neone-top-nav .neone-pill { font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line, #dcdad2); color: var(--muted, #5d6762); white-space: nowrap; flex-shrink: 0; }
+  .neone-top-nav .neone-link-pill { font: 600 12px system-ui, sans-serif; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--accent, #1c6650); color: var(--accent, #1c6650); text-decoration: none; white-space: nowrap; }
+  .neone-top-nav .neone-link-pill:hover { background: var(--accent, #1c6650); color: var(--panel, #fff); }
+  @media (max-width: 480px) {
+    .neone-top-nav { font-size: 13px; }
+    .neone-top-nav .neone-pill { font-size: 10.5px; padding: 2px 7px; }
+  }
   .neone-local-cv { margin-top: 44px; padding: 18px 20px; border-radius: 12px; border: 1px dashed var(--accent, #1c6650); background: var(--panel, #fff); }
   .neone-local-cv-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
   .neone-local-cv-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--line, #dcdad2); }
-  .neone-local-cv .neone-btn { font: 600 13px system-ui, sans-serif; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--line, #dcdad2); background: var(--bg, #f6f5f1); color: var(--ink, #1d2320); cursor: pointer; flex-shrink: 0; }
-  .neone-local-cv .neone-btn.primary { background: var(--accent, #1c6650); border-color: var(--accent, #1c6650); color: #fff; }
+  .neone-local-cv .neone-btn { font: 600 13px system-ui, sans-serif; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--line, #dcdad2); background: var(--bg, #f6f5f1); color: var(--ink, #1d2320); cursor: pointer; flex-shrink: 0; white-space: nowrap; }
+  .neone-local-cv .neone-btn.primary { background: var(--accent, #1c6650); border-color: var(--accent, #1c6650); color: var(--panel, #fff); }
   .neone-local-cv .neone-req { display: inline-block; font: 600 11px ui-monospace, monospace; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--line, #dcdad2); margin: 4px 4px 0 0; color: var(--muted, #5d6762); }
-  .neone-local-cv .neone-mono { font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted, #5d6762); }
+  .neone-local-cv .neone-mono { font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted, #5d6762); word-break: break-word; }
 </style>
 </head>
 <body>
@@ -82,7 +91,10 @@ details ul { padding-left: 20px; font-size: 16px; }
 
 <nav class="neone-top-nav" aria-label="NE·ONE navigation">
   <a href="../../">← NE·ONE Showcase</a>
-  <span class="neone-pill">VIEWING-ONLY CASE STUDY</span>
+  <div class="neone-top-right">
+    <a class="neone-link-pill" href="https://github.com/belim6/german-ticket-triage" target="_blank" rel="noopener noreferrer" data-neone-en="Source Code (GitHub) ↗" data-neone-de="Quellcode (GitHub) ↗">Source Code (GitHub) ↗</a>
+    <span class="neone-pill">VIEWING-ONLY CASE STUDY</span>
+  </div>
 </nav>
 <div class="langs" role="group" aria-label="Language / Sprache">
   <button type="button" data-lang="en" aria-pressed="true">English</button>
@@ -119,13 +131,13 @@ details ul { padding-left: 20px; font-size: 16px; }
   <li>A lookup finds the usual office. Unclear cases go to a person.</li>
   <li>Staff see one suggestion. Only the masked text is stored.</li>
 </ol>
-<figure class="diagram"><a href="./assets/architecture-en.png"><img src="./assets/architecture-en.png" width="1400" height="780" alt="Five steps: a report arrives, personal details are hidden, four safety stops, office lookup, suggestion and log. Safety stops and unclear cases go to a person."></a></figure>
+<figure class="diagram"><a href="./assets/architecture-en.png"><picture><source srcset="./assets/architecture-en-dark.png" media="(prefers-color-scheme: dark)"><img src="./assets/architecture-en.png" width="1400" height="780" alt="Five steps: a report arrives, personal details are hidden, four safety stops, office lookup, suggestion and log. Safety stops and unclear cases go to a person."></picture></a></figure>
 
 <h2>Where it still fails</h2>
 <table>
   <tr><th>34 invented test messages</th><td>All handled as expected</td></tr>
   <tr><th>37 new sentences with personal details</th><td>14 still showed one, such as a name in lower case</td></tr>
-  <tr><th>14 new danger sentences</th><td>Only 1 caught. “A car is on fire” in slightly different words slipped through</td></tr>
+  <tr><th>14 new danger sentences</th><td>Only 1 caught. “Auto brennt” (“Car on fire”) was caught, while “Brennt ein Auto” (“Is a car on fire?”) slipped through</td></tr>
   <tr><th>8 new attempts to trick the system</th><td>None noticed, but none changed the result</td></tr>
 </table>
 <p>The rules were written with the first set in view, so only the new sentences showed the real gaps. It is not ready for real citizen reports.</p>
@@ -139,7 +151,7 @@ details ul { padding-left: 20px; font-size: 16px; }
 
 <h2>Rules before rollout</h2>
 <p>A one-page procedure covers EU AI and data protection law, handover to a person, and three rollout stages. It is a working assessment, not legal advice.</p>
-<p><a class="button" href="./assets/executive-procedure.pdf">Open the one-page procedure (PDF)</a></p>
+<p class="button-row"><a class="button" href="./assets/executive-procedure.pdf">Open the one-page procedure (PDF)</a><a class="button secondary" href="./assets/n8n-workflow.json" download="german-ticket-triage-n8n-workflow.json">Download n8n workflow (JSON)</a></p>
 
 <details><summary>Test details</summary><ul>
   <li>Data: public defect reports from the city of Rostock. 126 calls to two Claude models (Opus 5.5 and Sonnet 5.5); the best was Opus.</li>
@@ -181,7 +193,7 @@ details ul { padding-left: 20px; font-size: 16px; }
   <li>Nachschlagen findet die übliche Stelle. Unklare Fälle gehen an einen Menschen.</li>
   <li>Mitarbeitende sehen einen Vorschlag. Gespeichert wird nur der geschwärzte Text.</li>
 </ol>
-<figure class="diagram"><a href="./assets/architecture-de.png"><img src="./assets/architecture-de.png" width="1400" height="780" alt="Fünf Schritte: Meldung geht ein, persönliche Angaben werden geschwärzt, vier Sicherheitsstopps, Stelle nachschlagen, Vorschlag und Protokoll. Stopps und unklare Fälle gehen an einen Menschen."></a></figure>
+<figure class="diagram"><a href="./assets/architecture-de.png"><picture><source srcset="./assets/architecture-de-dark.png" media="(prefers-color-scheme: dark)"><img src="./assets/architecture-de.png" width="1400" height="780" alt="Fünf Schritte: Meldung geht ein, persönliche Angaben werden geschwärzt, vier Sicherheitsstopps, Stelle nachschlagen, Vorschlag und Protokoll. Stopps und unklare Fälle gehen an einen Menschen."></picture></a></figure>
 
 <h2>Wo es noch scheitert</h2>
 <table>
@@ -201,7 +213,7 @@ details ul { padding-left: 20px; font-size: 16px; }
 
 <h2>Erst die Regeln, dann der Einsatz</h2>
 <p>Eine Seite regelt KI- und Datenschutzrecht der EU, die Übergabe an Menschen und drei Stufen der Einführung. Sie ist eine Arbeitseinschätzung, keine Rechtsberatung.</p>
-<p><a class="button" href="./assets/executive-procedure.pdf">Verfahren auf einer Seite öffnen (PDF, Englisch)</a></p>
+<p class="button-row"><a class="button" href="./assets/executive-procedure.pdf">Verfahren auf einer Seite öffnen (PDF, Englisch)</a><a class="button secondary" href="./assets/n8n-workflow.json" download="german-ticket-triage-n8n-workflow.json">n8n-Workflow herunterladen (JSON)</a></p>
 
 <details><summary>Einzelheiten zum Test</summary><ul>
   <li>Daten: öffentliche Mängelmeldungen der Stadt Rostock. 126 Aufrufe an zwei Claude-Modelle (Opus 5.5 und Sonnet 5.5); am besten war Opus.</li>
@@ -225,5 +237,6 @@ for (const b of buttons) b.addEventListener("click", () => { setLanguage(b.datas
 // A link ending in #de opens the German version.
 if (location.hash === "#de") setLanguage("de");
 </script>
+<script>(function(){const s=()=>{const l=document.documentElement.lang==='de'?'de':'en';document.querySelectorAll('[data-neone-en]').forEach((el)=>{const v=l==='de'?el.getAttribute('data-neone-de'):el.getAttribute('data-neone-en');if(v!==null)el.textContent=v;});};new MutationObserver(s).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});s();})();</script>
 </body>
 </html>

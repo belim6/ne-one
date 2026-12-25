@@ -48,8 +48,8 @@
         "id": "step-6",
         "label": "Give the go for the yes/no vs 1–5 judge test?",
         "owner": "Lab Worker",
-        "status": "queued",
-        "note": "Deniz on Desk: go"
+        "status": "blocked",
+        "note": "Your go is in, but none of the 600 judge calls has run. The Checker hasn't cleared the plan, which was the condition on the card you approved. Station also shows no recorded go, and I have no terminal to run the judges. I read the…"
       }
     ],
     "createdAt": "2026-12-09",
@@ -76,11 +76,11 @@
   "liveState": {
     "state": "idle",
     "paused": false,
-    "tokensUsed": 9557295,
+    "tokensUsed": 10058566,
     "agents": [],
     "activityLog": []
   },
-  "projectTokensTotal": 9557295,
+  "projectTokensTotal": 10058566,
   "thread": {
     "projectId": "proj-mxfvl0yw",
     "messages": [
@@ -311,6 +311,14 @@
         "sender": "Deniz",
         "role": "Founder",
         "text": "Approved Desk item: Give the go for the yes/no vs 1–5 judge test?\n\nDeniz's direction / inputs:\ngo"
+      },
+      {
+        "id": "msg-my2xgxlr-41eb",
+        "at": "2026-12-25T11:49:19.263Z",
+        "sender": "Lab Worker (claude-opus-5-6)",
+        "role": "blocked",
+        "text": "[Step: Give the go for the yes/no vs 1–5 judge test?]\nVERDICT: BLOCKED\n\nYour go is in, but none of the 600 judge calls has run. The Checker hasn't cleared the plan, which was the condition on the card you approved. Station also shows no recorded go, and I have no terminal to run the judges.\n\nI read the registered plan, which Engineering couldn't, and **the export command on your card would have failed**. Use the commands below instead.\n\nStudy: [Four yes/no questions or one 1–5 score?]([local workbench])\n\n## What I found\n1. **Station would refuse the results file.**\n   - **Cause:** the plan words the effort setting as `CLI default (no --effort flag)`, but the export script writes `CLI default`. Station needs an exact match. Engineering's test missed this because its stand-in plan fixed only the model.\n   - **Fix:** add the label in step 4. It's accurate, because the judges send no effort flag. No code change is needed.\n2. **A Claude Code update partway through could block a verdict.**\n   - **Cause:** Station needs three valid runs per judge with identical settings, including the Claude Code version. An update within a round makes that round invalid. An update between rounds splits the runs into groups that are too small.\n   - **Fix:** step 3 turns off auto-update for these calls. Don't update Claude Code elsewhere during the roughly 36 minutes.\n3. **Station is stricter than our scoring rule.** Our rule allows a verdict from two valid rounds, but Station won't record \"held\" or \"not held\" with fewer than three. If a run fails, the recorded verdict can only be inconclusive or abandoned.\n\nThe model, harness name, judge names, measures, run order and call count all match the plan. I checked this by reading the code, not by running it.\n\n## Steps, in order\n1. **The Checker reviews the plan**, including the three points above. The plan can't be edited, so a serious problem means a replacement plan.\n2. **You record your go:**\n   `cd \"Experiment Station/.live\" && npm run station -- approve experiment-5 --given-on 2026-12-25 --words \"go\" --deniz-go`\n3. **You, or an Engineering session you name, run the judges:**\n   `cd \"Experiment Station/\" && DISABLE_AUTOUPDATER=1 node --import tsx experiments/experiment-5-kit/run-all.ts --go`\n   If it stops, don't delete the run folder or repeat the run.\n4. **Export with the corrected label**, from the same folder:\n   `node --import tsx experiments/experiment-5-kit/export-station.ts --label-effort \"CLI default (no --effort flag)\"`\n5. **File the results**, from the same folder:\n   `mkdir -p .live/outputs/experiment-5 && cp outputs/experiment-5/station-export.json .live/outputs/experiment-5/ && cd .live && npm run station -- import-outside-runs experiment-5 outputs/experiment-5/station-export.json --source experiment-5-kit`\n\n## Current state\n- **Station:** 0 runs, no go recorded and no result. Your bets are stored as 2/10 for H1 (the yes/no judge is clearly better) and 5/10 for H2 (the format hardly matters).\n- **Budget:** the kit's ledger has no judge calls and no refusals.\n- **Older sealed prediction (v5):** it lapsed on 21 December. This test can't settle it after the fact, but your Station bets still count.\n\nI changed no files and recorded nothing on your behalf.\n\n**To pick this up:** send the plan to the Checker with this report. Once Station shows six imported runs, Lab applies the locked scoring rules and records the verdict.\n\nLesson for PLAYBOOK.md: When testing an export or import path, build the test plan from the registered plan's exact fixed settings, not a simplified stand-in. A one-word difference in a label can make the recorder refuse finished runs.",
+        "tokens": 501271
       }
     ]
   },

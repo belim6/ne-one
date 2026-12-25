@@ -5,10 +5,10 @@
     "branch": "design",
     "goalId": "workspace-ux",
     "purpose": "Audited German Ticket-Triage Pipeline",
-    "status": "active",
+    "status": "completed",
     "summary": "Browser-verified light/dark KPI dashboard polish + a single 90-second public case study tying together live demo, architecture diagram, Lab benchmark chart, Room failure log, and SOP PDF.",
     "description": "Wave 3 (Polish & Showcase) of the Audited German Ticket-Triage Pipeline. Auto-unlocks after Studio ships. Polishes the KPI dashboard across desktop (1440px) and mobile (390px) light/dark themes, renders the architecture diagram PNG and 1-page executive SOP PDF, and builds a clean public case study page.",
-    "nextAction": "Publish the whole showcase once the product tests pass. You need to run both commands in the engineering handoff yourself, then paste the results here before clicking Approve.",
+    "nextAction": "Ran 48 tests in 4.267s\n\nOK (skipped=1)\n\n> ne-one-company@1.0.0 publish:public\n> node scripts/publish-public-site.mjs\n\nPublished NE·ONE showcase (de9633a) → https://belim6.github.io/ne-one/",
     "dependsOn": [
       "proj-triage-studio"
     ],
@@ -44,8 +44,8 @@
         "id": "step-4",
         "label": "Publish the German ticket-sorting case study page",
         "owner": "Design Worker",
-        "status": "blocked",
-        "note": "The case study on sorting German citizen reports has not been published by this step. Your approval depends on the product tests passing, and no test result has been pasted into the thread. This branch isn't allowed to run the product…"
+        "status": "done",
+        "note": "The German ticket-sorting case study is published, going by your publish output, and the copy built on this Mac passes my checks in English and German. I couldn't open the live site, because my browser tool only loads local pages. Live…"
       }
     ],
     "createdAt": "2026-12-23",
@@ -414,17 +414,83 @@
         "kind": "output",
         "stepLabel": "Publish the German ticket-sorting case study page",
         "uploadedAt": "2026-12-25T11:40:06.038Z"
+      },
+      {
+        "id": "img-07e39325",
+        "name": "published-case-en-1440-light.png",
+        "relPath": "state/artifacts/screenshots/published-case-en-1440-light.png",
+        "url": "/api/media/state/artifacts/screenshots/published-case-en-1440-light.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 470041,
+        "caption": "Case study in English, desktop, light (local build)",
+        "kind": "output",
+        "stepLabel": "Publish the German ticket-sorting case study page",
+        "uploadedAt": "2026-12-25T11:49:08.041Z"
+      },
+      {
+        "id": "img-2fded668",
+        "name": "published-case-de-1440-dark.png",
+        "relPath": "state/artifacts/screenshots/published-case-de-1440-dark.png",
+        "url": "/api/media/state/artifacts/screenshots/published-case-de-1440-dark.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 509484,
+        "caption": "Case study in German, desktop, dark (local build)",
+        "kind": "output",
+        "stepLabel": "Publish the German ticket-sorting case study page",
+        "uploadedAt": "2026-12-25T11:49:08.042Z"
+      },
+      {
+        "id": "img-ccb06c34",
+        "name": "published-case-phone-light.png",
+        "relPath": "state/artifacts/screenshots/published-case-phone-light.png",
+        "url": "/api/media/state/artifacts/screenshots/published-case-phone-light.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 454662,
+        "caption": "English and German at phone width, light (local build)",
+        "kind": "output",
+        "stepLabel": "Publish the German ticket-sorting case study page",
+        "uploadedAt": "2026-12-25T11:49:08.042Z"
+      },
+      {
+        "id": "img-53601913",
+        "name": "published-case-phone-dark.png",
+        "relPath": "state/artifacts/screenshots/published-case-phone-dark.png",
+        "url": "/api/media/state/artifacts/screenshots/published-case-phone-dark.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 451584,
+        "caption": "English and German at phone width, dark (local build)",
+        "kind": "output",
+        "stepLabel": "Publish the German ticket-sorting case study page",
+        "uploadedAt": "2026-12-25T11:49:08.042Z"
+      },
+      {
+        "id": "doc-c6226c66",
+        "name": "executive-procedure.pdf",
+        "relPath": "state/artifacts/proj-triage-design/case-study/assets/executive-procedure.pdf",
+        "url": "/api/media/state/artifacts/proj-triage-design/case-study/assets/executive-procedure.pdf",
+        "mimeType": "application/pdf",
+        "mediaType": "pdf",
+        "bytes": 84568,
+        "caption": "One-page procedure: compliance and rollout",
+        "kind": "output",
+        "stepLabel": "Publish the German ticket-sorting case study page",
+        "uploadedAt": "2026-12-25T11:49:08.042Z"
       }
-    ]
+    ],
+    "completedAt": "2026-12-25"
   },
   "liveState": {
-    "state": "idle",
+    "state": "completed",
     "paused": false,
-    "tokensUsed": 6825861,
+    "tokensUsed": 7155222,
     "agents": [],
     "activityLog": []
   },
-  "projectTokensTotal": 6825861,
+  "projectTokensTotal": 7155222,
   "thread": {
     "projectId": "proj-triage-design",
     "messages": [
@@ -897,12 +963,110 @@
         "role": "engineer",
         "text": "[Engineering Triage: Blocked: German Ticket-Triage: Executive Dashboard Polish & 90-Second Case Study]\nVERDICT: BLOCKED\n\nDESK_PITCH: [publication] Run one command to publish the showcase | You already approved this, so there's nothing new to decide. The case study isn't published because the agents working on it can't run the product tests or publish; the command does both and stops if a test fails. | Run the one-line command in the engineering handoff, paste the end of its output into this card's note, then click Approve. Clicking Approve before that will block the step again.\n\nThe case study is still unpublished. I tried the product's Python tests again and this session refused them. I didn't try to publish, because your approval depends on those tests passing.\n\n**For Deniz to run**\n\n`cd [local-path] && python3 -m unittest discover -s tests -t . && cd [local-path] && npm run publish:public`\n\n- **It worked** if the last line starts with `Published NE·ONE showcase` or `No changes to publish`.\n- **If a product test fails**, publishing never starts. Paste the failure instead.\n- **If it says `privacy audit FAILED`**, nothing was uploaded. Paste that message.\n\n**What I did**\n- **Combined the two commands into one:** the publish half only starts if the product tests pass. I haven't run the combined line myself.\n- **Fixed a failing NE·ONE test:** it assumed the Rostock benchmark was unfinished, and that project is now completed. Only the test needed changing, in `tests/runner.test.mjs`.\n- **Reran the NE·ONE suite:** 75 of 75 pass, including a test build of the public showcase with its privacy check. These don't cover the product's own Python tests.\n\n**Next for Design:** once the output is in the thread, check the live page in English and German, its pictures and the PDF, then close the project. The updated handoff is in `state/artifacts/proj-triage-design/engineering-handoff.md`.\n\nLesson for PLAYBOOK.md: When a founder-run step has a condition, give one command that enforces it (`tests && publish`), and say on the Desk card to paste the output before clicking Approve. Tests that copy live project data must set the statuses they rely on.",
         "tokens": 357696
+      },
+      {
+        "id": "msg-my2xdh54-92e9",
+        "at": "2026-12-25T11:46:37.960Z",
+        "sender": "Deniz",
+        "role": "Founder",
+        "text": "Ran 48 tests in 4.267s\n\nOK (skipped=1)\n\n> ne-one-company@1.0.0 publish:public\n> node scripts/publish-public-site.mjs\n\nPublished NE·ONE showcase (de9633a) → https://belim6.github.io/ne-one/"
+      },
+      {
+        "id": "msg-my2xdy3w-3422",
+        "at": "2026-12-25T11:46:59.948Z",
+        "sender": "Project Lead (gemini-4-neon-medium)",
+        "role": "lead",
+        "text": "No steps added.\n\nBoth publish conditions are now met: 48 product tests passed (`OK (skipped=1)`) and `npm run publish:public` published commit `de9633a` to `https://belim6.github.io/ne-one/` (meaning the pre-upload privacy audit also passed).\n\n**Where the working loop stands**\n- The German ticket-sorting case study publication (`step-4`) is still `blocked` waiting on the Desk card approval. Because the showcase is already published, `step-4` only needs to verify the rebuilt output and close out the project.\n\n**Remaining check & limitation**\n- Design's browser tool only opens local pages, so it cannot inspect `https://belim6.github.io/ne-one/` directly. Once `step-4` unblocks, Design can verify the rebuilt local `dist/public/` bundle (English and German views, desktop and phone widths, images, PDF link, and confirming the internal folder name is gone).\n- For the live site itself, a quick spot-check in your browser (open the case study, toggle EN/DE, confirm images and the 1-page SOP PDF load) is the only check Design cannot run.\n- Non-blocking note carried forward: the dashboard screenshots still say reports are \"assigned\" (`mit Zuordnung zu einer Stelle`) while the case study copy says \"suggested\".\n\n**Next step**\nClick **Approve** on the Desk card to unblock `step-4` for the rebuilt-bundle check and project closeout, or confirm here if you want to skip the local re-check after spot-checking the live URL yourself.",
+        "stepIds": [],
+        "tokens": 22635
+      },
+      {
+        "id": "msg-my2xf790-d035",
+        "at": "2026-12-25T11:47:58.452Z",
+        "sender": "Deniz",
+        "role": "Founder",
+        "text": "Approved Desk item: Run one command to publish the showcase\n\nDeniz's direction / inputs:\nRan 48 tests in 4.267s\n\nOK (skipped=1)\n\n> ne-one-company@1.0.0 publish:public\n> node scripts/publish-public-site.mjs\n\nPublished NE·ONE showcase (de9633a) → https://belim6.github.io/ne-one/"
+      },
+      {
+        "id": "msg-my2xgoy3-d7b6",
+        "at": "2026-12-25T11:49:08.043Z",
+        "sender": "Design Worker (claude-opus-5-6)",
+        "role": "worker",
+        "text": "[Step: Publish the German ticket-sorting case study page]\nVERDICT: DONE\nThe German ticket-sorting case study is published, going by your publish output, and the copy built on this Mac passes my checks in English and German. I couldn't open the live site, because my browser tool only loads local pages.\n\n**Live address (from the publish settings, not opened):** https://belim6.github.io/ne-one/case/german-ticket-triage/ (add `#de` for German)\n\n**Evidence for publishing**\n- **Your output:** 48 product tests ran, with 1 skipped and none failing. The showcase was then published as `de9633a`.\n- **Privacy check:** the publish script stops before uploading if this fails, so it passed.\n\n**What I checked in the local build (`dist/public`)**\n\n| Check | Result |\n|---|---|\n| Desktop, 1440px | English in light and German in dark: no clipping or overlap from the top to the dashboard pictures |\n| Phone, 390px | Both languages in light and dark: no sideways overflow from the top to the \"Where it still fails\" section |\n| Pictures | The diagrams and dashboard pictures load at desktop width, and the dashboard pictures follow the light or dark theme |\n| Procedure PDF | Present, opens, one page |\n| Private details | No `…` folder path and no `/Users/` path in the text files. The bare name \"DO.Inc\" still appears in 5 places in the wider showcase, which the privacy check allows |\n| Case study source tests | 6 of 6 pass: links, private details, one-page PDF, matching languages and reading length (333 English words, 305 German) |\n\nI didn't re-capture the lower part of the page (PDF button and test details) in this build. I read its code, and the PDF it links to is there.\n\n**Remaining points**\n- **Date on the public PDF:** it says \"24 December 2026\", which matches the project's file timestamps. This session's clock and the message times say 2025. I can't tell which is right, so I left it. If it is 2025, the PDF needs correcting and republishing.\n- **Dashboard wording:** the pictures say reports are assigned (\"mit Zuordnung zu einer Stelle\"), while the page says \"suggested\". Fixing that means changing the product label and retaking the pictures.\n\n**To finish:** open the live address, switch to Deutsch, and click the PDF button, checking its date as you go. No further Design work is planned unless that date is wrong.\n\nIMAGE_OUT: state/artifacts/screenshots/published-case-en-1440-light.png | Case study in English, desktop, light (local build)\nIMAGE_OUT: state/artifacts/screenshots/published-case-de-1440-dark.png | Case study in German, desktop, dark (local build)\nIMAGE_OUT: state/artifacts/screenshots/published-case-phone-light.png | English and German at phone width, light (local build)\nIMAGE_OUT: state/artifacts/screenshots/published-case-phone-dark.png | English and German at phone width, dark (local build)\nDOC_OUT: state/artifacts/proj-triage-design/case-study/assets/executive-procedure.pdf | One-page procedure: compliance and rollout\n\nLesson for PLAYBOOK.md: The screenshot tool drops the # part of file:// addresses, so a link meant to open another language captures the default one. Frame the page in a small local wrapper file, and check the visible language before reporting.",
+        "images": [
+          {
+            "id": "img-07e39325",
+            "name": "published-case-en-1440-light.png",
+            "relPath": "state/artifacts/screenshots/published-case-en-1440-light.png",
+            "url": "/api/media/state/artifacts/screenshots/published-case-en-1440-light.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 470041,
+            "caption": "Case study in English, desktop, light (local build)",
+            "kind": "output",
+            "stepLabel": "Publish the German ticket-sorting case study page",
+            "uploadedAt": "2026-12-25T11:49:08.041Z"
+          },
+          {
+            "id": "img-2fded668",
+            "name": "published-case-de-1440-dark.png",
+            "relPath": "state/artifacts/screenshots/published-case-de-1440-dark.png",
+            "url": "/api/media/state/artifacts/screenshots/published-case-de-1440-dark.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 509484,
+            "caption": "Case study in German, desktop, dark (local build)",
+            "kind": "output",
+            "stepLabel": "Publish the German ticket-sorting case study page",
+            "uploadedAt": "2026-12-25T11:49:08.042Z"
+          },
+          {
+            "id": "img-ccb06c34",
+            "name": "published-case-phone-light.png",
+            "relPath": "state/artifacts/screenshots/published-case-phone-light.png",
+            "url": "/api/media/state/artifacts/screenshots/published-case-phone-light.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 454662,
+            "caption": "English and German at phone width, light (local build)",
+            "kind": "output",
+            "stepLabel": "Publish the German ticket-sorting case study page",
+            "uploadedAt": "2026-12-25T11:49:08.042Z"
+          },
+          {
+            "id": "img-53601913",
+            "name": "published-case-phone-dark.png",
+            "relPath": "state/artifacts/screenshots/published-case-phone-dark.png",
+            "url": "/api/media/state/artifacts/screenshots/published-case-phone-dark.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 451584,
+            "caption": "English and German at phone width, dark (local build)",
+            "kind": "output",
+            "stepLabel": "Publish the German ticket-sorting case study page",
+            "uploadedAt": "2026-12-25T11:49:08.042Z"
+          },
+          {
+            "id": "doc-c6226c66",
+            "name": "executive-procedure.pdf",
+            "relPath": "state/artifacts/proj-triage-design/case-study/assets/executive-procedure.pdf",
+            "url": "/api/media/state/artifacts/proj-triage-design/case-study/assets/executive-procedure.pdf",
+            "mimeType": "application/pdf",
+            "mediaType": "pdf",
+            "bytes": 84568,
+            "caption": "One-page procedure: compliance and rollout",
+            "kind": "output",
+            "stepLabel": "Publish the German ticket-sorting case study page",
+            "uploadedAt": "2026-12-25T11:49:08.042Z"
+          }
+        ],
+        "tokens": 306726
       }
     ]
   },
   "memory": {
-    "playbookMd": "# Playbook — Design (≤ 150 lines)\n\nDistilled lessons only.\n\n- **2026-12-08 · Personal utility before advertising:** Home must serve Deniz directly (widgets, active projects, ideas, GO/STOP), not act like a marketing landing page.\n- **2026-12-08 · Kill self-narrating prose everywhere:** Quiet, plain labels beat clever headings.\n- **2026-12-08 · Plain-English Ledger titles:** Lead with what a human cares about (\".md file reader that is easy on the eyes\"), tuck technical verification inside a collapsible toggle.\n- **2026-12-08 · Never visualize agent work as dotted voids:** Show the Project Lead's concrete working loop steps + live per-agent status cards.\n- **2026-12-08 ·** Pick one name per feature and use it in the menu, page title, button and dialog. Worldview's \"Inquiries / Debate rooms / Start an inquiry\" split shows how fast names drift.\n- **2026-12-08 ·** Write each theme color once with light-dark() and a data-theme override, rather than keeping separate light and dark blocks that drift apart. Station and NE·ONE each kept a second full copy of their colors.\n- **2026-12-09 ·** The design branch cannot call the live Worldview API (no HTTP client, no living-worldview MCP) and compound cd … && npm is refused; use npm test --prefix \"<path>\", and plan data backfills as a direct file edit plus a rea\n- **2026-12-09 ·** Living Worldview's data file is written by other agents while you work; change records through the API after a restart, not by hand-editing data/worldview.json.\n- **2026-12-09 ·** When a change touches both the Worldview server and the MCP tool, the tool updates at once but the server waits for a restart; say in the report what breaks in between.\n- **2026-12-09 ·** In Living Worldview, any non-GET inquiry write also runs invalidateDependents, which marks linked inquiries' summaries stale, so a \"don't mark anything stale\" write must be excluded in server.mjs as well as skipping inva\n- **2026-12-09 ·** Run the Living Worldview suite twice before blaming your own change; tests/claim-checks.test.js fails intermittently on a missing temp folder.\n- **2026-12-09 ·** Living Worldview's npm test is intermittent in the tests that spawn a server and wait on a mock agent job; run it at least three times and report every run's count before writing \"all tests pass\".\n- **2026-12-09 ·** When a Worldview API call rejects a value the tool offers, check first whether the code on disk already accepts it; a fact stamped with a status the disk code refuses proves the running server is stale and needs a restar\n- **2026-12-09 ·** To tell whether the Worldview server has restarted without a write, load a GET route that only exists in the newer code (e.g. /api/checkups/due) through the screenshot tool and compare against the latest backup's server.\n- **2026-12-09 ·** The design branch cannot restart Worldview or write to it; the first \"quote-confirmed\" call is a safe test of whether the server restarted, because old code refuses it without writing, while \"checked\" must never be sent\n- **2026-12-09 ·** A link with #inquiry=ID&record=ID does not open the fact's side panel on Living Worldview's answer view, so screenshots of a single fact's status need another way in (clicking through or a different view).\n- **2026-12-09 ·** The screenshot tool cannot render narrower than 500px (Chrome's minimum window), so a \"390px\" capture is a cropped 500px layout; for a real narrow check, load the page in a 390px-wide iframe on a local HTML file inside N\n- **2026-12-09 ·** Experiment Station refuses to load inside any frame (frame-ancestors 'none' in server-app.ts), so the iframe workaround for narrow screenshots works for Worldview and NE·ONE but never for Station; check a lab's frame pol\n- **2026-12-09 ·** Before pitching a phone-width layout bug, re-shoot it in a 390px iframe and check the CSS for a deliberate sideways-scrolling row; the 500px-cropped capture invents overflow that a real phone does not have.\n- **2026-12-09 ·** Before accepting a Worldview write project on the design branch, check branchTools first; design has no living-worldview tool, so any step that calls verify_record must be assigned to Press or Lead.\n- **2026-12-09 ·** When scoping shows a project's real work is a write this branch has no tool for, stop and send it to the branch that has the tool at step 1; this project ran four steps and closed with 0 of 7 facts relabeled.\n- **2026-12-09 ·** Headless Chrome copies the Mac's light/dark setting, so a capture without darkMode can come out dark; the screenshot tool now pins light mode, and screenshots taken before 2026-12-09 may show the wrong theme.\n- **2026-12-09 ·** NE·ONE Home only overflows at phone width while projects are active (the This Week purpose list has no-wrap titles), so check a phone-width fix with at least one active project or the screenshot passes without proving an\n- **2026-12-10 ·** NE·ONE now follows the browser's dark setting unless a toggle choice is stored (localStorage key neone-theme), so the screenshot tool's darkMode gives real dark NE·ONE captures; check that the dark and light PNGs differ\n- **2026-12-10 ·** In NE·ONE the \"-ink\" colour tokens flip from deep to pale in dark mode, so any solid button filled with an ink token must take its lettering from a token that flips too (--on-solid), never a fixed #ffffff.\n- **2026-12-10 ·** NE·ONE views have no URLs, so capture any view, panel or dialog through [local workbench] (plus click= or show=); it is same-origin, read-only, and puts sever\n- **2026-12-10 ·** dark-audit.html opens Desk unless you pass views=home, so check that a 390px Home capture actually shows Home before you judge it.\n- **2026-12-10 ·** In a CSS grid, a single 1fr column still grows to fit its widest unbreakable content. When a phone-width page is wider than the screen, check single-column grids for minmax(0, 1fr) before chasing individual nowrap labels\n- **2026-12-10 ·** NE·ONE's npm test rewrites the live state files and restores them afterwards, so while the runner is busy it fails at random and can undo live writes; for a CSS-only change, skip the suite or run it only when the runner\n- **2026-12-10 ·** NE·ONE's npm test (tests/runner.test.mjs) saves and rewrites the live state files (projects, desk, plates, runs, weeks, design HANDOFF), so do not run it while a GO pass is running; it can fail test 10 intermittently and\n- **2026-12-10 ·** When Deniz approves a second Desk item while a project is mid-run (here the light-theme grey text), name in the next step's report who will do it and when; otherwise it is approved but silently left undone when the proje\n- **2026-12-10 ·** NE·ONE's tests now run on a temporary copy of state/ and memory/ (tests/temp-state.mjs, NEONE_DATA_DIR), so npm test is safe while the runner is live; any new test that starts the server or runner must import ./temp-state.mjs as its first line.\n- **2026-12-10 ·** When resuming a step that was cut off by the token cap, grep the target file for each claimed change and take one fresh capture before reporting, instead of redoing the work. The edits had all landed and only the report was lost.\n- **2026-12-14 ·** End every design test with a before-and-after slide deck: one slide per screen and width, today on the left, the change on the right, each with a one-sentence plain caption, and a last slide listing what was not checked.\n- **2026-12-14 ·** Before promising a shared colour sheet will restyle an app, count the colours written directly into its rules versus its named ones; if most are written directly, renaming does nothing and the app needs a cleanup pass first.\n- **2026-12-14 ·** The screenshot tool drops query strings from file:// URLs, so ?mode= variants of a local preview all capture the same page; make a tiny wrapper file per variant that frames page.html?mode=… instead.\n- **2026-12-14 ·** When writing an index of apps, take each port and data folder from the app's own code (the port fallback, the data-folder variable) rather than its README; READMEs keep old Desktop paths and say nothing about test commands that are only stubs.\n- **2026-12-15 ·** Re-measure a size target on today's data before judging it; a \"chars under N\" goal set when a journal was smaller can be missed only because the data grew, so report both the original scope's figure and the current one.\n- **2026-12-24 ·** The screenshot tool leaves blank space when a page is scrolled at 500px or wider. For lower sections on desktop, capture a tall window (up to 2400px) without scrolling; scrolled captures only work below 500px.\n- **2026-12-24 ·** When auditing public copy, compare each stated limit with the worst failure in the test report, not just the numbers. A correct count beside a softened description (\"unusual names\" when ordinary ones leaked) still understates the risk.\n",
-    "handoffMd": "# Handoff — design\n\n- **Last updated:** 2026-12-25\n- **Desk approval:** Publish the whole showcase, or hold the case study?\n- **Active project:** German Ticket-Triage: Executive Dashboard Polish & 90-Second Case Study\n- **Deniz's direction:** Publish the whole showcase once the product tests pass. You need to run both commands in the engineering handoff yourself, then paste the results here before clicking Approve.\n\n"
+    "playbookMd": "# Playbook — Design (≤ 150 lines)\n\nDistilled lessons only.\n\n- **2026-12-08 · Personal utility before advertising:** Home must serve Deniz directly (widgets, active projects, ideas, GO/STOP), not act like a marketing landing page.\n- **2026-12-08 · Kill self-narrating prose everywhere:** Quiet, plain labels beat clever headings.\n- **2026-12-08 · Plain-English Ledger titles:** Lead with what a human cares about (\".md file reader that is easy on the eyes\"), tuck technical verification inside a collapsible toggle.\n- **2026-12-08 · Never visualize agent work as dotted voids:** Show the Project Lead's concrete working loop steps + live per-agent status cards.\n- **2026-12-08 ·** Pick one name per feature and use it in the menu, page title, button and dialog. Worldview's \"Inquiries / Debate rooms / Start an inquiry\" split shows how fast names drift.\n- **2026-12-08 ·** Write each theme color once with light-dark() and a data-theme override, rather than keeping separate light and dark blocks that drift apart. Station and NE·ONE each kept a second full copy of their colors.\n- **2026-12-09 ·** The design branch cannot call the live Worldview API (no HTTP client, no living-worldview MCP) and compound cd … && npm is refused; use npm test --prefix \"<path>\", and plan data backfills as a direct file edit plus a rea\n- **2026-12-09 ·** Living Worldview's data file is written by other agents while you work; change records through the API after a restart, not by hand-editing data/worldview.json.\n- **2026-12-09 ·** When a change touches both the Worldview server and the MCP tool, the tool updates at once but the server waits for a restart; say in the report what breaks in between.\n- **2026-12-09 ·** In Living Worldview, any non-GET inquiry write also runs invalidateDependents, which marks linked inquiries' summaries stale, so a \"don't mark anything stale\" write must be excluded in server.mjs as well as skipping inva\n- **2026-12-09 ·** Run the Living Worldview suite twice before blaming your own change; tests/claim-checks.test.js fails intermittently on a missing temp folder.\n- **2026-12-09 ·** Living Worldview's npm test is intermittent in the tests that spawn a server and wait on a mock agent job; run it at least three times and report every run's count before writing \"all tests pass\".\n- **2026-12-09 ·** When a Worldview API call rejects a value the tool offers, check first whether the code on disk already accepts it; a fact stamped with a status the disk code refuses proves the running server is stale and needs a restar\n- **2026-12-09 ·** To tell whether the Worldview server has restarted without a write, load a GET route that only exists in the newer code (e.g. /api/checkups/due) through the screenshot tool and compare against the latest backup's server.\n- **2026-12-09 ·** The design branch cannot restart Worldview or write to it; the first \"quote-confirmed\" call is a safe test of whether the server restarted, because old code refuses it without writing, while \"checked\" must never be sent\n- **2026-12-09 ·** A link with #inquiry=ID&record=ID does not open the fact's side panel on Living Worldview's answer view, so screenshots of a single fact's status need another way in (clicking through or a different view).\n- **2026-12-09 ·** The screenshot tool cannot render narrower than 500px (Chrome's minimum window), so a \"390px\" capture is a cropped 500px layout; for a real narrow check, load the page in a 390px-wide iframe on a local HTML file inside N\n- **2026-12-09 ·** Experiment Station refuses to load inside any frame (frame-ancestors 'none' in server-app.ts), so the iframe workaround for narrow screenshots works for Worldview and NE·ONE but never for Station; check a lab's frame pol\n- **2026-12-09 ·** Before pitching a phone-width layout bug, re-shoot it in a 390px iframe and check the CSS for a deliberate sideways-scrolling row; the 500px-cropped capture invents overflow that a real phone does not have.\n- **2026-12-09 ·** Before accepting a Worldview write project on the design branch, check branchTools first; design has no living-worldview tool, so any step that calls verify_record must be assigned to Press or Lead.\n- **2026-12-09 ·** When scoping shows a project's real work is a write this branch has no tool for, stop and send it to the branch that has the tool at step 1; this project ran four steps and closed with 0 of 7 facts relabeled.\n- **2026-12-09 ·** Headless Chrome copies the Mac's light/dark setting, so a capture without darkMode can come out dark; the screenshot tool now pins light mode, and screenshots taken before 2026-12-09 may show the wrong theme.\n- **2026-12-09 ·** NE·ONE Home only overflows at phone width while projects are active (the This Week purpose list has no-wrap titles), so check a phone-width fix with at least one active project or the screenshot passes without proving an\n- **2026-12-10 ·** NE·ONE now follows the browser's dark setting unless a toggle choice is stored (localStorage key neone-theme), so the screenshot tool's darkMode gives real dark NE·ONE captures; check that the dark and light PNGs differ\n- **2026-12-10 ·** In NE·ONE the \"-ink\" colour tokens flip from deep to pale in dark mode, so any solid button filled with an ink token must take its lettering from a token that flips too (--on-solid), never a fixed #ffffff.\n- **2026-12-10 ·** NE·ONE views have no URLs, so capture any view, panel or dialog through [local workbench] (plus click= or show=); it is same-origin, read-only, and puts sever\n- **2026-12-10 ·** dark-audit.html opens Desk unless you pass views=home, so check that a 390px Home capture actually shows Home before you judge it.\n- **2026-12-10 ·** In a CSS grid, a single 1fr column still grows to fit its widest unbreakable content. When a phone-width page is wider than the screen, check single-column grids for minmax(0, 1fr) before chasing individual nowrap labels\n- **2026-12-10 ·** NE·ONE's npm test rewrites the live state files and restores them afterwards, so while the runner is busy it fails at random and can undo live writes; for a CSS-only change, skip the suite or run it only when the runner\n- **2026-12-10 ·** NE·ONE's npm test (tests/runner.test.mjs) saves and rewrites the live state files (projects, desk, plates, runs, weeks, design HANDOFF), so do not run it while a GO pass is running; it can fail test 10 intermittently and\n- **2026-12-10 ·** When Deniz approves a second Desk item while a project is mid-run (here the light-theme grey text), name in the next step's report who will do it and when; otherwise it is approved but silently left undone when the proje\n- **2026-12-10 ·** NE·ONE's tests now run on a temporary copy of state/ and memory/ (tests/temp-state.mjs, NEONE_DATA_DIR), so npm test is safe while the runner is live; any new test that starts the server or runner must import ./temp-state.mjs as its first line.\n- **2026-12-10 ·** When resuming a step that was cut off by the token cap, grep the target file for each claimed change and take one fresh capture before reporting, instead of redoing the work. The edits had all landed and only the report was lost.\n- **2026-12-14 ·** End every design test with a before-and-after slide deck: one slide per screen and width, today on the left, the change on the right, each with a one-sentence plain caption, and a last slide listing what was not checked.\n- **2026-12-14 ·** Before promising a shared colour sheet will restyle an app, count the colours written directly into its rules versus its named ones; if most are written directly, renaming does nothing and the app needs a cleanup pass first.\n- **2026-12-14 ·** The screenshot tool drops query strings from file:// URLs, so ?mode= variants of a local preview all capture the same page; make a tiny wrapper file per variant that frames page.html?mode=… instead.\n- **2026-12-14 ·** When writing an index of apps, take each port and data folder from the app's own code (the port fallback, the data-folder variable) rather than its README; READMEs keep old Desktop paths and say nothing about test commands that are only stubs.\n- **2026-12-15 ·** Re-measure a size target on today's data before judging it; a \"chars under N\" goal set when a journal was smaller can be missed only because the data grew, so report both the original scope's figure and the current one.\n- **2026-12-24 ·** The screenshot tool leaves blank space when a page is scrolled at 500px or wider. For lower sections on desktop, capture a tall window (up to 2400px) without scrolling; scrolled captures only work below 500px.\n- **2026-12-24 ·** When auditing public copy, compare each stated limit with the worst failure in the test report, not just the numbers. A correct count beside a softened description (\"unusual names\" when ordinary ones leaked) still understates the risk.\n- **2026-12-25 ·** The screenshot tool drops the # part of file:// addresses, so a link meant to open another language captures the default one. Frame the page in a small local wrapper file, and check the visible language before reporting.\n",
+    "handoffMd": "# Handoff — design\n\n- **Last updated:** 2026-12-25\n- **Last project:** German Ticket-Triage: Executive Dashboard Polish & 90-Second Case Study\n- **Step completed:** Publish the German ticket-sorting case study page\n- **Artifacts:** state/artifacts/proj-triage-design/\n- **Result:** The German ticket-sorting case study is published, going by your publish output, and the copy built on this Mac passes my checks in English and German. I couldn't open the live site, because my browser tool only loads local pages. Live…\n\n"
   },
   "models": {
     "defaultWorker": "claude-opus-5-6",

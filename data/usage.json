@@ -5072,6 +5072,122 @@
       "role": "Chief of Ops (Intake)",
       "effort": "medium",
       "cap": null
+    },
+    {
+      "at": "2026-12-25T11:46:59.943Z",
+      "projectId": "proj-triage-design",
+      "model": "gemini-4-neon-medium",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 22635,
+      "breakdown": {
+        "input": 20173,
+        "written": 0,
+        "read": 0,
+        "output": 2462
+      },
+      "weighted": 32483,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-25T11:46:37.966Z",
+      "role": "Project Lead",
+      "effort": "medium",
+      "cap": null
+    },
+    {
+      "at": "2026-12-25T11:49:08.052Z",
+      "projectId": "proj-triage-design",
+      "branch": "design",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 306726,
+      "breakdown": {
+        "input": 20,
+        "written": 51876,
+        "read": 248708,
+        "output": 6122
+      },
+      "weighted": 120346,
+      "partial": false,
+      "turns": 7,
+      "toolCounts": {
+        "Glob": 2,
+        "Read": 9,
+        "Grep": 9,
+        "Bash": 1,
+        "mcp__design-browser__capture_screenshot": 6,
+        "Write": 2
+      },
+      "startedAt": "2026-12-25T11:48:16.393Z",
+      "role": "Design Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Publish the German ticket-sorting case study page",
+      "permissionDenials": 1
+    },
+    {
+      "at": "2026-12-25T11:49:19.272Z",
+      "projectId": "proj-mxfvl0yw",
+      "branch": "lab",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "blocked",
+      "tokens": 501271,
+      "breakdown": {
+        "input": 12,
+        "written": 111616,
+        "read": 382006,
+        "output": 7637
+      },
+      "weighted": 215918,
+      "partial": false,
+      "turns": 6,
+      "toolCounts": {
+        "mcp__experiment-station__get_status": 1,
+        "Glob": 3,
+        "Read": 18,
+        "Grep": 11,
+        "mcp__station-batch__station_summary": 1
+      },
+      "startedAt": "2026-12-25T11:48:16.388Z",
+      "role": "Lab Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Give the go for the yes/no vs 1–5 judge test?",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-25T11:51:53.055Z",
+      "projectId": "proj-my2xajfz",
+      "branch": "press",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 1605618,
+      "breakdown": {
+        "input": 874597,
+        "written": 108380,
+        "read": 503604,
+        "output": 119037
+      },
+      "weighted": 1655617,
+      "partial": false,
+      "turns": 9,
+      "toolCounts": {
+        "Read": 5,
+        "mcp__living-worldview__get_profile_context": 1,
+        "WebSearch": 15,
+        "WebFetch": 51,
+        "Grep": 2
+      },
+      "startedAt": "2026-12-25T11:48:16.374Z",
+      "role": "Press Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Sweep vetted leads and scope 3–5 rumors",
+      "permissionDenials": 0
     }
   ]
 }
