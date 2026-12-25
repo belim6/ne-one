@@ -92,7 +92,7 @@ details ul { padding-left: 20px; font-size: 16px; }
 <nav class="neone-top-nav" aria-label="NE·ONE navigation">
   <a href="../../">← NE·ONE Showcase</a>
   <div class="neone-top-right">
-    <a class="neone-link-pill" href="https://github.com/belim6/german-ticket-triage" target="_blank" rel="noopener noreferrer" data-neone-en="Source Code (GitHub) ↗" data-neone-de="Quellcode (GitHub) ↗">Source Code (GitHub) ↗</a>
+    <a class="neone-link-pill" href="https://german-ticket-triage-deniz.fly.dev/" target="_blank" rel="noopener noreferrer" data-neone-en="Live Demo ↗" data-neone-de="Live-Demo ↗">Live Demo ↗</a><a class="neone-link-pill" href="https://github.com/belim6/german-ticket-triage" target="_blank" rel="noopener noreferrer" data-neone-en="Source Code (GitHub) ↗" data-neone-de="Quellcode (GitHub) ↗">Source Code (GitHub) ↗</a>
     <span class="neone-pill">VIEWING-ONLY CASE STUDY</span>
   </div>
 </nav>
@@ -159,7 +159,7 @@ details ul { padding-left: 20px; font-size: 16px; }
   <li>Hard reports: Opus got 32, 34 and 32 of 89 right in three runs; the nearby-reports method got 20.</li>
   <li>Speed: about 34 seconds per Opus call and 22 per Sonnet call, each covering 17 to 20 reports. Cost in money was not measured.</li>
   <li>The system gives each suggestion a certainty score. Below 0.65 a person takes over. That value is a starting point, not yet tested on real cases.</li>
-  <li>The service runs locally. It is not online, and its optional AI check has not run with a real model.</li>
+  <li>The deterministic service (personal-data masking, safety stops, category lookup, SQL audit log, and dashboard) is deployed live on <a href="https://german-ticket-triage-deniz.fly.dev/health" target="_blank" rel="noopener noreferrer">Fly.io</a> (Frankfurt, API-key protected); its optional AI check has not run with a real model.</li>
 </ul></details>
 </article>
 
@@ -221,7 +221,7 @@ details ul { padding-left: 20px; font-size: 16px; }
   <li>Schwierige Meldungen: Opus lag in drei Durchläufen bei 32, 34 und 32 von 89 richtig; die Methode mit Meldungen in der Nähe bei 20.</li>
   <li>Tempo: rund 34 Sekunden pro Opus-Aufruf und 22 pro Sonnet-Aufruf, jeweils für 17 bis 20 Meldungen. Kosten in Geld wurden nicht gemessen.</li>
   <li>Das System gibt jedem Vorschlag einen Sicherheitswert. Unter 0,65 übernimmt ein Mensch. Dieser Wert ist ein Startwert und noch nicht an echten Fällen geprüft.</li>
-  <li>Der Dienst läuft lokal. Er ist nicht online, und seine optionale KI-Prüfung lief noch nicht mit einem echten Modell.</li>
+  <li>Der deterministische Dienst (Schwärzung, Sicherheitsstopps, Kategorie-Nachschlagen, SQL-Protokoll und Übersicht) läuft live auf <a href="https://german-ticket-triage-deniz.fly.dev/health" target="_blank" rel="noopener noreferrer">Fly.io</a> (Frankfurt, per API-Schlüssel geschützt); seine optionale KI-Prüfung lief noch nicht mit einem echten Modell.</li>
 </ul></details>
 </article>
 </main>

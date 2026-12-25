@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T13:40:05.604Z",
+  "generatedAt": "2026-12-25T13:47:27.901Z",
   "snapshotSyncedAt": "2026-12-08T18:27:27.494Z",
   "publicMode": true,
   "overallSource": "live",
@@ -5812,7 +5812,7 @@
       },
       "status": "shipped",
       "publishToPublic": true,
-      "demoUrl": "",
+      "demoUrl": "https://german-ticket-triage-deniz.fly.dev/",
       "repoUrl": "https://github.com/belim6/german-ticket-triage",
       "sopPdfRelPath": "state/artifacts/proj-triage-design/case-study/assets/executive-procedure.pdf",
       "stack": [
@@ -25304,7 +25304,7 @@
           },
           "status": "shipped",
           "publishToPublic": true,
-          "demoUrl": "",
+          "demoUrl": "https://german-ticket-triage-deniz.fly.dev/",
           "repoUrl": "https://github.com/belim6/german-ticket-triage",
           "sopPdfRelPath": "state/artifacts/proj-triage-design/case-study/assets/executive-procedure.pdf",
           "stack": [
@@ -29359,7 +29359,7 @@
   },
   "staticShowcase": true,
   "showcase": {
-    "builtAt": "2026-12-25T13:40:05.648Z",
+    "builtAt": "2026-12-25T13:47:27.942Z",
     "lastActivityAt": "2026-12-25T11:51:53.055Z",
     "mode": "static-read-only",
     "replayCount": 4,
