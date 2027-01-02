@@ -1,0 +1,83 @@
+{
+  "project": {
+    "id": "proj-case-design-video-processor-benchmar",
+    "seriesRootId": "proj-vp-bench-c3",
+    "branch": "design",
+    "goalId": "visual-system",
+    "purpose": "Video Processor Harness Benchmark (C1+C3)",
+    "status": "active",
+    "cadence": "sprint",
+    "createdAt": "2027-01-02",
+    "updatedAt": "2027-01-02",
+    "title": "Video Processor Benchmark Run — C1+C3 Harness (a5bc07c) — Visual Case Study Polish",
+    "description": "Turn the finished reports and artifacts from \"Video Processor Benchmark Run — C1+C3 Harness (a5bc07c)\" (state/artifacts/proj-vp-bench-c3) into a cohesive, bilingual (EN/DE) visual Case Study presentation at /case/video-processor-benchmark-run-c1-c3-harness-a5bc.",
+    "summary": "Standalone Design + Critic polish pass for Case Study /case/video-processor-benchmark-run-c1-c3-harness-a5bc, grounded strictly in state/artifacts/proj-vp-bench-c3 outputs.",
+    "outcome": "Custom visual EN/DE Case Study HTML at state/artifacts/proj-case-design-video-processor-benchmar/case-study/index.html passing visual QA and Critic honesty audit.",
+    "constraint": "Read skills/program-page-generator/SKILL.md, skills/bilingual-case-study/SKILL.md, and skills/visual-qa-capture/SKILL.md. Zero fabricated numbers, zero raw .md links, zero private leaks.",
+    "dependsOn": [
+      "proj-vp-bench-c3"
+    ],
+    "linkedProjects": [
+      "proj-vp-bench-c3"
+    ],
+    "deliverables": [
+      {
+        "id": "del-video-processor-benchmar-case-design",
+        "title": {
+          "en": "Bilingual Visual Case Study (Video Processor Benchmark Run — C1+C3 Harness (a5bc07c))",
+          "de": "Zweisprachige visuelle Fallstudie (Video Processor Benchmark Run — C1+C3 Harness (a5bc07c))"
+        },
+        "cvClaim": {
+          "en": "Built a browser-verified bilingual EN/DE visual Case Study explaining the findings, code mechanisms, and evidence for Video Processor Benchmark Run — C1+C3 Harness (a5bc07c).",
+          "de": "Browser-geprüfte zweisprachige visuelle Fallstudie (EN/DE) zu Ergebnissen, Code-Mechanismen und Belegen für Video Processor Benchmark Run — C1+C3 Harness (a5bc07c) erstellt."
+        },
+        "status": "planned"
+      }
+    ],
+    "workingLoop": [
+      {
+        "id": "step-1",
+        "owner": "Design Worker",
+        "label": "Build visual EN/DE Case Study presentation from project reports",
+        "status": "running",
+        "note": "Read state/artifacts/proj-vp-bench-c3/ reports and author state/artifacts/proj-case-design-video-processor-benchmar/case-study/index.html.",
+        "brief": "Read skills/program-page-generator/SKILL.md, skills/bilingual-case-study/SKILL.md, and skills/visual-qa-capture/SKILL.md first. Inspect every report in state/artifacts/proj-vp-bench-c3/ (step-*.md, engineering-handoff.md, docs/*) and build a clean, non-AI-looking bilingual EN/DE HTML presentation at state/artifacts/proj-case-design-video-processor-benchmar/case-study/index.html (with SVG visuals/diagrams, mechanism cards explaining what was actually changed/subtracted and why, honest limits, and in-page report inspection — zero raw .md file links). Capture and inspect desktop (1440px) and mobile (390px) screenshots in both light and dark modes via Read."
+      },
+      {
+        "id": "step-2",
+        "owner": "Critic",
+        "label": "Audit Case Study honesty, EN/DE copy, visual QA & privacy firewall",
+        "status": "pending",
+        "note": "Verify every claim against upstream reports, inspect screenshots by eye, and confirm 0 leaks.",
+        "brief": "Audit state/artifacts/proj-case-design-video-processor-benchmar/case-study/index.html against state/artifacts/proj-vp-bench-c3/ reports following skills/program-page-generator/SKILL.md, skills/bilingual-case-study/SKILL.md, and skills/visual-qa-capture/SKILL.md. Verify every number/citation matches the source artifacts, inspect desktop/mobile screenshots in light and dark mode by eye, and confirm zero private paths, IDs, or leaks."
+      }
+    ],
+    "notes": [
+      "Queued from Project Drawer (\"Polish with Design\") for Case Study /case/video-processor-benchmark-run-c1-c3-harness-a5bc on 2027-01-02."
+    ]
+  },
+  "liveState": {
+    "state": "idle",
+    "paused": false,
+    "tokensUsed": 0,
+    "agents": [],
+    "activityLog": []
+  },
+  "projectTokensTotal": 0,
+  "thread": {
+    "projectId": "proj-case-design-video-processor-benchmar",
+    "messages": []
+  },
+  "memory": {
+    "playbookMd": "# Playbook — Design (≤ 35 lines · Archive: PLAYBOOK_ARCHIVE.md)\n\nReusable UI, design-system, and verification rules only. Keep one-off migration quirks in project reports.\n\n## Product & visual craft\n- **Personal utility & plain English first:** Home serves Deniz directly (no marketing filler); kill self-narrating prose, use one consistent name per feature across menus/titles/dialogs, and lead Ledger titles with human outcomes.\n- **Single-source tokens & dark-mode safety:** Define each theme color once (`light-dark()` + `data-theme` override), count hardcoded colors before promising a token swap, and pair inverted ink-filled buttons with an inverting text token (`--on-solid`), never hardcoded `#ffffff`.\n- **Responsive grids without phantom overflow:** Use `minmax(0, 1fr)` on single-column grids and verify narrow (`390px`) layouts with active data populated.\n- **Honest visual & copy audits:** Never visualize agent work as empty voids (show concrete steps and live status); compare public copy against the worst recorded failure in the test report, not just summary counts, and re-measure size targets on current live data.\n\n## Verification & safe engineering\n- **Check branch tools at step 1:** Verify `branchTools` before accepting work — if a project requires writes or MCP tools Design lacks (e.g. `living-worldview`), route it to the right branch immediately.\n- **Never hand-edit live concurrent data:** Modify running app data through its API after restart (not raw JSON files while other agents write); note explicitly what breaks between an MCP tool update and a server restart.\n- **Accurate screenshots & slide decks:** Headless Chrome cannot render narrower than `500px` directly (use a `390px` local iframe wrapper for Worldview/NE·ONE, though Station blocks framing via `frame-ancestors 'none'`); for tall desktop captures avoid scrolling (`<= 2400px` window) and wrap `file://` URLs when query/hash params matter. End visual design tests with a before/after slide deck listing what was not checked.\n- **Safe testing & clean resumes:** NE·ONE tests run on temp state (`tests/temp-state.mjs` / `NEONE_DATA_DIR`, safe while live; import it first in new tests). For intermittent suites in sibling apps, rerun and report exact counts. On token-cap resumes, grep for already-landed edits before redoing work, and assign explicit owners when a mid-run Desk approval lands.\n- **2026-12-27 ·** Before trusting an automated layout audit that reports zero faults, run it on the old version and on a page broken on purpose. If the old version also passes, claim better clarity, not fixed overflow.\n- **2026-12-30 ·** Page-level overflow checks miss faults inside dialogs and other scrolling containers. Measure each open container separately, and capture it to the end in the language with the longest words.\n- **2027-01-02 ·** Check banned visual patterns in the rendered page, including text inside charts, not only in the style files. Code can draw what no stylesheet mentions.\n- **2027-01-02 ·** Knowing who made an artwork is not permission to publish it. Record authorship, permission, credit wording and originality separately, and keep private people's names out of public pages and exported records until they agree.\n",
+    "handoffMd": "# Handoff — design\n\n- **Last updated:** 2027-01-02\n- **Desk approval:** May the pen drawings in the Claude look case study be shown publicly, and should the artist be named?\n- **Active project:** Art Direction QA, Blind Tell-Check & EN/DE Case Study\n- **Deniz's direction:** yes, she was even upset that her name wasn't in there\n\n"
+  },
+  "models": {
+    "defaultWorker": "claude-opus-5-6",
+    "projectLead": "gemini-4-neon-medium",
+    "chiefOfOps": "gemini-4-neon-medium",
+    "chiefEngineer": "claude-opus-5-6",
+    "critic": "claude-fable-5-2",
+    "largeScale": "claude-sonnet-5-5"
+  }
+}

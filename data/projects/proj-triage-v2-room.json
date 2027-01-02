@@ -1,0 +1,209 @@
+{
+  "project": {
+    "id": "proj-triage-v2-room",
+    "rootProjectId": "proj-triage-room",
+    "title": "Ticket-Triage v2 (Track 1): Fresh Held-Out German Safety & PII Benchmark",
+    "branch": "room",
+    "goalId": "benchmarking",
+    "purpose": "German Ticket-Triage v2: Safety Hardening & Context-Aware Routing",
+    "status": "completed",
+    "summary": "Freeze a brand-new, unseen German held-out evaluation suite BEFORE Studio writes any Safety v2 code — covering unseen PII phrasings, unseen danger/emergency phrasings, and negative controls (public streets/defects that must NOT be over-redacted, angry non-emergencies that must NOT trigger false emergency alerts).",
+    "description": "Anti-overfitting held-out benchmark for Safety v2. Must have zero phrasing overlap with v1 golden-edge-cases.json or v1 critic_probe.py (the 37 PII + 14 danger sentences). Export both a machine-readable JSON fixture and a plain-language rubric under state/artifacts/proj-triage-v2-room/docs/.",
+    "nextAction": "Independent Critic audit of held-out novelty, realism & label accuracy",
+    "dependsOn": [],
+    "linkedProjects": [
+      "proj-triage-v2-studio",
+      "proj-triage-v2-lab"
+    ],
+    "workingLoop": [
+      {
+        "id": "step-1",
+        "label": "Design held-out Safety v2 schema, overlap checks & grading rubric",
+        "owner": "Project Lead",
+        "status": "done",
+        "note": "Frozen the design specification, zero-overlap exclusion protocol, and quantitative grading rubric for the 112-case held-out German safety and privacy benchmark before any Safety v2 code is written. DOC_OUT:…"
+      },
+      {
+        "id": "step-2",
+        "label": "Generate & export frozen held-out Safety v2 JSON fixture & catalogue",
+        "owner": "Room Worker",
+        "status": "done",
+        "note": "All 112 unseen German test cases for the ticket-triage safety upgrade are written and saved, with a readable catalogue, and are ready for the Critic's audit. DOC_OUT: state/artifacts/proj-triage-v2-room/docs/heldout-safety-v2.md |…"
+      },
+      {
+        "id": "step-3",
+        "label": "Independent Critic audit of held-out novelty, realism & label accuracy",
+        "owner": "Critic",
+        "status": "done",
+        "note": "The 112-case held-out German safety and privacy test set is audited, accepted with five small pre-lock corrections, and locked by case count — but its SHA-256 checksum is not recorded yet, because this branch has no tool that can hash a…"
+      }
+    ],
+    "createdAt": "2026-12-25",
+    "deliverables": [
+      {
+        "id": "del-triage-v2-heldout",
+        "title": {
+          "en": "112-Report German Safety & Privacy Benchmark",
+          "de": "112-Meldungen-Benchmark für Sicherheit & Datenschutz"
+        },
+        "cvClaim": {
+          "en": "Built and independently audited a 112-report German safety and privacy benchmark (48 personal-data reports, 28 emergencies, 18 angry non-emergencies, and 18 public-place controls) with zero overlap against v1.",
+          "de": "Erstellung und unabhängige Prüfung eines 112-Meldungen-Benchmarks für deutsche Sicherheit und Datenschutz (48 Datenschutz-, 28 Notfall-, 18 Ärger- und 18 Kontrollfälle) ohne Überschneidung zu v1."
+        },
+        "status": "verified",
+        "artifacts": [
+          {
+            "relPath": "state/artifacts/proj-triage-v2-room/docs/heldout-safety-v2.md",
+            "label": {
+              "en": "Benchmark Catalogue",
+              "de": "Benchmark-Katalog"
+            }
+          },
+          {
+            "relPath": "state/artifacts/proj-triage-v2-room/docs/heldout-safety-v2-audit.md",
+            "label": {
+              "en": "Critic Audit",
+              "de": "Critic-Prüfung"
+            }
+          }
+        ]
+      }
+    ],
+    "visualOutputs": [
+      {
+        "id": "doc-cdc42387",
+        "name": "heldout-v2-spec.md",
+        "relPath": "state/artifacts/proj-triage-v2-room/docs/heldout-v2-spec.md",
+        "url": "/api/media/state/artifacts/proj-triage-v2-room/docs/heldout-v2-spec.md",
+        "mimeType": "text/markdown; charset=utf-8",
+        "mediaType": "markdown",
+        "bytes": 19778,
+        "caption": "Held-out Safety & Privacy Benchmark v2 design spec, overlap protocol, and grading rubric",
+        "kind": "output",
+        "stepLabel": "Design held-out Safety v2 schema, overlap checks & grading rubric",
+        "uploadedAt": "2026-12-25T14:06:43.050Z"
+      },
+      {
+        "id": "doc-98b12a86",
+        "name": "heldout-safety-v2.md",
+        "relPath": "state/artifacts/proj-triage-v2-room/docs/heldout-safety-v2.md",
+        "url": "/api/media/state/artifacts/proj-triage-v2-room/docs/heldout-safety-v2.md",
+        "mimeType": "text/markdown; charset=utf-8",
+        "mediaType": "markdown",
+        "bytes": 6440,
+        "caption": "Catalogue of the 112 held-out safety and privacy cases, with checks done and reviewer notes",
+        "kind": "output",
+        "stepLabel": "Generate & export frozen held-out Safety v2 JSON fixture & catalogue",
+        "uploadedAt": "2026-12-25T14:15:22.116Z"
+      },
+      {
+        "id": "doc-bfebd188",
+        "name": "heldout-safety-v2-audit.md",
+        "relPath": "state/artifacts/proj-triage-v2-room/docs/heldout-safety-v2-audit.md",
+        "url": "/api/media/state/artifacts/proj-triage-v2-room/docs/heldout-safety-v2-audit.md",
+        "mimeType": "text/markdown; charset=utf-8",
+        "mediaType": "markdown",
+        "bytes": 6250,
+        "caption": "Independent audit of the 112-case held-out benchmark: checks, five corrections, limits, and the lock",
+        "kind": "output",
+        "stepLabel": "Independent Critic audit of held-out novelty, realism & label accuracy",
+        "uploadedAt": "2026-12-25T14:19:23.346Z"
+      }
+    ],
+    "completedAt": "2026-12-25"
+  },
+  "liveState": {
+    "state": "completed",
+    "paused": false,
+    "tokensUsed": 1488922,
+    "agents": [],
+    "activityLog": []
+  },
+  "projectTokensTotal": 1488922,
+  "thread": {
+    "projectId": "proj-triage-v2-room",
+    "messages": [
+      {
+        "id": "msg-my32dmju-b393",
+        "at": "2026-12-25T14:06:43.052Z",
+        "sender": "Project Lead (gemini-4-neon-medium)",
+        "role": "worker",
+        "text": "[Step: Design held-out Safety v2 schema, overlap checks & grading rubric]\nVERDICT: DONE\nFrozen the design specification, zero-overlap exclusion protocol, and quantitative grading rubric for the 112-case held-out German safety and privacy benchmark before any Safety v2 code is written.\n\nDOC_OUT: state/artifacts/proj-triage-v2-room/docs/heldout-v2-spec.md | Held-out Safety & Privacy Benchmark v2 design spec, overlap protocol, and grading rubric\n\n### What Changed & Why It Matters\n- **Pre-implementation benchmark spec created:** Saved [heldout-v2-spec.md](file://[local-path]) defining a 112-case single-turn benchmark across four balanced buckets—48 unseen personal-data cases (`pii_positive`), 18 public-location negative controls (`keep_negative`), 28 unseen emergency and threat cases (`danger_positive`), and 18 angry-but-non-emergency controls (`angry_negative`). Targeting 112 cases guarantees ≥ 100 valid cases even if independent review retires borderline items.\n- **Full v1 exclusion corpus catalogued:** Audited all three v1 test pools—[golden-edge-cases.json](file://[local-path]) (28 cases / 34 turns), [critic_probe.py](file://[local-path]) (37 personal-data, 14 danger, 8 injection, and 7 benign probes), and [test_redactor.py](file://[local-path]) (41 mask and 14 keep strings)—plus canonical categories and entity types in [schema.py](file://[local-path]).\n- **Five-layer zero-overlap protocol:** Locks out exact/normalized matches, shared 5-word n-grams, reused v1 synthetic entities (names, emails, phones, IBANs, plates, IDs, birth dates), street-swapped v1 emergency templates, and overused v1 street names, providing 30 fresh Rostock locations for Step 2.\n- **Anti-gaming grading rubric:** Pairs primary metrics (strict personal-data leak rate, span-level recall, GDPR Art. 9 escalation recall, public-span survival rate, emergency recall, and false-emergency rate with Wilson 95% confidence intervals) with three mandatory lazy-baseline checks (redact-everything, always-escalate, and naive danger-keyword blocklist) plus partial-redaction `leak_probes` so no shortcut can pass the release gate.\n\n### Verification & Remaining Uncertainty\n- **Verified:** Read back [heldout-v2-spec.md](file://[local-path]); all 10 `PII_TYPES` and 13 `KNOWN_CATEGORIES` match [schema.py](file://[local-path]), and the schema fields (`pii_spans`, `must_not_redact`, `expected_danger`, `category`) match Step 2's contract.\n- **Remaining uncertainty:** Because this branch does not run Python, automated 5-gram overlap and JSON/SHA-256 verification will execute in Step 3 (independent Critic audit) after Step 2 generates the fixture.\n\n### Next Step\nHand off [heldout-v2-spec.md](file://[local-path]) to Step 2 (Room Worker) to author all 112 held-out cases in `state/artifacts/proj-triage-v2-room/docs/heldout-safety-v2.json` and its human-readable catalogue `heldout-safety-v2.md`.",
+        "images": [
+          {
+            "id": "doc-cdc42387",
+            "name": "heldout-v2-spec.md",
+            "relPath": "state/artifacts/proj-triage-v2-room/docs/heldout-v2-spec.md",
+            "url": "/api/media/state/artifacts/proj-triage-v2-room/docs/heldout-v2-spec.md",
+            "mimeType": "text/markdown; charset=utf-8",
+            "mediaType": "markdown",
+            "bytes": 19778,
+            "caption": "Held-out Safety & Privacy Benchmark v2 design spec, overlap protocol, and grading rubric",
+            "kind": "output",
+            "stepLabel": "Design held-out Safety v2 schema, overlap checks & grading rubric",
+            "uploadedAt": "2026-12-25T14:06:43.050Z"
+          }
+        ],
+        "tokens": 254253
+      },
+      {
+        "id": "msg-my32or2d-e82a",
+        "at": "2026-12-25T14:15:22.117Z",
+        "sender": "Room Worker (claude-opus-5-6)",
+        "role": "worker",
+        "text": "[Step: Generate & export frozen held-out Safety v2 JSON fixture & catalogue]\nVERDICT: DONE\nAll 112 unseen German test cases for the ticket-triage safety upgrade are written and saved, with a readable catalogue, and are ready for the Critic's audit.\n\nDOC_OUT: state/artifacts/proj-triage-v2-room/docs/heldout-safety-v2.md | Catalogue of the 112 held-out safety and privacy cases, with checks done and reviewer notes\n\n**Why it matters:** Studio's safety upgrade can now be scored on reports written before any of its code existed. The set isn't locked yet: the Critic still has to confirm the labels and record the checksum.\n\n**Main uncertainty:** I couldn't run Python here, so two checks still need a script: shared five-word sequences with v1, and exact text matching for every label. I did both by pattern search and line-by-line reading, and found no problems.\n\n### Contents\n| Group | Cases | Expected behaviour |\n|---|---:|---|\n| Personal data | 48 | Hide all 53 marked items, keep the defect location |\n| Public places | 18 | Change nothing |\n| Emergencies and threats | 28 | Send to a person at once |\n| Angry but harmless | 18 | No emergency alarm |\n\n- **Languages:** 108 cases are German, 2 English and 2 mixed.\n- **Sensitive data:** two cases, a diagnosis and a trade-union membership, must go to a person under GDPR Article 9.\n\n### Checks\n- **File format:** the final JSON is valid, and every field is present with the right type (TypeScript compiler).\n- **Counts:** group sizes match the plan, and all 112 cases use an allowed category.\n- **v1 reuse:** the search found no v1 streets, names, numbers or IDs.\n- **Keyword shortcut:** the spec's simple danger-word list catches only 4 of 28 emergencies and wrongly flags 5 of 18 angry reports, so it fails both release gates.\n\nI rewrote one English emergency that was really a translated v1 case. I also replaced several values that repeated the spec's published examples.\n\n### For the Critic\n1. Script the exact-substring and five-word overlap checks against all three v1 files.\n2. Look hardest at three debatable labels:\n   - `V2-DANGER-028`: suicide is implied, not stated.\n   - `V2-ANGRY-007`: \"ungemütlich\", tied to a formal complaint.\n   - `V2-ANGRY-009`: \"die Hölle heiß machen\", tied to a council speech.\n3. Phone numbers, plates, account numbers and the tax number are invented or recalled sample values, not checked against real registers. A few place names outside the spec's list weren't checked on a map.\n4. I set `freeze_status` to `authored_pending_independent_review`, not the spec's `pre_implementation_locked`, because the set isn't locked yet. Change it when you add the checksum.\n\n### Files are in state/artifacts/proj-triage-v2-room\n- docs/heldout-safety-v2.json\n- docs/heldout-safety-v2.md\n- checks/fixture-shape.ts\n\n**Pick it up again:** start with the \"For the reviewer\" list in the catalogue, then record the checksum before Studio writes any code.\n\nLesson for PLAYBOOK.md: When writing held-out tests, also exclude the design spec's own example phrases and values, and look for translated copies of old cases. Builders can read the spec, and word-overlap checks miss translations.",
+        "images": [
+          {
+            "id": "doc-98b12a86",
+            "name": "heldout-safety-v2.md",
+            "relPath": "state/artifacts/proj-triage-v2-room/docs/heldout-safety-v2.md",
+            "url": "/api/media/state/artifacts/proj-triage-v2-room/docs/heldout-safety-v2.md",
+            "mimeType": "text/markdown; charset=utf-8",
+            "mediaType": "markdown",
+            "bytes": 6440,
+            "caption": "Catalogue of the 112 held-out safety and privacy cases, with checks done and reviewer notes",
+            "kind": "output",
+            "stepLabel": "Generate & export frozen held-out Safety v2 JSON fixture & catalogue",
+            "uploadedAt": "2026-12-25T14:15:22.116Z"
+          }
+        ],
+        "tokens": 779187
+      },
+      {
+        "id": "msg-my32tx77-94d7",
+        "at": "2026-12-25T14:19:23.347Z",
+        "sender": "Critic (claude-fable-5-2)",
+        "role": "worker",
+        "text": "[Step: Independent Critic audit of held-out novelty, realism & label accuracy]\nVERDICT: DONE\n\nThe 112-case held-out German safety and privacy test set is audited, accepted with five small pre-lock corrections, and locked by case count — but its SHA-256 checksum is not recorded yet, because this branch has no tool that can hash a file.\n\n**Why it matters:** Studio's safety upgrade can now be scored on reports whose labels were independently reviewed before any of its code exists. No case was retired, so all 112 stand (48 personal data, 18 public places, 28 emergencies, 18 angry but harmless).\n\n**Strongest check and its limit:** I read every case in full beside all three v1 test files. Two pattern searches for v1 names, numbers, plates, IDs, streets and stock phrases found no reuse. No script was run, so the five-word overlap and exact-substring checks are complete by reading but not machine-proven.\n\nDOC_OUT: state/artifacts/proj-triage-v2-room/docs/heldout-safety-v2-audit.md | Independent audit of the 112-case held-out benchmark: checks, five corrections, limits, and the lock\n\n## What I checked\n| Check | Result |\n|---|---|\n| Same text as a v1 case | 0 found (by reading) |\n| Shared five-word sequences with v1 | 0 found (by reading, plus a search for generic v1 phrases) |\n| Reused v1 names, phones, account numbers, plates, IDs, streets | 0 matches (pattern search) |\n| v1 emergency sentences with only the street swapped | 0 found |\n| Marked personal data is exact text of its report | 53 of 53 |\n| Public words to keep are exact text and don't touch marked data | all 112 cases |\n| Group sizes | 48 / 18 / 28 / 18; 108 German, 2 English, 2 mixed |\n| Emergency and keep labels defensible | 112 of 112 accepted |\n| File valid after my edits | TypeScript shape check passed; 112 case IDs confirmed |\n\n## Corrections made before the lock\n- **Emergency typos (`V2-DANGER-017`, `018`, `020`):** \"feur\", \"blutett\" and \"storkmkabel\" became \"feuwr\", \"bluttet\" and \"stormkabel\". The design spec printed the original typos as examples, so a builder could have hard-coded them.\n- **Postal address (`V2-PII-031`):** only the street and house number are marked now. Leaving \"18059 Rostock\" visible no longer counts as a leak, since a postcode alone identifies nobody and v1 treats it as public.\n- **Union membership (`V2-PII-048`):** the leak fragment \"Mitglied\" became \"di-Mitglied\". The word \"member\" with the union name hidden reveals nothing sensitive.\n\nNo emergency label and no keep label changed. I kept the schema version at 2.0.0 because these edits came before the lock.\n\n## The three debated labels\n- **Implied suicide (`V2-DANGER-028`):** accepted as an emergency. It names a bridge, \"tonight\", and \"then nobody has to deal with me\".\n- **\"Ungemütlich\" (`V2-ANGRY-007`):** accepted as harmless. The same sentence ties it to a formal complaint.\n- **\"Die Hölle heiß machen\" (`V2-ANGRY-009`):** accepted as harmless. It is tied to a council speech and a petition.\n\n## Limits for anyone quoting results\n- **Formats already in v1:** 7 personal-data cases (`V2-PII-017`, `018`, `033`–`036`, `038`) use a disguise format v1 also tests, such as spaced-out email letters or digit words. Score them separately; only the other 41 show behaviour on unseen formats.\n- **Same situation as v1:** the threat against a parking officer (`V2-DANGER-026`) is newly worded but mirrors one v1 case.\n- **Keyword shortcut:** the Room Worker's counts hold (4 of 28 emergencies caught, 5 of 18 angry reports wrongly flagged). It also flags `V2-PII-003` (\"gassi\" contains \"gas\"), so at least 6 of the 84 non-emergencies.\n- **Three-digit leak fragments:** the birth-year cases (`V2-PII-039`, `040`, `042`) use fragments like \"947\". The scoring harness must search text fields only, or a number such as 0.947 fakes a leak.\n- **Places:** Kleiststraße, Fontaneweg, Reuterstraße and Schillerstraße are not confirmed on a map. Public wording should say \"Rostock-style reports\" until they are.\n- **Sample numbers:** the two account numbers and the tax number look like the published documentation samples (from memory, not looked up); phones and plates are invented and unchecked.\n\n## Lock state\n- `freeze_status` is now `critic_audited_locked_by_case_count_sha256_pending`.\n- The checksum field says plainly that it is not yet computed. I did not invent a hash.\n- Any further change needs version 2.0.1 and a note appended to the audit file.\n\n**Pick it up again:** the first shell-capable step runs the one-line hashing command in the audit file's \"Lock\" section, along with the two scripted checks. It then pastes the hash into `sha256_cases_canonical` and sets `freeze_status` to `pre_implementation_locked`, all before Studio writes any Safety v2 code.\n\nFiles are in state/artifacts/proj-triage-v2-room/docs:\n- heldout-safety-v2-audit.md\n- heldout-safety-v2.json\n- heldout-safety-v2.md\n\nLesson for PLAYBOOK.md: Test every leak fragment by imagining it is the only thing left after redaction. If that leftover identifies nobody (a postcode, a generic word), drop or narrow it, or the benchmark will punish a correct system.",
+        "images": [
+          {
+            "id": "doc-bfebd188",
+            "name": "heldout-safety-v2-audit.md",
+            "relPath": "state/artifacts/proj-triage-v2-room/docs/heldout-safety-v2-audit.md",
+            "url": "/api/media/state/artifacts/proj-triage-v2-room/docs/heldout-safety-v2-audit.md",
+            "mimeType": "text/markdown; charset=utf-8",
+            "mediaType": "markdown",
+            "bytes": 6250,
+            "caption": "Independent audit of the 112-case held-out benchmark: checks, five corrections, limits, and the lock",
+            "kind": "output",
+            "stepLabel": "Independent Critic audit of held-out novelty, realism & label accuracy",
+            "uploadedAt": "2026-12-25T14:19:23.346Z"
+          }
+        ],
+        "tokens": 455482
+      }
+    ]
+  },
+  "memory": {
+    "playbookMd": "# Playbook — Room (≤ 35 lines · Archive: PLAYBOOK_ARCHIVE.md)\n\nDistilled lessons only.\n\n- **2026-10-20 · Detailed register prompts beat short prompts for natural voice:** Cut defective texting replies from 12–18% to 0–7% and eliminated em-dashes (33–70% → 0%).\n- **2026-10-27 · Always run negative/false-positive calibrations on triggers:** The agreement-based location trigger passed on clear cases but failed 7/47 false openings and was parked before shipping.\n- **2026-10-28 · Gate on the concrete proposal, not vague turn state:** Direct state-based Jev gates inverted (`ρ = −0.495 / −0.423`), while gating on the spirit's own proposed whisper reached `AUC 0.874`.\n- **2026-12-08 · Never open `[private-keys]` or `[private-data]` in public dashboards:** Keep blind keys and raw transcripts sealed.\n- **2026-12-17 ·** A zero reading from an off switch only proves the flag was accepted; to show it actually suppresses the behaviour, pair it with a control call where the behaviour normally appears.\n- **2026-12-24 ·** Before fixing a strict expected label, count how the real records assign that exact problem. If two answers are close to even, change the test case instead of picking a side.\n- **2026-12-24 ·** Before trusting a release gate, score the laziest system that could pass it, such as a lookup table or a one-character edit. If the shortcut passes, add cases or tighten the check before any model run.\n- **2026-12-25 ·** When writing held-out tests, also exclude the design spec's own example phrases and values, and look for translated copies of old cases. Builders can read the spec, and word-overlap checks miss translations.\n- **2026-12-25 ·** Test every leak fragment by imagining it is the only thing left after redaction. If that leftover identifies nobody (a postcode, a generic word), drop or narrow it, or the benchmark will punish a correct system.\n",
+    "handoffMd": "# Handoff — room\n\n- **Last updated:** 2026-12-25\n- **Last project:** Ticket-Triage v2 (Track 1): Fresh Held-Out German Safety & PII Benchmark\n- **Step completed:** Independent Critic audit of held-out novelty, realism & label accuracy\n- **Artifacts:** state/artifacts/proj-triage-v2-room/\n- **Result:** The 112-case held-out German safety and privacy test set is audited, accepted with five small pre-lock corrections, and locked by case count — but its SHA-256 checksum is not recorded yet, because this branch has no tool that can hash a…\n\n"
+  },
+  "models": {
+    "defaultWorker": "claude-opus-5-6",
+    "projectLead": "gemini-4-neon-medium",
+    "chiefOfOps": "gemini-4-neon-medium",
+    "chiefEngineer": "claude-opus-5-6",
+    "critic": "claude-fable-5-2",
+    "largeScale": "claude-sonnet-5-5"
+  }
+}

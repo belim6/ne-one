@@ -1,0 +1,407 @@
+{
+  "project": {
+    "id": "proj-beyondtheclaud-studio",
+    "seriesRootId": "proj-beyondtheclaud-press",
+    "branch": "studio",
+    "title": "Three-Style Implementation for Cousin & What's Going On",
+    "purpose": "Beyond the Claude Look: Style Atlas + App Restyles",
+    "status": "completed",
+    "cadence": "sprint",
+    "createdAt": "2027-01-01",
+    "updatedAt": "2027-01-01",
+    "description": "Websites made by Claude are recognizable within seconds because they reuse the same few visual habits. We want to know what other styles exist and which ones we can use.\n\nPress researches distinct web design styles from real, live, human-designed sites and explains each in plain language for a non-designer. Design then applies selected styles to our existing apps.\n\nTo prove: a restyled app no longer gets identified as Claude-made at a glance.",
+    "outcome": "- \"Claude tells\" list: the recurring fonts, colors, layouts and phrasing to avoid\n- Style atlas: 12 distinct styles, each with its name, 3+ real examples with links, what defines it (type, color, layout, spacing, imagery), what it suits, and how to prompt for it\n- cousin and what's going on in the studio restyled in 3 clearly different styles, same content and features\n\nPress: Gather and explain. Prioritize variety over trendiness. Define every design term.\nDesign: Commit fully to each style. Don't blend them into a safe average.",
+    "constraint": "Real live sites only, every example linked. No AI-generated sites as references. No copying a single site's design. Restyles must not break functionality or readability. Ozan picks the 3 styles before Design starts.",
+    "audience": "Internal first, public once verified",
+    "dependsOn": [
+      "proj-beyondtheclaud-press"
+    ],
+    "deliverables": [
+      {
+        "id": "del-beyondtheclaud-studio-1",
+        "title": {
+          "en": "Three Distinct, Fully Functional Restyles for Cousin and What's Going On",
+          "de": "Drei eigenständige, voll funktionsfähige Neugestaltungen für Cousin und What's Going On"
+        },
+        "cvClaim": {
+          "en": "Re-architected the presentation layer of two existing web applications into three starkly different human-inspired design systems while preserving 100% feature parity and automated test coverage.",
+          "de": "Gestaltete die Oberfläche zweier bestehender Web-Anwendungen in drei klar unterschiedlichen, menschlich inspirierten Designsystemen neu — bei 100 % Funktionsgleichheit und automatisierter Testabdeckung."
+        },
+        "status": "verified"
+      }
+    ],
+    "workingLoop": [
+      {
+        "id": "step-1",
+        "owner": "Studio Worker",
+        "label": "Confirm Ozan's 3 Styles & Build Style Architecture",
+        "status": "done",
+        "note": "The last sample-data preview of What's Going On has shut down normally, so nothing from this step is still running. The result is unchanged: both apps can switch looks by web address, and the original look is kept for comparison. Japanese…",
+        "brief": "Read the upstream Press Style Atlas (`docs/claude-tells-and-style-atlas.md`) and verify Ozan's 3 chosen styles from the task context or Deniz's Desk. HARD GATE: if Ozan has not yet selected the 3 styles, stop immediately and raise a concise single-question Desk item listing the 12 styles so Ozan can pick 3 before any restyling code is written.\n\nOnce the 3 styles are confirmed, inspect `/home/neone/dev/cousin` and `/home/neone/dev/whats-going-on` (and their existing tests/specs). Design a clean, non-destructive multi-style architecture (e.g., dedicated CSS stylesheets/token layers plus a clean style switcher or URL parameter such as `?style=...` keeping the baseline accessible for before/after comparison) so all 3 styles share the exact same underlying content, routes, and features with zero regressions."
+      },
+      {
+        "id": "step-2",
+        "owner": "Studio Worker",
+        "label": "Implement 3 Committed Restyles & Automated Parity Tests",
+        "status": "done",
+        "note": "The What's Going On sample-data preview has now shut down normally too, so nothing from this step is still running. The result is unchanged: Japanese quiet and Old computer are finished in both Cousin and What's Going On, and the third…",
+        "brief": "Read skills/visual-qa-capture/SKILL.md. Implement all 3 of Ozan's selected styles in BOTH `/home/neone/dev/cousin` and `/home/neone/dev/whats-going-on`.\n\nRules:\n1. Commit fully to each style's typography, palette, layout rhythm, spacing, borders, and micro-copy tone from the Press Atlas — do NOT blend the 3 styles into a safe average, and do NOT copy any single reference site.\n2. Actively eliminate every item on Press's 'Claude Tells' checklist (no generic indigo gradients, no default pill-badge clutter, no boilerplate AI phrasing).\n3. Keep 100% of existing content and interactive features working in every style.\n4. Run existing tests and add/extend automated tests (`node --test` / `npm test`) verifying that both apps render cleanly and keep core interactions functional across all 3 styles.\n5. Capture desktop (1440px) and mobile (390px) screenshots of baseline + all 3 styles for both apps via `mcp__design-browser__*` so Design can inspect and audit them."
+      },
+      {
+        "id": "step-4",
+        "owner": "Studio Worker",
+        "label": "Fix Critic Findings (WGO Overlap & Third Style)",
+        "status": "done",
+        "brief": "Address both NO_GO findings from the Critic audit before re-auditing. Check memory/studio/APP_MAP.md first. (1) In Products/whats-going-on, fix the Old computer layout at 1440px where the summary paragraph covers the 'France' button in the cell's data table so it is clickable and unobscured; verify 131/131 passing tests identically across 3 consecutive runs, and confirm Products/cousin stays at 41/41 passing tests. (2) Build the third committed style in both Products/cousin and Products/whats-going-on (removing the 'Third style, not decided yet' / 'That style is not built yet' placeholders) using Deniz's confirmed choice (Hand-drawn with artwork or swapped to style 11 Public service); if that choice is still unresolved when starting, finish and verify the What's Going On fix and report blocked on the third-style decision. (3) Follow visual-qa-capture for updated 1440px and 390px comparison captures across baseline and all built styles, and ensure all temporary preview servers are shut down cleanly before finishing.",
+        "leadMessageId": "msg-myeau9w1-1232",
+        "note": "Both Critic findings are fixed, and the third style, Hand-drawn, now works in Cousin and What's Going On using your eight pen drawings. All tests pass: What's Going On 142 of 142 in three runs in a row, Cousin 47 of 47 in one run. The…"
+      },
+      {
+        "id": "step-3",
+        "owner": "Critic",
+        "label": "Audit Feature Parity, Originality & Code Cleanliness",
+        "status": "done",
+        "note": "The What's Going On sample-data preview (port 7520) has now shut down normally too, so nothing from this audit is still running. The result is unchanged: all three restyles (Japanese quiet, Old computer, Hand-drawn) pass in both apps.…",
+        "brief": "Audit Studio's restyle implementation across `/home/neone/dev/cousin` and `/home/neone/dev/whats-going-on`. Run the test suites (`npm test` / `node --test`) and inspect the rendered styles via `mcp__design-browser__*`.\n\nVerify:\n1. All automated tests pass with zero skipped assertions and zero broken interactive flows in any of the 3 styles.\n2. Each of the 3 styles is visibly unmistakable from the others and from the baseline, while remaining readable (contrast, text sizing, mobile layout).\n3. No style copies a specific reference site's layout/assets verbatim, and no 'Claude tells' leaked back in.\n4. Clean CSS/code separation makes it obvious which code mechanisms drive each visual transformation.",
+        "criticVerdict": "no_go"
+      }
+    ],
+    "notes": [
+      "Staged as part of Program \"Beyond the Claude Look: Style Atlas + App Restyles\" (beyond-the-claude-look-style-atlas-app-restyles) on 2027-01-01."
+    ],
+    "nextAction": "Audit Feature Parity, Originality & Code Cleanliness",
+    "visualOutputs": [
+      {
+        "id": "img-d2d4285e",
+        "name": "cousin-three-looks-1440.png",
+        "relPath": "state/artifacts/proj-beyondtheclaud-studio/visuals/cousin-three-looks-1440.png",
+        "url": "/api/media/state/artifacts/proj-beyondtheclaud-studio/visuals/cousin-three-looks-1440.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 587567,
+        "caption": "Cousin on a computer: original, Japanese quiet, Old computer",
+        "kind": "output",
+        "stepLabel": "Implement 3 Committed Restyles & Automated Parity Tests",
+        "uploadedAt": "2027-01-02T00:39:58.211Z"
+      },
+      {
+        "id": "img-4fc26f26",
+        "name": "wgo-three-looks-1440.png",
+        "relPath": "state/artifacts/proj-beyondtheclaud-studio/visuals/wgo-three-looks-1440.png",
+        "url": "/api/media/state/artifacts/proj-beyondtheclaud-studio/visuals/wgo-three-looks-1440.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 1093266,
+        "caption": "What's Going On on a computer: original, Japanese quiet, Old computer",
+        "kind": "output",
+        "stepLabel": "Implement 3 Committed Restyles & Automated Parity Tests",
+        "uploadedAt": "2027-01-02T00:39:58.211Z"
+      },
+      {
+        "id": "img-d45cd0af",
+        "name": "cousin-three-looks-390.png",
+        "relPath": "state/artifacts/proj-beyondtheclaud-studio/visuals/cousin-three-looks-390.png",
+        "url": "/api/media/state/artifacts/proj-beyondtheclaud-studio/visuals/cousin-three-looks-390.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 361096,
+        "caption": "Cousin at phone width: original, Japanese quiet, Old computer",
+        "kind": "output",
+        "stepLabel": "Implement 3 Committed Restyles & Automated Parity Tests",
+        "uploadedAt": "2027-01-02T00:39:58.211Z"
+      },
+      {
+        "id": "img-09a1ae6f",
+        "name": "wgo-three-looks-390.png",
+        "relPath": "state/artifacts/proj-beyondtheclaud-studio/visuals/wgo-three-looks-390.png",
+        "url": "/api/media/state/artifacts/proj-beyondtheclaud-studio/visuals/wgo-three-looks-390.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 569341,
+        "caption": "What's Going On at phone width: original, Japanese quiet, Old computer",
+        "kind": "output",
+        "stepLabel": "Implement 3 Committed Restyles & Automated Parity Tests",
+        "uploadedAt": "2027-01-02T00:39:58.212Z"
+      },
+      {
+        "id": "img-e0aa7b39",
+        "name": "cousin-four-looks-1440.png",
+        "relPath": "state/artifacts/proj-beyondtheclaud-studio/visuals/cousin-four-looks-1440.png",
+        "url": "/api/media/state/artifacts/proj-beyondtheclaud-studio/visuals/cousin-four-looks-1440.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 1657525,
+        "caption": "Cousin on a computer: original, Japanese quiet, Old computer, Hand-drawn",
+        "kind": "output",
+        "stepLabel": "Fix Critic Findings (WGO Overlap & Third Style)",
+        "uploadedAt": "2027-01-02T11:07:17.170Z"
+      },
+      {
+        "id": "img-fe654cb7",
+        "name": "wgo-four-looks-1440.png",
+        "relPath": "state/artifacts/proj-beyondtheclaud-studio/visuals/wgo-four-looks-1440.png",
+        "url": "/api/media/state/artifacts/proj-beyondtheclaud-studio/visuals/wgo-four-looks-1440.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 3038240,
+        "caption": "What's Going On on a computer: original, Japanese quiet, Old computer, Hand-drawn",
+        "kind": "output",
+        "stepLabel": "Fix Critic Findings (WGO Overlap & Third Style)",
+        "uploadedAt": "2027-01-02T11:07:17.171Z"
+      },
+      {
+        "id": "img-08cad3cf",
+        "name": "cousin-four-looks-390.png",
+        "relPath": "state/artifacts/proj-beyondtheclaud-studio/visuals/cousin-four-looks-390.png",
+        "url": "/api/media/state/artifacts/proj-beyondtheclaud-studio/visuals/cousin-four-looks-390.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 1152319,
+        "caption": "Cousin at phone width: original, Japanese quiet, Old computer, Hand-drawn",
+        "kind": "output",
+        "stepLabel": "Fix Critic Findings (WGO Overlap & Third Style)",
+        "uploadedAt": "2027-01-02T11:07:17.171Z"
+      },
+      {
+        "id": "img-6e8a01b5",
+        "name": "wgo-four-looks-390.png",
+        "relPath": "state/artifacts/proj-beyondtheclaud-studio/visuals/wgo-four-looks-390.png",
+        "url": "/api/media/state/artifacts/proj-beyondtheclaud-studio/visuals/wgo-four-looks-390.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 1647742,
+        "caption": "What's Going On at phone width: original, Japanese quiet, Old computer, Hand-drawn",
+        "kind": "output",
+        "stepLabel": "Fix Critic Findings (WGO Overlap & Third Style)",
+        "uploadedAt": "2027-01-02T11:07:17.171Z"
+      }
+    ],
+    "lastLeadEdit": {
+      "messageId": "msg-myeau9w1-1232",
+      "additions": [
+        {
+          "id": "step-4",
+          "owner": "Studio Worker",
+          "label": "Fix Critic Findings (WGO Overlap & Third Style)",
+          "status": "queued",
+          "brief": "Address both NO_GO findings from the Critic audit before re-auditing. Check memory/studio/APP_MAP.md first. (1) In Products/whats-going-on, fix the Old computer layout at 1440px where the summary paragraph covers the 'France' button in the cell's data table so it is clickable and unobscured; verify 131/131 passing tests identically across 3 consecutive runs, and confirm Products/cousin stays at 41/41 passing tests. (2) Build the third committed style in both Products/cousin and Products/whats-going-on (removing the 'Third style, not decided yet' / 'That style is not built yet' placeholders) using Deniz's confirmed choice (Hand-drawn with artwork or swapped to style 11 Public service); if that choice is still unresolved when starting, finish and verify the What's Going On fix and report blocked on the third-style decision. (3) Follow visual-qa-capture for updated 1440px and 390px comparison captures across baseline and all built styles, and ensure all temporary preview servers are shut down cleanly before finishing.",
+          "leadMessageId": "msg-myeau9w1-1232"
+        }
+      ],
+      "stepIds": [
+        "step-4"
+      ],
+      "changes": [
+        "Inserted step-4 before step-3 · Studio Worker · Fix Critic Findings (WGO Overlap & Third Style)"
+      ]
+    },
+    "completedAt": "2027-01-02",
+    "skillsExtractedAt": "2027-01-02T11:56:24.681Z"
+  },
+  "liveState": {
+    "state": "completed",
+    "paused": false,
+    "tokensUsed": 19464682,
+    "agents": [],
+    "activityLog": []
+  },
+  "projectTokensTotal": 19464682,
+  "thread": {
+    "projectId": "proj-beyondtheclaud-studio",
+    "messages": [
+      {
+        "id": "msg-mydkx7cm-ca8c",
+        "at": "2027-01-01T22:43:31.318Z",
+        "sender": "Studio Worker (claude-opus-5-6)",
+        "role": "worker",
+        "text": "[Step: Confirm Ozan's 3 Styles & Build Style Architecture]\nVERDICT: NEEDS_INPUT\n\nOzan has not picked the 3 styles yet, so I stopped before writing any restyling code. Neither Cousin nor What's Going On was changed. The pick sets the look of all six restyled versions (3 styles on 2 apps).\n\n**Evidence**\n- **Desk:** \"Choose 3 of 12 web styles for restyling Cousin and What's Going On\" (`desk-mydkwm8b-0117`) is still `open`, with no decision recorded.\n- **Press conversation:** the last message is the Critic's approval of the style atlas, which ends by asking Ozan for three numbers. No reply follows it.\n- **Style atlas:** the \"My 3 styles are\" reply line is still blank. Dense data, Public service and Old computer are only the atlas's suggestion, so I did not treat them as a choice.\n\n**The question for Ozan: which 3 of these 12 styles should we build?**\n\n\"Risk\" is the atlas's judgment of how likely the result is to still look Claude-made.\n\n| # | Style | What it feels like | Risk |\n|---|---|---|---|\n| 1 | Swiss grid | Order, big plain letters, strict alignment | Medium |\n| 2 | Bare utility | No decoration at all | Low |\n| 3 | Print-shop zine | Visible ink, dots and few colors | High |\n| 4 | Museum catalog | One object, carefully labeled | High |\n| 5 | Japanese quiet | One thing, surrounded by space; needs excellent photographs | Medium |\n| 6 | Old computer | Blocky letters, windows, starry backgrounds | Medium |\n| 7 | Poster lettering | The words are the picture | Medium |\n| 8 | Paper and stationery | Feels like something on a desk; needs real photographs | High |\n| 9 | Dense data | As much as possible on one screen | Low |\n| 10 | Hand-drawn | A person's pen is visible; someone must draw | Low |\n| 11 | Public service | Anyone can use it, first time | Low |\n| 12 | Instrument panel | Built like a machine | Medium |\n\n**Recommendation:** 9 Dense data, 11 Public service and 6 Old computer. They look clearly different, none is high risk, and none needs photographs or drawings. Dense data and Old computer suit What's Going On best, and Public service suits Cousin.\n\n**Reply to copy:** My 3 styles are: number __, number __ and number __. Anything to avoid: __\n\n**Not done yet**\n- I listed both apps' files but did not read their code or run their tests, so there is no baseline result.\n- The style architecture is not designed. It comes after the pick.\n- No mandatory skill applied, because there was no interface work to check.\n\nThe Desk item below repeats the open Press one because this step requires an item that lists all 12 styles. One answer settles both, and the other can be closed.\n\n**To pick this up again:** once the three numbers are in, re-run this step. It starts by reading both apps and running their existing tests, then sets up the switchable styles with the current look kept for comparison.\n\nDESK_PITCH: [taste] Ozan: which 3 of 12 web styles should Cousin and What's Going On be restyled in? | No restyling starts until 3 are picked, and each goes on both apps: 1 Swiss grid, 2 Bare utility, 3 Print-shop zine, 4 Museum catalog, 5 Japanese quiet, 6 Old computer, 7 Poster lettering, 8 Paper and stationery, 9 Dense data, 10 Hand-drawn, 11 Public service, 12 Instrument panel | Pick 9, 11 and 6: clearly different, none high risk, no photographs or drawings needed; this also answers the open Press item",
+        "tokens": 177330
+      },
+      {
+        "id": "msg-mydnyfv5-0072",
+        "at": "2027-01-02T00:08:27.857Z",
+        "sender": "Studio Worker (claude-opus-5-6)",
+        "role": "worker",
+        "text": "[Step: Confirm Ozan's 3 Styles & Build Style Architecture]\nVERDICT: DONE\n\nThe last sample-data preview of What's Going On has shut down normally, so nothing from this step is still running. The result is unchanged: both apps can switch looks by web address, and the original look is kept for comparison. Japanese quiet and Old computer are still drafts, and the third style is not built.\n\nThe final test runs stand at 33/33 for Cousin and 123/123 for What's Going On.\n\nStep 2 still needs the two fonts and the two bowl photographs before either draft can be finished. The full report above has the details and the list of what was not checked.",
+        "tokens": 3562152
+      },
+      {
+        "id": "msg-mydp2yh2-4f61",
+        "at": "2027-01-02T00:39:58.214Z",
+        "sender": "Studio Worker (claude-opus-5-6)",
+        "role": "worker",
+        "text": "[Step: Implement 3 Committed Restyles & Automated Parity Tests]\nVERDICT: DONE\n\nThe What's Going On sample-data preview has now shut down normally too, so nothing from this step is still running. The result is unchanged: Japanese quiet and Old computer are finished in both Cousin and What's Going On, and the third style is not built.\n\n- **Tests:** the final runs stand at 41 of 41 for Cousin and 131 of 131 for What's Going On.\n- **Still open:** your Desk question about who draws for Hand-drawn. Replying \"swap to 11\" (Public service) would let the third style start without drawings.\n- **Next step:** the Critic can begin the audit from the four comparison sheets. My full report above lists the known limits and what was not checked.\n\nIMAGE_OUT: state/artifacts/proj-beyondtheclaud-studio/visuals/cousin-three-looks-1440.png | Cousin on a computer: original, Japanese quiet, Old computer\nIMAGE_OUT: state/artifacts/proj-beyondtheclaud-studio/visuals/wgo-three-looks-1440.png | What's Going On on a computer: original, Japanese quiet, Old computer\nIMAGE_OUT: state/artifacts/proj-beyondtheclaud-studio/visuals/cousin-three-looks-390.png | Cousin at phone width: original, Japanese quiet, Old computer\nIMAGE_OUT: state/artifacts/proj-beyondtheclaud-studio/visuals/wgo-three-looks-390.png | What's Going On at phone width: original, Japanese quiet, Old computer",
+        "images": [
+          {
+            "id": "img-d2d4285e",
+            "name": "cousin-three-looks-1440.png",
+            "relPath": "state/artifacts/proj-beyondtheclaud-studio/visuals/cousin-three-looks-1440.png",
+            "url": "/api/media/state/artifacts/proj-beyondtheclaud-studio/visuals/cousin-three-looks-1440.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 587567,
+            "caption": "Cousin on a computer: original, Japanese quiet, Old computer",
+            "kind": "output",
+            "stepLabel": "Implement 3 Committed Restyles & Automated Parity Tests",
+            "uploadedAt": "2027-01-02T00:39:58.211Z"
+          },
+          {
+            "id": "img-4fc26f26",
+            "name": "wgo-three-looks-1440.png",
+            "relPath": "state/artifacts/proj-beyondtheclaud-studio/visuals/wgo-three-looks-1440.png",
+            "url": "/api/media/state/artifacts/proj-beyondtheclaud-studio/visuals/wgo-three-looks-1440.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 1093266,
+            "caption": "What's Going On on a computer: original, Japanese quiet, Old computer",
+            "kind": "output",
+            "stepLabel": "Implement 3 Committed Restyles & Automated Parity Tests",
+            "uploadedAt": "2027-01-02T00:39:58.211Z"
+          },
+          {
+            "id": "img-d45cd0af",
+            "name": "cousin-three-looks-390.png",
+            "relPath": "state/artifacts/proj-beyondtheclaud-studio/visuals/cousin-three-looks-390.png",
+            "url": "/api/media/state/artifacts/proj-beyondtheclaud-studio/visuals/cousin-three-looks-390.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 361096,
+            "caption": "Cousin at phone width: original, Japanese quiet, Old computer",
+            "kind": "output",
+            "stepLabel": "Implement 3 Committed Restyles & Automated Parity Tests",
+            "uploadedAt": "2027-01-02T00:39:58.211Z"
+          },
+          {
+            "id": "img-09a1ae6f",
+            "name": "wgo-three-looks-390.png",
+            "relPath": "state/artifacts/proj-beyondtheclaud-studio/visuals/wgo-three-looks-390.png",
+            "url": "/api/media/state/artifacts/proj-beyondtheclaud-studio/visuals/wgo-three-looks-390.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 569341,
+            "caption": "What's Going On at phone width: original, Japanese quiet, Old computer",
+            "kind": "output",
+            "stepLabel": "Implement 3 Committed Restyles & Automated Parity Tests",
+            "uploadedAt": "2027-01-02T00:39:58.212Z"
+          }
+        ],
+        "tokens": 8836950
+      },
+      {
+        "id": "msg-mydplrpk-69f6",
+        "at": "2027-01-02T00:54:35.912Z",
+        "sender": "Critic (claude-fable-5-2)",
+        "role": "worker",
+        "text": "[Step: Audit Feature Parity, Originality & Code Cleanliness]\nVERDICT: NO_GO\n\nBoth sample-data preview servers I started for the captures (Cousin on port 4294, What's Going On on port 7520) have now shut down normally, so nothing from this audit is still running. My earlier wording said they had already stopped; that was written before the confirmation arrived, and it is confirmed only now.\n\nThe verdict and findings are unchanged:\n\n- **Third style:** not built. Both apps list it as \"Third style, not decided yet\", and opening it returns \"That style is not built yet\".\n- **What's Going On tests:** 129 of 131 pass, 2 fail, 0 skipped, identically in 3 of 3 runs. In the Old computer look at 1440px, the \"France\" button in the cell's data table is covered by the summary paragraph and cannot be pressed.\n- **Cousin tests:** 41 of 41 pass, 0 skipped.\n- **The two built looks:** Japanese quiet and Old computer are clearly distinct from each other and from the original, readable at 1440px and 390px, and free of the listed Claude habits.\n\n**To pick this up:** fix the covered button, get What's Going On to 131 of 131 on repeated runs, build the third style, then re-run this audit. The full details and the captures are in my previous report.",
+        "tokens": 617005
+      },
+      {
+        "id": "msg-myeau9w1-1232",
+        "at": "2027-01-02T10:49:04.657Z",
+        "sender": "Deniz",
+        "role": "Founder",
+        "text": "can you add a step to address critics findings? use move_before so that it runs before the critic step (add this to the playbook as well for future runs)"
+      },
+      {
+        "id": "msg-myeausbx-eb7b",
+        "at": "2027-01-02T10:49:28.557Z",
+        "sender": "Project Lead (gemini-4-neon-medium)",
+        "role": "lead",
+        "text": "Saved to the working loop\nInserted step-4 before step-3 · Studio Worker · Fix Critic Findings (WGO Overlap & Third Style)\n\nLead notes\nNote on loop ordering: `insert_before` is required to place a new remediation step ahead of the blocked Critic audit (`step-3`), because `move_before` only reorders an existing pending step.\n\n**Remaining blocker to clear:** The worker can fix the Old computer layout overlap in What's Going On (getting tests from 129/131 to 131/131 across 3 runs) right away, but the Critic's second blocker—the unbuilt third style—still depends on your decision on Hand-drawn artwork versus swapping to style 11 (Public service). Reply with \"swap to 11\" (or who is supplying the drawings) so both blockers can close before the re-audit.\n\nI cannot edit `PLAYBOOK.md` directly from this turn; here is the distilled rule to record:\n\nLesson for PLAYBOOK.md: When a Critic audit blocks with NO_GO, place a worker remediation step directly ahead of the blocked Critic step using insert_before (or move_before if already pending) so fixes and repeat test runs complete before re-auditing.",
+        "stepIds": [
+          "step-4"
+        ],
+        "tokens": 21002
+      },
+      {
+        "id": "msg-myeawsws-0865",
+        "at": "2027-01-02T10:51:02.620Z",
+        "sender": "Deniz",
+        "role": "Founder",
+        "text": "Approved Desk item: Critic NO-GO: Three-Style Implementation for Cousin & What's Going On\n\nRecommendation accepted: Inspect the Critic NO-GO report in the project drawer; fix the defects before re-running."
+      },
+      {
+        "id": "msg-myebhovp-a7ee",
+        "at": "2027-01-02T11:07:17.173Z",
+        "sender": "Studio Worker (claude-opus-5-6)",
+        "role": "worker",
+        "text": "[Step: Fix Critic Findings (WGO Overlap & Third Style)]\nVERDICT: DONE\n\nBoth Critic findings are fixed, and the third style, Hand-drawn, now works in Cousin and What's Going On using your eight pen drawings. All tests pass: What's Going On 142 of 142 in three runs in a row, Cousin 47 of 47 in one run. The main open question is still whether people stop recognizing the apps as Claude-made, which only the glance test can answer.\n\n**Third style: already decided**\n- This step's notes called your choice unresolved, but that was out of date. On 2 January you answered the Desk question with \"all there\" and attached the drawings, so I built Hand-drawn and did not swap to Public service.\n- The \"not decided yet\" placeholder is gone from both apps. Open the new look with `/?style=drawn`.\n\n| App | Where the drawings went |\n|---|---|\n| Cousin | Upside-down person on the opening screen, bottle beside Inbox, banana beside a sentence, moon on Gaps |\n| What's Going On | Sun beside the map, glasses, bird and fairy in the menu, with the bird and fairy also large on Feed and Canvas |\n\n**The covered \"France\" button**\n- **Cause:** it was a timing fault, not an Old computer layout fault. The country table scrolled to your own country a moment after it appeared, so \"France\" could slide away just as someone pressed it.\n- **Evidence:** the old code passed 131 of 131 when I first ran it today. I then wrote a test that presses at the earliest moment. It failed in all three existing looks, including the original, with the same paragraph on top that the Critic saw.\n- **Fix:** the table now scrolls as it is drawn (`app/web/app.js`). The new test passes in all four looks.\n\n**Tests**\n\n| App | Before | Now | Added |\n|---|---|---|---|\n| What's Going On | 131 | 142 | 6 for Hand-drawn, 5 for the button |\n| Cousin | 41 | 47 | 6 for Hand-drawn |\n\nThe first three full What's Going On runs with Hand-drawn failed (140 of 142): a long web address made the Sources screen 31 pixels too wide. I fixed that before the three clean runs.\n\n**Also fixed:** in What's Going On, bars showed through the fixed heading of the country table. The repair covers all three restyles. The original look still has this fault, because it is kept as the \"before\" version.\n\n**Known limits**\n- **Drawings:** nothing was redrawn. The banana lost some of its faintest shading along with the notebook lines, and the person looks slightly rough at full size. The original phone photo would probably be sharper.\n- **Fonts:** the captures were made on Linux, so plain text may look slightly different on your Mac.\n- **Not checked:** Safari, Firefox, a real phone and widths between 390 and 1440 pixels. The restyles are light only, and I did not capture the originals in dark mode.\n- **Restart needed:** if either app is already running, restart it to see Hand-drawn. I did not touch the live servers.\n- **Before publishing:** please confirm who made the drawings and that none was copied from an existing picture.\n\nBoth preview addresses (ports 4294 and 7520) are closed, and no preview server or test browser is still running. I applied the visual-qa-capture skill, with true 390-pixel captures.\n\n**To pick this up again:** the Critic can re-run the audit from the four sheets below. Running `tools/capture-looks.test.mjs`, then `tools/make-sheets.py`, in the project's artifacts folder remakes them; `tools/capture.json` sets which apps are captured and currently lists only What's Going On.\n\nIMAGE_OUT: state/artifacts/proj-beyondtheclaud-studio/visuals/cousin-four-looks-1440.png | Cousin on a computer: original, Japanese quiet, Old computer, Hand-drawn\nIMAGE_OUT: state/artifacts/proj-beyondtheclaud-studio/visuals/wgo-four-looks-1440.png | What's Going On on a computer: original, Japanese quiet, Old computer, Hand-drawn\nIMAGE_OUT: state/artifacts/proj-beyondtheclaud-studio/visuals/cousin-four-looks-390.png | Cousin at phone width: original, Japanese quiet, Old computer, Hand-drawn\nIMAGE_OUT: state/artifacts/proj-beyondtheclaud-studio/visuals/wgo-four-looks-390.png | What's Going On at phone width: original, Japanese quiet, Old computer, Hand-drawn\n\nLesson for PLAYBOOK.md: When a reported test failure passes on your machine, don't count the green run as a fix. Write a test that forces the suspected timing, see it fail on the old code, then fix the cause and check every variant that shares that code.",
+        "images": [
+          {
+            "id": "img-e0aa7b39",
+            "name": "cousin-four-looks-1440.png",
+            "relPath": "state/artifacts/proj-beyondtheclaud-studio/visuals/cousin-four-looks-1440.png",
+            "url": "/api/media/state/artifacts/proj-beyondtheclaud-studio/visuals/cousin-four-looks-1440.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 1657525,
+            "caption": "Cousin on a computer: original, Japanese quiet, Old computer, Hand-drawn",
+            "kind": "output",
+            "stepLabel": "Fix Critic Findings (WGO Overlap & Third Style)",
+            "uploadedAt": "2027-01-02T11:07:17.170Z"
+          },
+          {
+            "id": "img-fe654cb7",
+            "name": "wgo-four-looks-1440.png",
+            "relPath": "state/artifacts/proj-beyondtheclaud-studio/visuals/wgo-four-looks-1440.png",
+            "url": "/api/media/state/artifacts/proj-beyondtheclaud-studio/visuals/wgo-four-looks-1440.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 3038240,
+            "caption": "What's Going On on a computer: original, Japanese quiet, Old computer, Hand-drawn",
+            "kind": "output",
+            "stepLabel": "Fix Critic Findings (WGO Overlap & Third Style)",
+            "uploadedAt": "2027-01-02T11:07:17.171Z"
+          },
+          {
+            "id": "img-08cad3cf",
+            "name": "cousin-four-looks-390.png",
+            "relPath": "state/artifacts/proj-beyondtheclaud-studio/visuals/cousin-four-looks-390.png",
+            "url": "/api/media/state/artifacts/proj-beyondtheclaud-studio/visuals/cousin-four-looks-390.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 1152319,
+            "caption": "Cousin at phone width: original, Japanese quiet, Old computer, Hand-drawn",
+            "kind": "output",
+            "stepLabel": "Fix Critic Findings (WGO Overlap & Third Style)",
+            "uploadedAt": "2027-01-02T11:07:17.171Z"
+          },
+          {
+            "id": "img-6e8a01b5",
+            "name": "wgo-four-looks-390.png",
+            "relPath": "state/artifacts/proj-beyondtheclaud-studio/visuals/wgo-four-looks-390.png",
+            "url": "/api/media/state/artifacts/proj-beyondtheclaud-studio/visuals/wgo-four-looks-390.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 1647742,
+            "caption": "What's Going On at phone width: original, Japanese quiet, Old computer, Hand-drawn",
+            "kind": "output",
+            "stepLabel": "Fix Critic Findings (WGO Overlap & Third Style)",
+            "uploadedAt": "2027-01-02T11:07:17.171Z"
+          }
+        ],
+        "tokens": 4005335
+      },
+      {
+        "id": "msg-myebxf1x-d613",
+        "at": "2027-01-02T11:19:30.934Z",
+        "sender": "Critic (claude-fable-5-2)",
+        "role": "worker",
+        "text": "[Step: Audit Feature Parity, Originality & Code Cleanliness]\nVERDICT: DONE\n\nThe What's Going On sample-data preview (port 7520) has now shut down normally too, so nothing from this audit is still running.\n\nThe result is unchanged: all three restyles (Japanese quiet, Old computer, Hand-drawn) pass in both apps. Cousin passes 47 of 47 tests and What's Going On 142 of 142 twice in a row, with nothing skipped. The main open gap is still that Cousin was checked only with made-up sentences and a stand-in model, not real model output.\n\nTo pick this up again: fix the phone map in What's Going On so the chosen column scrolls into view, then open Cousin with real saved sentences in each look before the glance test.",
+        "tokens": 2244908
+      }
+    ]
+  },
+  "memory": {
+    "playbookMd": "# Playbook — Studio (≤ 35 lines · Archive: PLAYBOOK_ARCHIVE.md)\n\nDistilled lessons only.\n\n- **2026-11-23 · Never keep SQLite databases or active caches under iCloud Desktop:** macOS storage optimization evicts idle files and stalls local servers. Put runtime data in `Application Support/[product]` or `[local-path]`.\n- **2026-11-25 · Strip `ANTHROPIC_API_KEY` for subscription CLI calls:** Pass minimal env (`PATH`, `HOME`, `USER`, `LOGNAME`, `TMPDIR`, `LANG`) and `--setting-sources \"\" --strict-mcp-config --no-session-persistence` so `claude -p` stays lean and on Max subscription.\n- **2026-12-08 · Always enforce `[hidden] { display: none !important; }` in CSS:** Flex/grid layouts override UA `[hidden]` otherwise.\n- **2026-12-08 · Filter public data before building feeds or stats:** Running public redaction after wire generation leaks phantom items.\n- **2026-12-14 · Read `memory/studio/APP_MAP.md` first & use real live paths:** Check `memory/studio/APP_MAP.md` for the specific app before scanning files. Live `Living Worldview` is `Living Worldview/` (not `living-worldview`); live `Room` is `Room/` (never touch `[private-data]` or `[private-keys]`); `Middle` is always hands-off.\n- **2026-12-25 ·** Whoever studies a benchmark's failures must not write the design spec for the fix: cue words and typos leak into the rules. Give builders only category counts, report the first score, and re-score with any hinted words switched off.\n- **2026-12-25 ·** A perfect over-masking score proves nothing if the design notes quoted the benchmark's harmless controls. The checker must write fresh everyday sentences, including ordinary words that double as first names, and score them once.\n- **2026-12-27 ·** A check that compares output with the tool's own extracted input proves nothing was lost afterwards, not that the input was read correctly. Score the reading step separately against the original source.\n- **2026-12-27 ·** When a new layout is compared with a baseline, also give the baseline the same source material and the same length. Otherwise a gain from better input looks like a gain from the layout.\n- **2026-12-27 ·** When a page folds detail behind a \"main point\" label, score that label on unseen material first. If it is wrong more often than right, the first view hides the real point, even though nothing was deleted.\n- **2027-01-01 ·** When swapping in a faster model for one stage, compare its raw output with the slower model's on the same input, then trace the differences into the final result. A later stage can hide errors on easy material that will show on harder material.\n- **2027-01-02 ·** When a reported test failure passes on your machine, don't count the green run as a fix. Write a test that forces the suspected timing, see it fail on the old code, then fix the cause and check every variant that shares that code.\n",
+    "handoffMd": "# Handoff — studio\n\n- **Last updated:** 2027-01-02\n- **Last project:** Three-Style Implementation for Cousin & What's Going On\n- **Step completed:** Audit Feature Parity, Originality & Code Cleanliness\n- **Artifacts:** state/artifacts/proj-beyondtheclaud-studio/\n- **Result:** The What's Going On sample-data preview (port 7520) has now shut down normally too, so nothing from this audit is still running. The result is unchanged: all three restyles (Japanese quiet, Old computer, Hand-drawn) pass in both apps.…\n\n"
+  },
+  "models": {
+    "defaultWorker": "claude-opus-5-6",
+    "projectLead": "gemini-4-neon-medium",
+    "chiefOfOps": "gemini-4-neon-medium",
+    "chiefEngineer": "claude-opus-5-6",
+    "critic": "claude-fable-5-2",
+    "largeScale": "claude-sonnet-5-5"
+  }
+}

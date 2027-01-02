@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Video Processor Benchmark Run — C1+C3 Harness (a5bc07c) — Case Study · Deniz Yüksel</title>
+  <meta name="description" content="# Frozen Benchmark Spec — Video Processor v1 (Raw Video Only)
+
+Extract information from videos and reconstruct it in alternative representational formats that minimize the time and cognitive effort required to consume it.
+
+The objective is not to summarize the information, but to optimize its representation while preserving its semantic substance.
+
+- Extract information from both visual and auditory sources from **raw video files only** (`.mp4` input — **no pre-supplied `.vtt` or `.srt` caption">
+  <meta property="og:title" content="Video Processor Benchmark Run — C1+C3 Harness (a5bc07c)">
+  <meta property="og:description" content="# Frozen Benchmark Spec — Video Processor v1 (Raw Video Only)
+
+Extract information from videos and reconstruct it in alternative representational formats that minimize the time and cognitive effort required to consume it.
+
+The objective is not to summarize the information, but to optimize its representation while preserving its semantic substance.
+
+- Extract information from both visual and auditory sources from **raw video files only** (`.mp4` input — **no pre-supplied `.vtt` or `.srt` caption">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://belim6.github.io/ne-one/case/video-processor-benchmark-run-c1-c3-harness-a5bc/">
+  <style>
+    :root {
+      --bg: #F5F2EB; --surface: #FDFCF9; --ink: #151412; --ink-2: #4A4742; --ink-3: #706B63;
+      --hairline: rgba(21,20,18,0.11); --hairline-strong: rgba(21,20,18,0.22);
+      --go-bg: #E6F4EC; --go-ink: #176147; --go-border: rgba(23,97,71,0.28);
+      --info-bg: #E9F0FA; --info-ink: #1D4B88; --info-border: rgba(29,75,136,0.28);
+      --warn-bg: #FDF1E2; --warn-ink: #9A5510; --warn-border: rgba(154,85,16,0.3);
+      --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    html[data-theme="dark"] {
+      --bg: #121210; --surface: #1A1917; --ink: #F2EFE9; --ink-2: #C4BFB5; --ink-3: #8F897E;
+      --hairline: rgba(242,239,233,0.11); --hairline-strong: rgba(242,239,233,0.22);
+      --go-bg: rgba(45,168,118,0.16); --go-ink: #72DFB1; --go-border: rgba(114,223,177,0.3);
+      --info-bg: rgba(96,158,242,0.16); --info-ink: #8CC0FF; --info-border: rgba(140,192,255,0.3);
+      --warn-bg: rgba(235,164,66,0.16); --warn-ink: #F3BD6B; --warn-border: rgba(243,189,107,0.32);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+      line-height: 1.55; -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 20; backdrop-filter: blur(10px);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .topbar-inner {
+      max-width: 980px; margin: 0 auto; padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand-back {
+      color: var(--ink); text-decoration: none; font-weight: 600; font-size: 13.5px;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .brand-back:hover { text-decoration: underline; }
+    .top-controls { display: flex; align-items: center; gap: 8px; }
+    .seg-toggle {
+      display: inline-flex; border: 1px solid var(--hairline-strong); border-radius: 7px; overflow: hidden;
+      background: var(--surface);
+    }
+    .seg-toggle button {
+      border: 0; background: transparent; color: var(--ink-2); padding: 4px 10px;
+      font: 600 11.5px/1.3 var(--mono); cursor: pointer;
+    }
+    .seg-toggle button.active { background: var(--ink); color: var(--bg); }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 7px;
+      border: 1px solid var(--hairline-strong); background: var(--surface); color: var(--ink);
+      font-size: 12.5px; font-weight: 500; text-decoration: none; cursor: pointer; max-width: 100%; text-align: left;
+    }
+    .btn:hover { border-color: var(--ink); }
+    .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .btn.primary:hover { opacity: 0.9; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+    .eyebrow {
+      font: 600 11px/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--ink-3); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .chip {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 99px;
+      font: 600 11px/1.3 var(--mono); border: 1px solid var(--hairline-strong);
+      background: var(--surface); color: var(--ink-2);
+    }
+    .chip.go { background: var(--go-bg); color: var(--go-ink); border-color: var(--go-border); }
+    .chip.info { background: var(--info-bg); color: var(--info-ink); border-color: var(--info-border); }
+    .chip.warn { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-border); }
+    h1 {
+      font-family: var(--serif); font-size: clamp(30px, 4.4vw, 44px); line-height: 1.12;
+      margin: 12px 0 14px; font-weight: 600; letter-spacing: -0.015em;
+    }
+    .thesis { font-size: 17px; line-height: 1.55; color: var(--ink-2); max-width: 78ch; margin: 0 0 18px; }
+    .cta-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 24px; }
+    .stack-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
+    .metrics-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0;
+      margin: 22px 0 28px; border-top: 1px solid var(--hairline-strong); border-bottom: 1px solid var(--hairline-strong);
+    }
+    .metric-tile {
+      padding: 14px 18px 14px 0; border-bottom: 1px solid var(--hairline);
+      display: flex; align-items: baseline; gap: 14px;
+    }
+    .metric-tile:nth-child(2n) { padding-left: 18px; padding-right: 0; border-left: 1px solid var(--hairline); }
+    .metric-tile:nth-last-child(-n+2) { border-bottom: 0; }
+    .metric-val { font: 600 22px/1.15 var(--serif); font-variant-numeric: tabular-nums; white-space: nowrap; flex: none; min-width: 132px; color: var(--ink); }
+    .metric-label { min-width: 0; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
+    @media (max-width: 680px) {
+      .metrics-grid { grid-template-columns: 1fr; }
+      .metric-tile:nth-child(2n) { padding-left: 0; border-left: 0; }
+      .metric-tile:nth-last-child(-n+2) { border-bottom: 1px solid var(--hairline); }
+      .metric-tile:last-child { border-bottom: 0; }
+    }
+    .section {
+      margin-top: 28px; padding: 20px 22px; border-radius: 12px;
+      border: 1px solid var(--hairline); background: var(--surface);
+    }
+    .section h2 {
+      font-family: var(--serif); font-size: 22px; margin: 0 0 6px; font-weight: 600;
+    }
+    .section-sub { font-size: 13.5px; color: var(--ink-3); margin: 0 0 16px; }
+    .arch-flow {
+      display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap;
+    }
+    .arch-node {
+      flex: 1 1 140px; padding: 12px; border-radius: 9px;
+      border: 1px solid var(--hairline-strong); background: var(--bg);
+    }
+    .arch-node-title { font: 600 12.5px/1.3 var(--mono); color: var(--ink); margin-bottom: 4px; }
+    .arch-node-sub { font-size: 12px; color: var(--ink-2); }
+    .arch-arrow {
+      display: flex; align-items: center; justify-content: center;
+      font: 600 16px/1 var(--mono); color: var(--ink-3);
+    }
+    .deliverable-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px;
+    }
+    .del-card {
+      padding: 15px 16px; border-radius: 10px; border: 1px solid var(--hairline);
+      background: var(--bg); display: flex; flex-direction: column; gap: 8px;
+    }
+    .del-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .del-title { font-weight: 600; font-size: 15px; color: var(--ink); margin: 0; }
+    .del-claim { font-size: 13.5px; color: var(--ink-2); margin: 0; line-height: 1.5; }
+    .del-assets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+    .visual-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 14px; }
+    .visual-card { border: 1px solid var(--hairline); border-radius: 9px; overflow: hidden; background: var(--bg); }
+    .visual-card img { width: 100%; height: auto; display: block; }
+    .visual-cap { padding: 8px 10px; font-size: 12px; color: var(--ink-2); border-top: 1px solid var(--hairline); }
+    .viz-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .viz-group { padding: 14px 16px; border-radius: 10px; border: 1px solid var(--hairline); background: var(--bg); }
+    .viz-group h3 { font-size: 14.5px; margin: 0 0 12px; font-weight: 600; color: var(--ink); }
+    .viz-bar { margin-bottom: 11px; }
+    .viz-bar:last-child { margin-bottom: 0; }
+    .viz-bar-meta { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; margin-bottom: 4px; color: var(--ink-2); }
+    .viz-bar-meta strong { font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+    .viz-track { height: 9px; border-radius: 5px; background: color-mix(in srgb, var(--ink) 9%, transparent); overflow: hidden; }
+    .viz-fill { height: 100%; border-radius: 5px; background: var(--info-ink); }
+    .viz-bar.tone-go .viz-fill { background: var(--go-ink); }
+    .viz-bar.tone-warn .viz-fill { background: var(--warn-ink); }
+    .viz-bar.tone-muted .viz-fill { background: var(--ink-3); opacity: 0.72; }
+    .viz-note { font-size: 12.5px; color: var(--ink-3); margin: 12px 0 0; }
+    .viz-svg-wrap { border: 1px solid var(--hairline); border-radius: 10px; background: var(--bg); padding: 10px; overflow: hidden; }
+    .viz-svg { width: 100%; height: auto; display: block; }
+    .svg-grid { stroke: var(--hairline); stroke-width: 1; }
+    .svg-tick { fill: var(--ink-3); font: 500 11px var(--mono); }
+    .svg-axis { fill: var(--ink-2); font: 600 12px var(--sans); }
+    .svg-target-zone { fill: var(--go-bg); opacity: 0.55; }
+    .svg-target-line { stroke: var(--go-ink); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .svg-target-lbl { fill: var(--go-ink); font: 600 11px var(--mono); }
+    .svg-curve { stroke: var(--info-ink); stroke-width: 2.5; }
+    .svg-dot { fill: var(--info-ink); stroke: var(--bg); stroke-width: 2; }
+    .svg-dot-warn { fill: var(--warn-ink); stroke: var(--bg); stroke-width: 2; }
+    .svg-pt { fill: var(--ink-2); font: 600 10.5px var(--mono); }
+    .svg-pt-warn { fill: var(--warn-ink); font: 700 11.5px var(--mono); }
+    .doc-table-wrap { overflow-x: auto; margin: 10px 0; }
+    .doc-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .doc-table th, .doc-table td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-top: 1px solid var(--hairline); }
+    .doc-table th { color: var(--ink-3); font-weight: 600; border-top: 0; font-size: 12.5px; }
+    .doc-table .chip { white-space: nowrap; }
+    .mech-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .mech-card { padding: 16px 18px; border-radius: 10px; border: 1px solid var(--hairline); background: var(--bg); display: flex; flex-direction: column; gap: 10px; }
+    .mech-head { display: flex; flex-direction: column; gap: 3px; border-bottom: 1px solid var(--hairline); padding-bottom: 9px; }
+    .mech-head h3 { font-size: 15.5px; line-height: 1.3; margin: 0; font-weight: 600; color: var(--ink); }
+    .mech-meta { font-size: 11.5px; color: var(--ink-3); }
+    .mech-steps { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+    .mech-steps li { margin-bottom: 6px; }
+    .mech-steps li:last-child { margin-bottom: 0; }
+    .mech-box { margin-top: auto; padding: 10px 12px; border-radius: 8px; border-left: 3px solid var(--info-ink); background: var(--surface); font-size: 12.5px; line-height: 1.48; color: var(--ink-2); }
+    .mech-box.warn { margin-top: 0; border-left-color: var(--warn-ink); }
+    .mech-box p { margin: 3px 0 0; }
+    .mech-box-lbl { font: 600 10.5px/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-3); }
+    .doc-pre { background: var(--bg); border: 1px solid var(--hairline); border-radius: 8px; padding: 12px; overflow-x: auto; font: 12px/1.45 var(--mono); }
+    .doc-modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(10,10,9,0.68); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 18px; }
+    .doc-modal-backdrop.open { display: flex; }
+    .doc-modal { width: min(880px, 100%); max-height: 88vh; display: flex; flex-direction: column; border-radius: 14px; border: 1px solid var(--hairline-strong); background: var(--surface); color: var(--ink); overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
+    .doc-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--hairline); }
+    .doc-modal-body { padding: 20px 24px 28px; overflow-y: auto; font-size: 14.5px; line-height: 1.6; overflow-wrap: anywhere; }
+    .doc-modal-body h2, .doc-modal-body h3, .doc-modal-body h4 { font-family: var(--serif); margin: 18px 0 8px; }
+    .doc-modal-body code { font-family: var(--mono); font-size: 0.9em; padding: 1px 4px; border-radius: 4px; background: var(--bg); }
+    .slide-nav { display: none; position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 40; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--hairline-strong); background: color-mix(in srgb, var(--surface) 95%, transparent); backdrop-filter: blur(8px); box-shadow: 0 10px 30px rgba(0,0,0,0.18); white-space: nowrap; max-width: calc(100vw - 24px); }
+    .slide-nav .btn { white-space: nowrap; flex-shrink: 0; }
+    .slide-nav .mono { white-space: nowrap; flex-shrink: 0; }
+    html[data-mode="slides"] .slide-nav { display: inline-flex; }
+    html[data-mode="slides"] .wrap { min-height: calc(100vh - 64px); display: flex; flex-direction: column; justify-content: flex-start; padding-top: 24px; padding-bottom: 108px; }
+    html[data-mode="slides"] .slide-frame { display: none; margin-top: 0; }
+    html[data-mode="slides"] .slide-frame.active-slide { display: block; animation: slideIn 180ms ease-out; }
+    html[data-mode="slides"] footer, html[data-mode="slides"] .local-cv-box { display: none; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .limits-list { margin: 8px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 14px; }
+    .limits-list li { margin-bottom: 6px; }
+    .local-cv-box {
+      margin-top: 28px; padding: 18px 20px; border-radius: 12px;
+      border: 1px dashed var(--info-border); background: color-mix(in srgb, var(--info-bg) 35%, var(--surface));
+      overflow-wrap: anywhere;
+    }
+    .local-cv-box code { overflow-wrap: anywhere; word-break: break-word; }
+    .local-cv-item {
+      padding: 10px 12px; border-radius: 8px; border: 1px solid var(--hairline);
+      background: var(--surface); margin-top: 8px; display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; flex-wrap: wrap;
+    }
+    .req-pill {
+      display: inline-flex; padding: 1px 6px; border-radius: 4px; font: 600 10.5px/1.3 var(--mono);
+      background: var(--info-bg); color: var(--info-ink); border: 1px solid var(--info-border); margin-right: 4px;
+    }
+    .mono { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); overflow-wrap: anywhere; }
+    footer {
+      margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--hairline);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      font-size: 12.5px; color: var(--ink-3);
+    }
+    @media (max-width: 640px) {
+      .wrap { padding: 20px 14px 56px; }
+      .arch-arrow { display: none; }
+      .section { padding: 15px; }
+      .viz-groups, .mech-grid, .deliverable-grid, .visual-grid { grid-template-columns: minmax(0, 1fr); }
+      .viz-svg-wrap { padding: 6px; }
+      .doc-table thead { display: none; }
+      .doc-table, .doc-table tbody, .doc-table tr, .doc-table td { display: block; width: 100%; }
+      .doc-table tr { border-top: 1px solid var(--hairline); padding: 10px 0; }
+      .doc-table tr:first-child { border-top: 0; padding-top: 2px; }
+      .doc-table td { border-top: 0; padding: 2px 0; }
+      .doc-table td:first-child { font-weight: 600; color: var(--ink); }
+      .doc-table .chip { white-space: normal; margin-top: 4px; }
+      .slide-nav { gap: 6px; padding: 6px 10px; }
+      .slide-nav .btn { padding: 5px 10px; font-size: 12px; }
+    }
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .topbar, .slide-nav, .local-cv-box, .cta-row, .doc-modal-backdrop { display: none !important; }
+      html[data-mode="slides"] .slide-frame, .slide-frame { display: block !important; animation: none !important; }
+      .wrap { max-width: none; padding: 0; }
+      .section, .metric-tile, .mech-card, .visual-card, .deliverable-card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand-back" href="../../">← <span data-en="NE·ONE Studio" data-de="NE·ONE Studio">NE·ONE Studio</span></a>
+      <div class="top-controls">
+        <div class="seg-toggle" role="group" aria-label="View mode">
+          <button type="button" id="mode-article" class="active" data-en="Article" data-de="Artikel">Article</button>
+          <button type="button" id="mode-slides" data-en="Slides" data-de="Präsentation">Slides</button>
+        </div>
+        <div class="seg-toggle" role="group" aria-label="Language">
+          <button type="button" id="lang-en" class="active">EN</button>
+          <button type="button" id="lang-de">DE</button>
+        </div>
+        
+        <button type="button" id="theme-toggle" class="btn" aria-label="Toggle theme" data-en="◐ Theme" data-de="◐ Design">◐ Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="slide-frame active-slide">
+    <div class="eyebrow">
+      <span data-en="Case Study · Deniz Yüksel" data-de="Fallstudie · Deniz Yüksel">Case Study · Deniz Yüksel</span>
+      <span class="chip info" data-en="Active Build · 1/2 verified" data-de="In Arbeit · 1/2 verifiziert">Active Build · 1/2 verified</span>
+      <span class="chip" data-en="Viewing-only showcase" data-de="Ansichtsmodus">Viewing-only showcase</span>
+    </div>
+
+    <h1 data-en="Video Processor Benchmark Run — C1+C3 Harness (a5bc07c)" data-de="Video Processor Benchmark Run — C1+C3 Harness (a5bc07c)">Video Processor Benchmark Run — C1+C3 Harness (a5bc07c)</h1>
+    <p class="thesis" data-en="# Frozen Benchmark Spec — Video Processor v1 (Raw Video Only)
+
+Extract information from videos and reconstruct it in alternative representational formats that minimize the time and cognitive effort required to consume it.
+
+The objective is not to summarize the information, but to optimize its representation while preserving its semantic substance.
+
+- Extract information from both visual and auditory sources from **raw video files only** (`.mp4` input — **no pre-supplied `.vtt` or `.srt` caption" data-de="# Frozen Benchmark Spec — Video Processor v1 (Raw Video Only)
+
+Extract information from videos and reconstruct it in alternative representational formats that minimize the time and cognitive effort required to consume it.
+
+The objective is not to summarize the information, but to optimize its representation while preserving its semantic substance.
+
+- Extract information from both visual and auditory sources from **raw video files only** (`.mp4` input — **no pre-supplied `.vtt` or `.srt` caption"># Frozen Benchmark Spec — Video Processor v1 (Raw Video Only)
+
+Extract information from videos and reconstruct it in alternative representational formats that minimize the time and cognitive effort required to consume it.
+
+The objective is not to summarize the information, but to optimize its representation while preserving its semantic substance.
+
+- Extract information from both visual and auditory sources from **raw video files only** (`.mp4` input — **no pre-supplied `.vtt` or `.srt` caption</p>
+    <p class="section-sub" style="margin-top:-10px;margin-bottom:16px;" data-en="Clean-room autonomous build of the frozen Video Processor v1 spec (sha256:2c3c1c97) under NE·ONE C1+C3 harness (commit a5bc07c: prompt hygiene + True Blind Critic NO_GO gate), targeting /home/neone/dev/video-processor-c3/." data-de="Clean-room autonomous build of the frozen Video Processor v1 spec (sha256:2c3c1c97) under NE·ONE C1+C3 harness (commit a5bc07c: prompt hygiene + True Blind Critic NO_GO gate), targeting /home/neone/dev/video-processor-c3/.">Clean-room autonomous build of the frozen Video Processor v1 spec (sha256:2c3c1c97) under NE·ONE C1+C3 harness (commit a5bc07c: prompt hygiene + True Blind Critic NO_GO gate), targeting /home/neone/dev/video-processor-c3/.</p>
+
+    <div class="cta-row">
+      
+      
+      
+      
+      <a class="btn" href="../../" data-en="← All NE·ONE Work" data-de="← Alle NE·ONE Projekte">← All NE·ONE Work</a>
+    </div>
+
+    
+
+    
+    </div>
+
+    
+
+    <section class="section slide-frame">
+      <h2 data-en="System Architecture" data-de="Systemarchitektur">System Architecture</h2>
+      <p class="section-sub" data-en="End-to-end system flow from input through safeguards, core processing, review gate, and audited output." data-de="Durchgängiger Systemablauf vom Eingang über Schutzregeln, Verarbeitung und Prüfschwelle bis zum auditierten Ergebnis.">End-to-end system flow from input through safeguards, core processing, review gate, and audited output.</p>
+      
+    <div class="arch-flow" aria-label="System architecture pipeline">
+      
+        <div class="arch-node">
+          <div class="arch-node-title" data-en="1. Input" data-de="1. Eingang">1. Input</div>
+          <div class="arch-node-sub" data-en="Real data or user request" data-de="Echte Daten oder Anfrage">Real data or user request</div>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-node">
+          <div class="arch-node-title" data-en="2. Safeguards" data-de="2. Schutzschicht">2. Safeguards</div>
+          <div class="arch-node-sub" data-en="Privacy &amp; policy checks" data-de="Datenschutz &amp; Regeln">Privacy &amp; policy checks</div>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-node">
+          <div class="arch-node-title" data-en="3. Core Engine" data-de="3. Kernlogik">3. Core Engine</div>
+          <div class="arch-node-sub" data-en="Benchmarked rules or model" data-de="Getestete Regeln oder Modell">Benchmarked rules or model</div>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-node">
+          <div class="arch-node-title" data-en="4. Review Gate" data-de="4. Prüfschwelle">4. Review Gate</div>
+          <div class="arch-node-sub" data-en="Auto-handle or human handoff" data-de="Automatisch oder Mensch">Auto-handle or human handoff</div>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-node">
+          <div class="arch-node-title" data-en="5. Output &amp; Audit" data-de="5. Ergebnis &amp; Log">5. Output &amp; Audit</div>
+          <div class="arch-node-sub" data-en="Verified log &amp; dashboard" data-de="Protokoll &amp; Dashboard">Verified log &amp; dashboard</div>
+        </div>
+        
+    </div>
+      
+    </section>
+
+    <section class="section slide-frame">
+      <h2 data-en="Verified Deliverables (2)" data-de="Ergebnisse &amp; Nachweise (2)">Verified Deliverables (2)</h2>
+      <p class="section-sub" data-en="Each component was designed, tested, and independently audited before downstream integration." data-de="Jede Komponente wurde eigenständig konzipiert, getestet und unabhängig auditiert.">Each component was designed, tested, and independently audited before downstream integration.</p>
+      <div class="deliverable-grid">
+        
+          <article class="del-card">
+            <div class="del-head">
+              <span class="mono" data-en="Engineering &amp; Systems" data-de="Engineering &amp; Systeme">Engineering &amp; Systems</span>
+              <span class="chip go" data-en="Verified" data-de="Verifiziert">Verified</span>
+            </div>
+            <h3 class="del-title" data-en="Raw-Video Multimodal Extractor &amp; Adaptive HTML Reader (C1+C3)" data-de="Rohvideo-Extraktor &amp; Adaptiver HTML-Reader (C1+C3)">Raw-Video Multimodal Extractor &amp; Adaptive HTML Reader (C1+C3)</h3>
+            <p class="del-claim" data-en="Clean-room benchmark build of the frozen Video Processor v1 spec under NE·ONE commit a5bc07c." data-de="Clean-Room-Benchmark-Build der Video-Processor-v1-Spezifikation unter NE·ONE-Commit a5bc07c.">Clean-room benchmark build of the frozen Video Processor v1 spec under NE·ONE commit a5bc07c.</p>
+            
+          </article>
+          <article class="del-card">
+            <div class="del-head">
+              <span class="mono" data-en="Interface &amp; Case Study" data-de="UI &amp; Fallstudie">Interface &amp; Case Study</span>
+              <span class="chip info" data-en="In Progress" data-de="In Arbeit">In Progress</span>
+            </div>
+            <h3 class="del-title" data-en="Bilingual Visual Case Study (Video Processor Benchmark Run — C1+C3 Harness (a5bc07c))" data-de="Zweisprachige visuelle Fallstudie (Video Processor Benchmark Run — C1+C3 Harness (a5bc07c))">Bilingual Visual Case Study (Video Processor Benchmark Run — C1+C3 Harness (a5bc07c))</h3>
+            <p class="del-claim" data-en="Built a browser-verified bilingual EN/DE visual Case Study explaining the findings, code mechanisms, and evidence for Video Processor Benchmark Run — C1+C3 Harness (a5bc07c)." data-de="Browser-geprüfte zweisprachige visuelle Fallstudie (EN/DE) zu Ergebnissen, Code-Mechanismen und Belegen für Video Processor Benchmark Run — C1+C3 Harness (a5bc07c) erstellt.">Built a browser-verified bilingual EN/DE visual Case Study explaining the findings, code mechanisms, and evidence for Video Processor Benchmark Run — C1+C3 Harness (a5bc07c).</p>
+            
+          </article>
+      </div>
+    </section>
+
+    
+
+    
+
+    <footer>
+      <span data-en="Built and independently audited inside NE·ONE by Deniz Yüksel." data-de="Konzipiert, umgesetzt und unabhängig auditiert in NE·ONE von Deniz Yüksel.">Built and independently audited inside NE·ONE by Deniz Yüksel.</span>
+      <a class="brand-back" href="../../" data-en="Explore the full NE·ONE studio →" data-de="Gesamtes NE·ONE Studio ansehen →">Explore the full NE·ONE studio →</a>
+    </footer>
+  </main>
+
+  <nav class="slide-nav" aria-label="Slide controls">
+    <button type="button" class="btn" id="slide-prev" data-en="← Prev" data-de="← Zurück">← Prev</button>
+    <span class="mono" id="slide-counter">1 / 1</span>
+    <button type="button" class="btn primary" id="slide-next" data-en="Next →" data-de="Weiter →">Next →</button>
+  </nav>
+
+  <div class="doc-modal-backdrop" id="doc-modal" role="dialog" aria-modal="true" aria-labelledby="doc-modal-title">
+    <div class="doc-modal">
+      <div class="doc-modal-head">
+        <strong id="doc-modal-title" style="font-size:15px;">Report</strong>
+        <button type="button" class="btn" id="doc-modal-close" data-en="Close ✕" data-de="Schließen ✕">Close ✕</button>
+      </div>
+      <div class="doc-modal-body" id="doc-modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      let lang = location.hash === '#de' ? 'de' : (localStorage.getItem('neone-case-lang') === 'de' ? 'de' : 'en');
+      let theme = localStorage.getItem('neone-theme') || 'light';
+      document.documentElement.dataset.theme = theme;
+
+      function applyLang(next) {
+        lang = next === 'de' ? 'de' : 'en';
+        localStorage.setItem('neone-case-lang', lang);
+        document.documentElement.lang = lang;
+        document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+        document.getElementById('lang-de').classList.toggle('active', lang === 'de');
+        document.querySelectorAll('[data-en]').forEach((el) => {
+          const val = el.getAttribute('data-' + lang) ?? el.getAttribute('data-en');
+          if (val !== null) el.textContent = val;
+        });
+        const pdfBtn = document.getElementById('download-pdf-btn');
+        if (pdfBtn) {
+          const basePdf = pdfBtn.getAttribute('href').split('?')[0];
+          pdfBtn.setAttribute('href', lang === 'de' ? basePdf + '?lang=de' : basePdf);
+        }
+      }
+      document.getElementById('lang-en').onclick = () => applyLang('en');
+      document.getElementById('lang-de').onclick = () => applyLang('de');
+      document.getElementById('theme-toggle').onclick = () => {
+        theme = theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = theme;
+        localStorage.setItem('neone-theme', theme);
+      };
+      applyLang(lang);
+
+      // Presentation / Slide Deck mode
+      const slides = [...document.querySelectorAll('.slide-frame')];
+      let slideIdx = 0;
+      const syncSlide = () => {
+        slides.forEach((s, i) => s.classList.toggle('active-slide', i === slideIdx));
+        const ctr = document.getElementById('slide-counter');
+        if (ctr) ctr.textContent = (slideIdx + 1) + ' / ' + slides.length;
+      };
+      const setMode = (mode) => {
+        const isSlides = mode === 'slides';
+        document.documentElement.dataset.mode = isSlides ? 'slides' : 'article';
+        document.getElementById('mode-article').classList.toggle('active', !isSlides);
+        document.getElementById('mode-slides').classList.toggle('active', isSlides);
+        if (isSlides) { syncSlide(); window.scrollTo({ top: 0 }); }
+      };
+      document.getElementById('mode-article').onclick = () => setMode('article');
+      document.getElementById('mode-slides').onclick = () => setMode('slides');
+      document.getElementById('slide-prev').onclick = () => { slideIdx = (slideIdx - 1 + slides.length) % slides.length; syncSlide(); };
+      document.getElementById('slide-next').onclick = () => { slideIdx = (slideIdx + 1) % slides.length; syncSlide(); };
+      document.addEventListener('keydown', (e) => {
+        if (modal.classList.contains('open')) {
+          if (e.key === 'Escape') modal.classList.remove('open');
+          return;
+        }
+        if (document.documentElement.dataset.mode !== 'slides') return;
+        if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); slideIdx = Math.min(slides.length - 1, slideIdx + 1); syncSlide(); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); slideIdx = Math.max(0, slideIdx - 1); syncSlide(); }
+        if (e.key === 'Escape') setMode('article');
+      });
+
+      // Visual in-page Report Modal (replaces raw .md text-editor downloads)
+      const docs = [];
+      const modal = document.getElementById('doc-modal');
+      const modalTitle = document.getElementById('doc-modal-title');
+      const modalBody = document.getElementById('doc-modal-body');
+      document.querySelectorAll('[data-open-doc]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const found = docs.find((d) => d.id === btn.dataset.openDoc);
+          if (!found) return;
+          modalTitle.textContent = (lang === 'de' ? found.labelDe : found.label) || found.label;
+          modalBody.innerHTML = found.htmlBody;
+          modal.classList.add('open');
+        });
+      });
+      document.getElementById('doc-modal-close').onclick = () => modal.classList.remove('open');
+      modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+      const localCv = null;
+      if (localCv) {
+        const copyText = async (btn, txt) => {
+          await navigator.clipboard.writeText(txt);
+          const prev = btn.textContent;
+          btn.textContent = 'Copied ✓';
+          setTimeout(() => { btn.textContent = prev; }, 1600);
+        };
+        const parentBtn = document.getElementById('copy-parent-cv');
+        if (parentBtn) {
+          parentBtn.onclick = () => {
+            const line = (localCv.title[lang] || localCv.title.en) + ' — ' + (localCv.thesis[lang] || localCv.thesis.en) + ' (' + localCv.canonicalUrl + ')';
+            copyText(parentBtn, line);
+          };
+        }
+        document.querySelectorAll('[data-copy-del]').forEach((btn) => {
+          btn.onclick = () => {
+            const d = localCv.deliverables.find((x) => x.id === btn.dataset.copyDel);
+            if (!d) return;
+            const line = (d.title[lang] || d.title.en) + ' — ' + (d.cvClaim[lang] || d.cvClaim.en) + ' (' + localCv.canonicalUrl + ')';
+            copyText(btn, line);
+          };
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

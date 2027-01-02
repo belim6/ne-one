@@ -1,0 +1,333 @@
+{
+  "project": {
+    "id": "proj-case-design-ne-one-harness-anti-gami",
+    "seriesRootId": "proj-neone-harness-research",
+    "branch": "design",
+    "goalId": "visual-system",
+    "purpose": "NE·ONE Architecture & Harness Hardening",
+    "status": "completed",
+    "cadence": "sprint",
+    "createdAt": "2026-12-30",
+    "updatedAt": "2026-12-30",
+    "title": "NE·ONE Harness & Anti-Gaming Architecture Sweep — Visual Case Study Polish",
+    "description": "Turn the finished reports and artifacts from \"NE·ONE Harness & Anti-Gaming Architecture Sweep\" (state/artifacts/proj-neone-harness-research) into a cohesive, bilingual (EN/DE) visual Case Study presentation at /case/ne-one-harness-anti-gaming-architecture-sweep.",
+    "summary": "Standalone Design + Critic polish pass for Case Study /case/ne-one-harness-anti-gaming-architecture-sweep, grounded strictly in state/artifacts/proj-neone-harness-research outputs.",
+    "outcome": "Custom visual EN/DE Case Study HTML at state/artifacts/proj-case-design-ne-one-harness-anti-gami/case-study/index.html passing visual QA and Critic honesty audit.",
+    "constraint": "Read skills/program-page-generator/SKILL.md, skills/bilingual-case-study/SKILL.md, and skills/visual-qa-capture/SKILL.md. Zero fabricated numbers, zero raw .md links, zero private leaks.",
+    "dependsOn": [
+      "proj-neone-harness-research"
+    ],
+    "linkedProjects": [
+      "proj-neone-harness-research"
+    ],
+    "deliverables": [
+      {
+        "id": "del-ne-one-harness-anti-gami-case-design",
+        "title": {
+          "en": "Bilingual Visual Case Study (NE·ONE Harness & Anti-Gaming Architecture Sweep)",
+          "de": "Zweisprachige visuelle Fallstudie (NE·ONE Harness & Anti-Gaming Architecture Sweep)"
+        },
+        "cvClaim": {
+          "en": "Built a browser-verified bilingual EN/DE visual Case Study explaining the findings, code mechanisms, and evidence for NE·ONE Harness & Anti-Gaming Architecture Sweep.",
+          "de": "Browser-geprüfte zweisprachige visuelle Fallstudie (EN/DE) zu Ergebnissen, Code-Mechanismen und Belegen für NE·ONE Harness & Anti-Gaming Architecture Sweep erstellt."
+        },
+        "status": "planned"
+      }
+    ],
+    "workingLoop": [
+      {
+        "id": "step-1",
+        "owner": "Design Worker",
+        "label": "Build visual EN/DE Case Study presentation from project reports",
+        "status": "done",
+        "note": "The English and German case study \"Checking an AI agent's work before accepting 'done'\" is finished, checked visually and ready for the Critic. It opens at its /case/ address on the NE·ONE server and is still marked not public. Looking at…",
+        "brief": "Read skills/program-page-generator/SKILL.md, skills/bilingual-case-study/SKILL.md, and skills/visual-qa-capture/SKILL.md first. Inspect every report in state/artifacts/proj-neone-harness-research/ (step-*.md, engineering-handoff.md, docs/*) and build a clean, non-AI-looking bilingual EN/DE HTML presentation at state/artifacts/proj-case-design-ne-one-harness-anti-gami/case-study/index.html (with SVG visuals/diagrams, mechanism cards explaining what was actually changed/subtracted and why, honest limits, and in-page report inspection — zero raw .md file links). Capture and inspect desktop (1440px) and mobile (390px) screenshots in both light and dark modes via Read."
+      },
+      {
+        "id": "step-2",
+        "owner": "Critic",
+        "label": "Audit Case Study honesty, EN/DE copy, visual QA & privacy firewall",
+        "status": "done",
+        "note": "The case study \"Checking an AI agent's work before accepting 'done'\" passes the audit: every figure I traced matches the source reports or the code, the screenshots I inspected are clean, and I found no private paths or internal IDs. The…",
+        "brief": "Audit state/artifacts/proj-case-design-ne-one-harness-anti-gami/case-study/index.html against state/artifacts/proj-neone-harness-research/ reports following skills/program-page-generator/SKILL.md, skills/bilingual-case-study/SKILL.md, and skills/visual-qa-capture/SKILL.md. Verify every number/citation matches the source artifacts, inspect desktop/mobile screenshots in light and dark mode by eye, and confirm zero private paths, IDs, or leaks."
+      }
+    ],
+    "notes": [
+      "Queued from Project Drawer (\"Polish with Design\") for Case Study /case/ne-one-harness-anti-gaming-architecture-sweep on 2026-12-30."
+    ],
+    "nextAction": "Audit Case Study honesty, EN/DE copy, visual QA & privacy firewall",
+    "visualOutputs": [
+      {
+        "id": "img-8c09d504",
+        "name": "1440-en-light-1.png",
+        "relPath": "state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/1440-en-light-1.png",
+        "url": "/api/media/state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/1440-en-light-1.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 397344,
+        "caption": "English, desktop, light: opening, key figures and before/after diagram",
+        "kind": "output",
+        "stepLabel": "Build visual EN/DE Case Study presentation from project reports",
+        "uploadedAt": "2026-12-30T14:59:01.679Z"
+      },
+      {
+        "id": "img-d5078b17",
+        "name": "1440-de-dark-2.png",
+        "relPath": "state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/1440-de-dark-2.png",
+        "url": "/api/media/state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/1440-de-dark-2.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 394424,
+        "caption": "German, desktop, dark: code changes and results for the nine pages",
+        "kind": "output",
+        "stepLabel": "Build visual EN/DE Case Study presentation from project reports",
+        "uploadedAt": "2026-12-30T14:59:01.680Z"
+      },
+      {
+        "id": "img-f7d26372",
+        "name": "390-en-light-3.png",
+        "relPath": "state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/390-en-light-3.png",
+        "url": "/api/media/state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/390-en-light-3.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 225062,
+        "caption": "English, phone, light: both charts",
+        "kind": "output",
+        "stepLabel": "Build visual EN/DE Case Study presentation from project reports",
+        "uploadedAt": "2026-12-30T14:59:01.680Z"
+      },
+      {
+        "id": "img-9cafadda",
+        "name": "report-findings-de-390.png",
+        "relPath": "state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/report-findings-de-390.png",
+        "url": "/api/media/state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/report-findings-de-390.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 239333,
+        "caption": "German, phone, dark: findings window with the close button fixed",
+        "kind": "output",
+        "stepLabel": "Build visual EN/DE Case Study presentation from project reports",
+        "uploadedAt": "2026-12-30T14:59:01.681Z"
+      },
+      {
+        "id": "img-a0c5a45a",
+        "name": "critic-live-1440-en-light.png",
+        "relPath": "state/artifacts/screenshots/critic-live-1440-en-light.png",
+        "url": "/api/media/state/artifacts/screenshots/critic-live-1440-en-light.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 391358,
+        "caption": "Live address, English, desktop, light: opening, key figures and before/after diagram",
+        "kind": "output",
+        "stepLabel": "Audit Case Study honesty, EN/DE copy, visual QA & privacy firewall",
+        "uploadedAt": "2026-12-30T15:03:56.255Z"
+      },
+      {
+        "id": "img-8d7afb2b",
+        "name": "critic-live-390-de-dark.png",
+        "relPath": "state/artifacts/screenshots/critic-live-390-de-dark.png",
+        "url": "/api/media/state/artifacts/screenshots/critic-live-390-de-dark.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 227572,
+        "caption": "Live address, German, phone, dark: opening and diagram shown as text",
+        "kind": "output",
+        "stepLabel": "Audit Case Study honesty, EN/DE copy, visual QA & privacy firewall",
+        "uploadedAt": "2026-12-30T15:03:56.255Z"
+      },
+      {
+        "id": "img-2d1f1f4d",
+        "name": "report-findings-en-1440.png",
+        "relPath": "state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/report-findings-en-1440.png",
+        "url": "/api/media/state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/report-findings-en-1440.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 491671,
+        "caption": "English findings window after the refund wording fix",
+        "kind": "output",
+        "stepLabel": "Audit Case Study honesty, EN/DE copy, visual QA & privacy firewall",
+        "uploadedAt": "2026-12-30T15:03:56.256Z"
+      },
+      {
+        "id": "img-f1e9fee2",
+        "name": "1440-de-light-2.png",
+        "relPath": "state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/1440-de-light-2.png",
+        "url": "/api/media/state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/1440-de-light-2.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 411826,
+        "caption": "German, desktop, light: changes 3 and 4 and both charts",
+        "kind": "output",
+        "stepLabel": "Audit Case Study honesty, EN/DE copy, visual QA & privacy firewall",
+        "uploadedAt": "2026-12-30T15:03:56.256Z"
+      }
+    ],
+    "completedAt": "2026-12-30",
+    "skillsExtractedAt": "2026-12-30T15:04:23.540Z"
+  },
+  "liveState": {
+    "state": "completed",
+    "paused": false,
+    "tokensUsed": 6086237,
+    "agents": [],
+    "activityLog": []
+  },
+  "projectTokensTotal": 6086237,
+  "thread": {
+    "projectId": "proj-case-design-ne-one-harness-anti-gami",
+    "messages": [
+      {
+        "id": "msg-mya8bzjz-edb5",
+        "at": "2026-12-30T14:27:47.520Z",
+        "sender": "Design Worker (claude-opus-5-6)",
+        "role": "blocked",
+        "text": "[Step: Build visual EN/DE Case Study presentation from project reports]\nVERDICT: BLOCKED\nThe bilingual case study is built, but nobody has seen it rendered: this server has no browser that can take the required screenshots. Its tests pass, but they can't replace looking at the page, so please don't treat it as visually approved.\n\n## What is blocking it\nI tried one desktop and one phone screenshot, and both failed. The first error was: \"The user neone cannot run snap applications on this system.\" The installed Chromium is a snap package, and I found no other browser in the usual places.\n\n**Fix (Engineering):** install a non-snap Chrome or Chromium and point `NEONE_CHROME_BIN` to it. The server setup script `deploy/hetzner/bootstrap-vps.sh` installs `chromium-browser`, so a rebuilt server could hit the same problem.\n\n## What is ready\nThe page is `state/artifacts/proj-case-design-ne-one-harness-anti-gami/case-study/index.html`, in English and German. It contains:\n- **Visuals:** a before/after diagram, a chart of the nine video pages and a chart of the research audit.\n- **Four change cards:** what changed in the code, why that option was chosen, and what is still open.\n- **Limits and plan:** what the work doesn't show, and the status of the four planned checks.\n- **Three reports that open in the page:** all 22 research findings with sources, the change and test record, and the plan with its stopping rules. They are edited for public reading, with no `.md` links.\n\nThe page says plainly that the new \"done\" check isn't used by any live step. It also says the 3-of-9 result was worked out by hand.\n\nI added one limit from reading the code: **a step without a check can still finish on the agent's word, even if a tool was refused along the way.**\n\n## What I checked\n| Check | Result |\n|---|---|\n| Page tests: numbers match across languages, chart matches the saved table, source links appear in the audit report, no private details | 10 of 10 pass |\n| Text contrast, calculated for light and dark | lowest 5.83:1 |\n| Existing publishing and \"done\" check tests | 20 of 20 pass |\n\nThe page tests caught one mistake of mine: a total of 114 that should have been 110. It is fixed in both languages.\n\n## Not checked\n- **Appearance:** desktop and 390px layouts in light and dark, including text fit in the diagram and charts.\n- **Live behaviour:** the page at its `/case/` address, and the report windows in a real browser.\n- **Public export:** I didn't run `npm run build:public`. The privacy test covers this page only. The program is set to not publish.\n- **Outside sources:** I compared links and figures with the audit report, but didn't reopen the papers.\n\nThe program's own title and summary in `state/programs.json` are still English jargon in both languages. They need plain wording before anything is published.\n\n**Pick up here:** once a browser works, take desktop and 390px screenshots in light and dark for both languages, and open one report window. Fix anything they show, then hand over to the Critic. The page doesn't need rebuilding.\n\nSkills applied: program-page-generator, bilingual-case-study, visual-qa-capture (its screenshot requirement is not met).\n\nLesson for PLAYBOOK.md: Take one test screenshot before starting any visual work on a new or changed machine. If the browser cannot start, report it at once and label everything built meanwhile as not visually checked.",
+        "tokens": 1148357
+      },
+      {
+        "id": "msg-mya9207d-7077",
+        "at": "2026-12-30T14:48:01.418Z",
+        "sender": "Chief Engineer (claude-opus-5-6)",
+        "role": "engineer",
+        "text": "[Engineering Triage: Blocked: NE·ONE Harness & Anti-Gaming Architecture Sweep — Visual Case Study Polish]\nVERDICT: RESOLVED\n\nThe screenshot blocker is gone, and the case study now has a full set of desktop and phone screenshots. The Design step can resume without rebuilding the page or asking Deniz anything.\n\n## What was wrong\nThe only browser found earlier was a snap package, which can't run for this user. By the time I looked, Google Chrome was installed and the service file pointed to it; I didn't make either change. The repo's browser tests now pass 14 of 14 with none skipped, including real 390px and dark-mode captures.\n\n## What I changed\n- **Server setup script (`deploy/hetzner/bootstrap-vps.sh`):** it now installs Google Chrome instead of the snap Chromium. It also stops with a clear error if Chrome can't start for the `neone` user.\n- **Repeatable screenshot run (`qa/capture.test.mjs` in the project folder):** it captures the whole page in English and German, light and dark, at 1440px and 390px. It also opens all three report windows in both languages and both sizes.\n\n## Results\n- **Captures:** all 20 checks passed. There was no sideways overflow, and every report window opened.\n- **Page tests:** 10 of 10 still pass.\n- **By eye:** I looked at 6 of the 40 images: four page sections and two report windows. Text fits in the German diagram and the English charts, the colours switch properly, and nothing overlaps.\n\n## Pick up here (Design Worker)\n1. Look at the other 34 images in `state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/`.\n2. If you change the page, retake them (about 2 minutes): `node --test state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/capture.test.mjs`\n3. Put the program's title and summary in `state/programs.json` into plain wording in both languages.\n4. Hand over to the Critic.\n\n## Not checked\n- **Setup script:** I haven't run it, and its syntax check needed an approval I don't have. Run `bash -n deploy/hetzner/bootstrap-vps.sh` before using it on a new server.\n- **Live address:** I captured the page from a temporary local server, not from its `/case/` address with the site navigation around it.\n- **Report windows:** the images show only the top of each report, not the text further down.\n- **Visual approval:** this is not a design sign-off. That stays with the Design Worker and the Critic.\n\nSkills applied: visual-qa-capture.\n\nLesson for PLAYBOOK.md: An installed browser or tool may still not run. Setup scripts should start each required program once as the service user and stop with a clear error if it fails.",
+        "tokens": 554283
+      },
+      {
+        "id": "msg-mya9g5o3-3411",
+        "at": "2026-12-30T14:59:01.683Z",
+        "sender": "Design Worker (claude-opus-5-6)",
+        "role": "worker",
+        "text": "[Step: Build visual EN/DE Case Study presentation from project reports]\nVERDICT: DONE\nThe English and German case study \"Checking an AI agent's work before accepting 'done'\" is finished, checked visually and ready for the Critic. It opens at its `/case/` address on the NE·ONE server and is still marked not public.\n\nLooking at the screenshots turned up a bug the automated checks had missed. On a phone in German, the \"Schließen\" (close) button was cut off at the edge of the research findings window. The overflow check only measured the page, not open report windows. I extended it, saw it fail on that window (9px too wide), then fixed the page.\n\n## What I changed\n- **False sentence removed:** the page said nothing in the process had asked whether the video pages were usable. In fact the video tool's own report described the garbled text. The page now says no automatic check stopped the step because of it.\n- **Missing limit added:** results labelled \"verified\" before the change kept that label.\n- **Line breaks and lists:** German percent signs no longer split from their numbers, and two-digit list numbers in the reports are now indented properly.\n- **Program record (`state/programs.json`):** the title, summary, three key figures, limits and CV wording are now in plain English and German. The live server already shows the new title, summary and figures.\n- **Screenshot run (`qa/capture.test.mjs`):** it now also checks open report windows for overflow and captures long reports to the end.\n\n## Checks\n\n| Check | Result |\n|---|---|\n| Page and screenshot checks, final version | 30 of 30 pass |\n| Completion-check tests described on the page | 10 of 10 pass |\n| Program page tests | 10 of 10 pass |\n| Lowest text contrast, light and dark | 5.83:1 |\n\n- **By eye:** I looked at every page section in both languages, both themes and both widths, plus all report windows to the end. After the last fix, which mainly affected the report windows, I looked again at 8 of the 45 images.\n- **Live address:** I checked only the top of the page, in English desktop light and German phone dark. The German phone view was taken before the last fixes.\n- **Claims against code:** no step in the project list uses the new check, and earlier reports are still cut to 6,000 characters, as the page says.\n\n## Not checked\n- **Public export:** I didn't run `npm run build:public`, because it isn't among my allowed commands. The page's own leak test passes, but the full privacy audit must run before publication.\n- **Scout notes:** I didn't open the two raw step 1 files. The research figures come from the audit and later reports.\n- **Report window themes:** English was captured only in light and German only in dark.\n- **Local CV copy bar:** I didn't look at it on the page.\n\nOn phones, the before/after diagram appears as text because it would be too small to read.\n\n## Pick up here (Critic)\n1. Compare the page with the step 2–4 reports, starting with the two rewritten passages: \"All tests passed, and the pages were still poor\" and \"What is still open\" in change 4.\n2. After any edit, retake the screenshots (about 2 minutes): `node --test state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/capture.test.mjs`\n3. Have someone with access run the public export audit.\n\nSkills applied: program-page-generator, bilingual-case-study, visual-qa-capture.\n\nIMAGE_OUT: state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/1440-en-light-1.png | English, desktop, light: opening, key figures and before/after diagram\nIMAGE_OUT: state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/1440-de-dark-2.png | German, desktop, dark: code changes and results for the nine pages\nIMAGE_OUT: state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/390-en-light-3.png | English, phone, light: both charts\nIMAGE_OUT: state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/report-findings-de-390.png | German, phone, dark: findings window with the close button fixed\n\nLesson for PLAYBOOK.md: Page-level overflow checks miss faults inside dialogs and other scrolling containers. Measure each open container separately, and capture it to the end in the language with the longest words.",
+        "images": [
+          {
+            "id": "img-8c09d504",
+            "name": "1440-en-light-1.png",
+            "relPath": "state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/1440-en-light-1.png",
+            "url": "/api/media/state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/1440-en-light-1.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 397344,
+            "caption": "English, desktop, light: opening, key figures and before/after diagram",
+            "kind": "output",
+            "stepLabel": "Build visual EN/DE Case Study presentation from project reports",
+            "uploadedAt": "2026-12-30T14:59:01.679Z"
+          },
+          {
+            "id": "img-d5078b17",
+            "name": "1440-de-dark-2.png",
+            "relPath": "state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/1440-de-dark-2.png",
+            "url": "/api/media/state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/1440-de-dark-2.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 394424,
+            "caption": "German, desktop, dark: code changes and results for the nine pages",
+            "kind": "output",
+            "stepLabel": "Build visual EN/DE Case Study presentation from project reports",
+            "uploadedAt": "2026-12-30T14:59:01.680Z"
+          },
+          {
+            "id": "img-f7d26372",
+            "name": "390-en-light-3.png",
+            "relPath": "state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/390-en-light-3.png",
+            "url": "/api/media/state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/390-en-light-3.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 225062,
+            "caption": "English, phone, light: both charts",
+            "kind": "output",
+            "stepLabel": "Build visual EN/DE Case Study presentation from project reports",
+            "uploadedAt": "2026-12-30T14:59:01.680Z"
+          },
+          {
+            "id": "img-9cafadda",
+            "name": "report-findings-de-390.png",
+            "relPath": "state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/report-findings-de-390.png",
+            "url": "/api/media/state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/report-findings-de-390.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 239333,
+            "caption": "German, phone, dark: findings window with the close button fixed",
+            "kind": "output",
+            "stepLabel": "Build visual EN/DE Case Study presentation from project reports",
+            "uploadedAt": "2026-12-30T14:59:01.681Z"
+          }
+        ],
+        "tokens": 2860429
+      },
+      {
+        "id": "msg-mya9mgyp-564a",
+        "at": "2026-12-30T15:03:56.258Z",
+        "sender": "Critic (claude-fable-5-2)",
+        "role": "worker",
+        "text": "[Step: Audit Case Study honesty, EN/DE copy, visual QA & privacy firewall]\nVERDICT: DONE\nThe case study \"Checking an AI agent's work before accepting 'done'\" passes the audit: every figure I traced matches the source reports or the code, the screenshots I inspected are clean, and I found no private paths or internal IDs. The full public export audit could not be run from this branch, so that check is still owed before any publication; the page stays marked not public.\n\nI made one wording fix. The research finding on checks that gather their own evidence described the study as \"Payment approvals\"; the source describes refund authorisations. It now reads \"Refund approvals, not software\" / \"Freigabe von Erstattungen, keine Software\".\n\n## Honesty and numbers\n- **Key figures:** 68 of 68, 22 of 47 (15 lost, 10 merged), 3 of 9 and 1 of 4 all match the audit, plan and results reports.\n- **Video figures:** recomputed from the saved baseline table.\n  - Screen-only against speech-only statements: 7,041 to 868 for the three documentaries (8.1 to 1), 110 to 217 for the other six pages.\n  - Durations: 72 minutes in total, with each bar's label matching its video.\n  - Chart: all nine ratios and bar lengths match, as do the 32 and 22 bars against 47.\n- **Garbled-text examples:** \"*inctio\" and \"shopir,\" appear in the video tool's own report, which also supports the rewritten sentence that the report described the problem.\n- **Research findings window:** 22 rows and 12 warnings, each compared with the audit report. Every link is in that report.\n- **Coordination headline:** 2.3 to 3.2 times and about 3.6 times hold for both tokens and cost, and no pair was significant.\n- **Stopping rules:** 20%, 5 points in two builds, half of 45 minutes, fewer than two defects, 25% and 15% match the plan.\n- **Claims against code:** all hold in the current code.\n  - The check has a 60-second limit, silent videos skip the ratio rule, and the limit is 3.\n  - Earlier reports are still cut to 6,000 characters, and the reviewer's role file is never loaded.\n  - A \"done\" verdict still overrides a refused tool.\n  - No step in the project list uses the check.\n- **Every change explained:** each of the four changes has its mechanism, the rejected alternative and its open limit before the chart.\n- **\"Same class\" judge:** \"a fallback judge of the same class gained 2.7 points at best\" rests on a scout note about same-tier fallbacks that the audit did not re-confirm in those words. I left it.\n\n## Tests\n- **Completion-check tests:** 10 of 10 pass, re-run today, which supports the \"10 of 10\" line on the page.\n- **Page and screenshot checks:** 30 of 30 pass after my edit, with no sideways overflow in any page or report window.\n- **Lowest text contrast:** 5.83:1, taken from the Design Worker's run; my run passed the 4.5:1 floor but I did not read the figure.\n\n## By eye\n- **Screenshots:** I looked at 14 of the 44 project images, covering both languages, both themes and both widths, plus three report windows. Four of those were after the retake, including the edited findings window.\n- **Live address:** I captured the `/case/` page in English desktop light and German phone dark, with the site navigation around it. Both render correctly and show the \"local preview\" badge.\n- **Result:** no clipping, overlap or cut-off buttons. The German \"Schließen\" button fits on a phone, and the phone view shows the diagram as text.\n- **Cosmetic only:** on desktop in German, the small file-name line under change 3 wraps one word onto a second line.\n\n## Privacy\n- **Page leak test:** passes on the page and on its public wrapper: no raw report links, file paths, project IDs, record IDs or local addresses.\n- **By reading:** the only internal names shown are three code file names in the change cards. Video titles and the owner's name do not appear.\n- **Program record:** title, summary, three figures, limits and CV wording are plain in both languages and match the page.\n\n## Not checked\n- **Public export audit:** `npm run build:public` is not among my allowed commands.\n- **Remaining 30 images:** covered only by the automated overflow checks.\n- **Report window themes:** English is captured only in light, German only in dark.\n- **Slides mode and the local CV copy bar:** not looked at.\n- **External links:** not opened; I checked them only against the audit report.\n\n## Pick up here\nBefore publishing, have someone with access run `npm run build:public` and confirm it prints `Privacy audit: PASSED (0 leaks)`. Nothing else is outstanding on the page.\n\nSkills applied: program-page-generator, bilingual-case-study, visual-qa-capture.\n\nIMAGE_OUT: state/artifacts/screenshots/critic-live-1440-en-light.png | Live address, English, desktop, light: opening, key figures and before/after diagram\nIMAGE_OUT: state/artifacts/screenshots/critic-live-390-de-dark.png | Live address, German, phone, dark: opening and diagram shown as text\nIMAGE_OUT: state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/report-findings-en-1440.png | English findings window after the refund wording fix\nIMAGE_OUT: state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/1440-de-light-2.png | German, desktop, light: changes 3 and 4 and both charts",
+        "images": [
+          {
+            "id": "img-a0c5a45a",
+            "name": "critic-live-1440-en-light.png",
+            "relPath": "state/artifacts/screenshots/critic-live-1440-en-light.png",
+            "url": "/api/media/state/artifacts/screenshots/critic-live-1440-en-light.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 391358,
+            "caption": "Live address, English, desktop, light: opening, key figures and before/after diagram",
+            "kind": "output",
+            "stepLabel": "Audit Case Study honesty, EN/DE copy, visual QA & privacy firewall",
+            "uploadedAt": "2026-12-30T15:03:56.255Z"
+          },
+          {
+            "id": "img-8d7afb2b",
+            "name": "critic-live-390-de-dark.png",
+            "relPath": "state/artifacts/screenshots/critic-live-390-de-dark.png",
+            "url": "/api/media/state/artifacts/screenshots/critic-live-390-de-dark.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 227572,
+            "caption": "Live address, German, phone, dark: opening and diagram shown as text",
+            "kind": "output",
+            "stepLabel": "Audit Case Study honesty, EN/DE copy, visual QA & privacy firewall",
+            "uploadedAt": "2026-12-30T15:03:56.255Z"
+          },
+          {
+            "id": "img-2d1f1f4d",
+            "name": "report-findings-en-1440.png",
+            "relPath": "state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/report-findings-en-1440.png",
+            "url": "/api/media/state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/report-findings-en-1440.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 491671,
+            "caption": "English findings window after the refund wording fix",
+            "kind": "output",
+            "stepLabel": "Audit Case Study honesty, EN/DE copy, visual QA & privacy firewall",
+            "uploadedAt": "2026-12-30T15:03:56.256Z"
+          },
+          {
+            "id": "img-f1e9fee2",
+            "name": "1440-de-light-2.png",
+            "relPath": "state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/1440-de-light-2.png",
+            "url": "/api/media/state/artifacts/proj-case-design-ne-one-harness-anti-gami/qa/shots/1440-de-light-2.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 411826,
+            "caption": "German, desktop, light: changes 3 and 4 and both charts",
+            "kind": "output",
+            "stepLabel": "Audit Case Study honesty, EN/DE copy, visual QA & privacy firewall",
+            "uploadedAt": "2026-12-30T15:03:56.256Z"
+          }
+        ],
+        "tokens": 1523168
+      }
+    ]
+  },
+  "memory": {
+    "playbookMd": "# Playbook — Design (≤ 35 lines · Archive: PLAYBOOK_ARCHIVE.md)\n\nReusable UI, design-system, and verification rules only. Keep one-off migration quirks in project reports.\n\n## Product & visual craft\n- **Personal utility & plain English first:** Home serves Deniz directly (no marketing filler); kill self-narrating prose, use one consistent name per feature across menus/titles/dialogs, and lead Ledger titles with human outcomes.\n- **Single-source tokens & dark-mode safety:** Define each theme color once (`light-dark()` + `data-theme` override), count hardcoded colors before promising a token swap, and pair inverted ink-filled buttons with an inverting text token (`--on-solid`), never hardcoded `#ffffff`.\n- **Responsive grids without phantom overflow:** Use `minmax(0, 1fr)` on single-column grids and verify narrow (`390px`) layouts with active data populated.\n- **Honest visual & copy audits:** Never visualize agent work as empty voids (show concrete steps and live status); compare public copy against the worst recorded failure in the test report, not just summary counts, and re-measure size targets on current live data.\n\n## Verification & safe engineering\n- **Check branch tools at step 1:** Verify `branchTools` before accepting work — if a project requires writes or MCP tools Design lacks (e.g. `living-worldview`), route it to the right branch immediately.\n- **Never hand-edit live concurrent data:** Modify running app data through its API after restart (not raw JSON files while other agents write); note explicitly what breaks between an MCP tool update and a server restart.\n- **Accurate screenshots & slide decks:** Headless Chrome cannot render narrower than `500px` directly (use a `390px` local iframe wrapper for Worldview/NE·ONE, though Station blocks framing via `frame-ancestors 'none'`); for tall desktop captures avoid scrolling (`<= 2400px` window) and wrap `file://` URLs when query/hash params matter. End visual design tests with a before/after slide deck listing what was not checked.\n- **Safe testing & clean resumes:** NE·ONE tests run on temp state (`tests/temp-state.mjs` / `NEONE_DATA_DIR`, safe while live; import it first in new tests). For intermittent suites in sibling apps, rerun and report exact counts. On token-cap resumes, grep for already-landed edits before redoing work, and assign explicit owners when a mid-run Desk approval lands.\n- **2026-12-27 ·** Before trusting an automated layout audit that reports zero faults, run it on the old version and on a page broken on purpose. If the old version also passes, claim better clarity, not fixed overflow.\n- **2026-12-30 ·** Page-level overflow checks miss faults inside dialogs and other scrolling containers. Measure each open container separately, and capture it to the end in the language with the longest words.\n- **2027-01-02 ·** Check banned visual patterns in the rendered page, including text inside charts, not only in the style files. Code can draw what no stylesheet mentions.\n- **2027-01-02 ·** Knowing who made an artwork is not permission to publish it. Record authorship, permission, credit wording and originality separately, and keep private people's names out of public pages and exported records until they agree.\n",
+    "handoffMd": "# Handoff — design\n\n- **Last updated:** 2027-01-02\n- **Desk approval:** May the pen drawings in the Claude look case study be shown publicly, and should the artist be named?\n- **Active project:** Art Direction QA, Blind Tell-Check & EN/DE Case Study\n- **Deniz's direction:** yes, she was even upset that her name wasn't in there\n\n"
+  },
+  "models": {
+    "defaultWorker": "claude-opus-5-6",
+    "projectLead": "gemini-4-neon-medium",
+    "chiefOfOps": "gemini-4-neon-medium",
+    "chiefEngineer": "claude-opus-5-6",
+    "critic": "claude-fable-5-2",
+    "largeScale": "claude-sonnet-5-5"
+  }
+}

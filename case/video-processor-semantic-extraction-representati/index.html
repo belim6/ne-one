@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Turning videos into pages you can check — Case Study · Deniz Yüksel</title>
+  <meta name="description" content="This prototype reads what is said in a video and what is written on its slides, then lays each part out as a table, timeline, argument map or steps, with a time next to every statement. It lost none of the words it read, but it often chose the wrong layout, and plain text of about the same length showed more of the facts.">
+  <meta property="og:title" content="Turning videos into pages you can check">
+  <meta property="og:description" content="This prototype reads what is said in a video and what is written on its slides, then lays each part out as a table, timeline, argument map or steps, with a time next to every statement. It lost none of the words it read, but it often chose the wrong layout, and plain text of about the same length showed more of the facts.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://belim6.github.io/ne-one/case/video-processor-semantic-extraction-representati/">
+  <style>
+    :root {
+      --bg: #F5F2EB; --surface: #FDFCF9; --ink: #151412; --ink-2: #4A4742; --ink-3: #706B63;
+      --hairline: rgba(21,20,18,0.11); --hairline-strong: rgba(21,20,18,0.22);
+      --go-bg: #E6F4EC; --go-ink: #176147; --go-border: rgba(23,97,71,0.28);
+      --info-bg: #E9F0FA; --info-ink: #1D4B88; --info-border: rgba(29,75,136,0.28);
+      --warn-bg: #FDF1E2; --warn-ink: #9A5510; --warn-border: rgba(154,85,16,0.3);
+      --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    html[data-theme="dark"] {
+      --bg: #121210; --surface: #1A1917; --ink: #F2EFE9; --ink-2: #C4BFB5; --ink-3: #8F897E;
+      --hairline: rgba(242,239,233,0.11); --hairline-strong: rgba(242,239,233,0.22);
+      --go-bg: rgba(45,168,118,0.16); --go-ink: #72DFB1; --go-border: rgba(114,223,177,0.3);
+      --info-bg: rgba(96,158,242,0.16); --info-ink: #8CC0FF; --info-border: rgba(140,192,255,0.3);
+      --warn-bg: rgba(235,164,66,0.16); --warn-ink: #F3BD6B; --warn-border: rgba(243,189,107,0.32);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+      line-height: 1.55; -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 20; backdrop-filter: blur(10px);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .topbar-inner {
+      max-width: 980px; margin: 0 auto; padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand-back {
+      color: var(--ink); text-decoration: none; font-weight: 600; font-size: 13.5px;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .brand-back:hover { text-decoration: underline; }
+    .top-controls { display: flex; align-items: center; gap: 8px; }
+    .seg-toggle {
+      display: inline-flex; border: 1px solid var(--hairline-strong); border-radius: 7px; overflow: hidden;
+      background: var(--surface);
+    }
+    .seg-toggle button {
+      border: 0; background: transparent; color: var(--ink-2); padding: 4px 10px;
+      font: 600 11.5px/1.3 var(--mono); cursor: pointer;
+    }
+    .seg-toggle button.active { background: var(--ink); color: var(--bg); }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 7px;
+      border: 1px solid var(--hairline-strong); background: var(--surface); color: var(--ink);
+      font-size: 12.5px; font-weight: 500; text-decoration: none; cursor: pointer; max-width: 100%; text-align: left;
+    }
+    .btn:hover { border-color: var(--ink); }
+    .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .btn.primary:hover { opacity: 0.9; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+    .eyebrow {
+      font: 600 11px/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--ink-3); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .chip {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 99px;
+      font: 600 11px/1.3 var(--mono); border: 1px solid var(--hairline-strong);
+      background: var(--surface); color: var(--ink-2);
+    }
+    .chip.go { background: var(--go-bg); color: var(--go-ink); border-color: var(--go-border); }
+    .chip.info { background: var(--info-bg); color: var(--info-ink); border-color: var(--info-border); }
+    .chip.warn { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-border); }
+    h1 {
+      font-family: var(--serif); font-size: clamp(30px, 4.4vw, 44px); line-height: 1.12;
+      margin: 12px 0 14px; font-weight: 600; letter-spacing: -0.015em;
+    }
+    .thesis { font-size: 17px; line-height: 1.55; color: var(--ink-2); max-width: 78ch; margin: 0 0 18px; }
+    .cta-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 24px; }
+    .stack-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
+    .metrics-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0;
+      margin: 22px 0 28px; border-top: 1px solid var(--hairline-strong); border-bottom: 1px solid var(--hairline-strong);
+    }
+    .metric-tile {
+      padding: 14px 18px 14px 0; border-bottom: 1px solid var(--hairline);
+      display: flex; align-items: baseline; gap: 14px;
+    }
+    .metric-tile:nth-child(2n) { padding-left: 18px; padding-right: 0; border-left: 1px solid var(--hairline); }
+    .metric-tile:nth-last-child(-n+2) { border-bottom: 0; }
+    .metric-val { font: 600 22px/1.15 var(--serif); font-variant-numeric: tabular-nums; white-space: nowrap; flex: none; min-width: 132px; color: var(--ink); }
+    .metric-label { min-width: 0; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
+    @media (max-width: 680px) {
+      .metrics-grid { grid-template-columns: 1fr; }
+      .metric-tile:nth-child(2n) { padding-left: 0; border-left: 0; }
+      .metric-tile:nth-last-child(-n+2) { border-bottom: 1px solid var(--hairline); }
+      .metric-tile:last-child { border-bottom: 0; }
+    }
+    .section {
+      margin-top: 28px; padding: 20px 22px; border-radius: 12px;
+      border: 1px solid var(--hairline); background: var(--surface);
+    }
+    .section h2 {
+      font-family: var(--serif); font-size: 22px; margin: 0 0 6px; font-weight: 600;
+    }
+    .section-sub { font-size: 13.5px; color: var(--ink-3); margin: 0 0 16px; }
+    .arch-flow {
+      display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap;
+    }
+    .arch-node {
+      flex: 1 1 140px; padding: 12px; border-radius: 9px;
+      border: 1px solid var(--hairline-strong); background: var(--bg);
+    }
+    .arch-node-title { font: 600 12.5px/1.3 var(--mono); color: var(--ink); margin-bottom: 4px; }
+    .arch-node-sub { font-size: 12px; color: var(--ink-2); }
+    .arch-arrow {
+      display: flex; align-items: center; justify-content: center;
+      font: 600 16px/1 var(--mono); color: var(--ink-3);
+    }
+    .deliverable-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px;
+    }
+    .del-card {
+      padding: 15px 16px; border-radius: 10px; border: 1px solid var(--hairline);
+      background: var(--bg); display: flex; flex-direction: column; gap: 8px;
+    }
+    .del-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .del-title { font-weight: 600; font-size: 15px; color: var(--ink); margin: 0; }
+    .del-claim { font-size: 13.5px; color: var(--ink-2); margin: 0; line-height: 1.5; }
+    .del-assets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+    .visual-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 14px; }
+    .visual-card { border: 1px solid var(--hairline); border-radius: 9px; overflow: hidden; background: var(--bg); }
+    .visual-card img { width: 100%; height: auto; display: block; }
+    .visual-cap { padding: 8px 10px; font-size: 12px; color: var(--ink-2); border-top: 1px solid var(--hairline); }
+    .viz-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .viz-group { padding: 14px 16px; border-radius: 10px; border: 1px solid var(--hairline); background: var(--bg); }
+    .viz-group h3 { font-size: 14.5px; margin: 0 0 12px; font-weight: 600; color: var(--ink); }
+    .viz-bar { margin-bottom: 11px; }
+    .viz-bar:last-child { margin-bottom: 0; }
+    .viz-bar-meta { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; margin-bottom: 4px; color: var(--ink-2); }
+    .viz-bar-meta strong { font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+    .viz-track { height: 9px; border-radius: 5px; background: color-mix(in srgb, var(--ink) 9%, transparent); overflow: hidden; }
+    .viz-fill { height: 100%; border-radius: 5px; background: var(--info-ink); }
+    .viz-bar.tone-go .viz-fill { background: var(--go-ink); }
+    .viz-bar.tone-warn .viz-fill { background: var(--warn-ink); }
+    .viz-bar.tone-muted .viz-fill { background: var(--ink-3); opacity: 0.72; }
+    .viz-note { font-size: 12.5px; color: var(--ink-3); margin: 12px 0 0; }
+    .viz-svg-wrap { border: 1px solid var(--hairline); border-radius: 10px; background: var(--bg); padding: 10px; overflow: hidden; }
+    .viz-svg { width: 100%; height: auto; display: block; }
+    .svg-grid { stroke: var(--hairline); stroke-width: 1; }
+    .svg-tick { fill: var(--ink-3); font: 500 11px var(--mono); }
+    .svg-axis { fill: var(--ink-2); font: 600 12px var(--sans); }
+    .svg-target-zone { fill: var(--go-bg); opacity: 0.55; }
+    .svg-target-line { stroke: var(--go-ink); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .svg-target-lbl { fill: var(--go-ink); font: 600 11px var(--mono); }
+    .svg-curve { stroke: var(--info-ink); stroke-width: 2.5; }
+    .svg-dot { fill: var(--info-ink); stroke: var(--bg); stroke-width: 2; }
+    .svg-dot-warn { fill: var(--warn-ink); stroke: var(--bg); stroke-width: 2; }
+    .svg-pt { fill: var(--ink-2); font: 600 10.5px var(--mono); }
+    .svg-pt-warn { fill: var(--warn-ink); font: 700 11.5px var(--mono); }
+    .doc-table-wrap { overflow-x: auto; margin: 10px 0; }
+    .doc-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .doc-table th, .doc-table td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-top: 1px solid var(--hairline); }
+    .doc-table th { color: var(--ink-3); font-weight: 600; border-top: 0; font-size: 12.5px; }
+    .doc-table .chip { white-space: nowrap; }
+    .mech-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .mech-card { padding: 16px 18px; border-radius: 10px; border: 1px solid var(--hairline); background: var(--bg); display: flex; flex-direction: column; gap: 10px; }
+    .mech-head { display: flex; flex-direction: column; gap: 3px; border-bottom: 1px solid var(--hairline); padding-bottom: 9px; }
+    .mech-head h3 { font-size: 15.5px; line-height: 1.3; margin: 0; font-weight: 600; color: var(--ink); }
+    .mech-meta { font-size: 11.5px; color: var(--ink-3); }
+    .mech-steps { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+    .mech-steps li { margin-bottom: 6px; }
+    .mech-steps li:last-child { margin-bottom: 0; }
+    .mech-box { margin-top: auto; padding: 10px 12px; border-radius: 8px; border-left: 3px solid var(--info-ink); background: var(--surface); font-size: 12.5px; line-height: 1.48; color: var(--ink-2); }
+    .mech-box.warn { margin-top: 0; border-left-color: var(--warn-ink); }
+    .mech-box p { margin: 3px 0 0; }
+    .mech-box-lbl { font: 600 10.5px/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-3); }
+    .doc-pre { background: var(--bg); border: 1px solid var(--hairline); border-radius: 8px; padding: 12px; overflow-x: auto; font: 12px/1.45 var(--mono); }
+    .doc-modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(10,10,9,0.68); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 18px; }
+    .doc-modal-backdrop.open { display: flex; }
+    .doc-modal { width: min(880px, 100%); max-height: 88vh; display: flex; flex-direction: column; border-radius: 14px; border: 1px solid var(--hairline-strong); background: var(--surface); color: var(--ink); overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
+    .doc-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--hairline); }
+    .doc-modal-body { padding: 20px 24px 28px; overflow-y: auto; font-size: 14.5px; line-height: 1.6; overflow-wrap: anywhere; }
+    .doc-modal-body h2, .doc-modal-body h3, .doc-modal-body h4 { font-family: var(--serif); margin: 18px 0 8px; }
+    .doc-modal-body code { font-family: var(--mono); font-size: 0.9em; padding: 1px 4px; border-radius: 4px; background: var(--bg); }
+    .slide-nav { display: none; position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 40; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--hairline-strong); background: color-mix(in srgb, var(--surface) 95%, transparent); backdrop-filter: blur(8px); box-shadow: 0 10px 30px rgba(0,0,0,0.18); white-space: nowrap; max-width: calc(100vw - 24px); }
+    .slide-nav .btn { white-space: nowrap; flex-shrink: 0; }
+    .slide-nav .mono { white-space: nowrap; flex-shrink: 0; }
+    html[data-mode="slides"] .slide-nav { display: inline-flex; }
+    html[data-mode="slides"] .wrap { min-height: calc(100vh - 64px); display: flex; flex-direction: column; justify-content: flex-start; padding-top: 24px; padding-bottom: 108px; }
+    html[data-mode="slides"] .slide-frame { display: none; margin-top: 0; }
+    html[data-mode="slides"] .slide-frame.active-slide { display: block; animation: slideIn 180ms ease-out; }
+    html[data-mode="slides"] footer, html[data-mode="slides"] .local-cv-box { display: none; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .limits-list { margin: 8px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 14px; }
+    .limits-list li { margin-bottom: 6px; }
+    .local-cv-box {
+      margin-top: 28px; padding: 18px 20px; border-radius: 12px;
+      border: 1px dashed var(--info-border); background: color-mix(in srgb, var(--info-bg) 35%, var(--surface));
+      overflow-wrap: anywhere;
+    }
+    .local-cv-box code { overflow-wrap: anywhere; word-break: break-word; }
+    .local-cv-item {
+      padding: 10px 12px; border-radius: 8px; border: 1px solid var(--hairline);
+      background: var(--surface); margin-top: 8px; display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; flex-wrap: wrap;
+    }
+    .req-pill {
+      display: inline-flex; padding: 1px 6px; border-radius: 4px; font: 600 10.5px/1.3 var(--mono);
+      background: var(--info-bg); color: var(--info-ink); border: 1px solid var(--info-border); margin-right: 4px;
+    }
+    .mono { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); overflow-wrap: anywhere; }
+    footer {
+      margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--hairline);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      font-size: 12.5px; color: var(--ink-3);
+    }
+    @media (max-width: 640px) {
+      .wrap { padding: 20px 14px 56px; }
+      .arch-arrow { display: none; }
+      .section { padding: 15px; }
+      .viz-groups, .mech-grid, .deliverable-grid, .visual-grid { grid-template-columns: minmax(0, 1fr); }
+      .viz-svg-wrap { padding: 6px; }
+      .doc-table thead { display: none; }
+      .doc-table, .doc-table tbody, .doc-table tr, .doc-table td { display: block; width: 100%; }
+      .doc-table tr { border-top: 1px solid var(--hairline); padding: 10px 0; }
+      .doc-table tr:first-child { border-top: 0; padding-top: 2px; }
+      .doc-table td { border-top: 0; padding: 2px 0; }
+      .doc-table td:first-child { font-weight: 600; color: var(--ink); }
+      .doc-table .chip { white-space: normal; margin-top: 4px; }
+      .slide-nav { gap: 6px; padding: 6px 10px; }
+      .slide-nav .btn { padding: 5px 10px; font-size: 12px; }
+    }
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .topbar, .slide-nav, .local-cv-box, .cta-row, .doc-modal-backdrop { display: none !important; }
+      html[data-mode="slides"] .slide-frame, .slide-frame { display: block !important; animation: none !important; }
+      .wrap { max-width: none; padding: 0; }
+      .section, .metric-tile, .mech-card, .visual-card, .deliverable-card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand-back" href="../../">← <span data-en="NE·ONE Studio" data-de="NE·ONE Studio">NE·ONE Studio</span></a>
+      <div class="top-controls">
+        <div class="seg-toggle" role="group" aria-label="View mode">
+          <button type="button" id="mode-article" class="active" data-en="Article" data-de="Artikel">Article</button>
+          <button type="button" id="mode-slides" data-en="Slides" data-de="Präsentation">Slides</button>
+        </div>
+        <div class="seg-toggle" role="group" aria-label="Language">
+          <button type="button" id="lang-en" class="active">EN</button>
+          <button type="button" id="lang-de">DE</button>
+        </div>
+        
+        <button type="button" id="theme-toggle" class="btn" aria-label="Toggle theme" data-en="◐ Theme" data-de="◐ Design">◐ Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="slide-frame active-slide">
+    <div class="eyebrow">
+      <span data-en="Case Study · Deniz Yüksel" data-de="Fallstudie · Deniz Yüksel">Case Study · Deniz Yüksel</span>
+      <span class="chip info" data-en="Audited prototype · v1 complete" data-de="Geprüfter Prototyp · v1 abgeschlossen">Audited prototype · v1 complete</span>
+      <span class="chip" data-en="Viewing-only showcase" data-de="Ansichtsmodus">Viewing-only showcase</span>
+    </div>
+
+    <h1 data-en="Turning videos into pages you can check" data-de="Aus Videos werden überprüfbare Seiten">Turning videos into pages you can check</h1>
+    <p class="thesis" data-en="This prototype reads what is said in a video and what is written on its slides, then lays each part out as a table, timeline, argument map or steps, with a time next to every statement. It lost none of the words it read, but it often chose the wrong layout, and plain text of about the same length showed more of the facts." data-de="Dieser Prototyp erfasst, was in einem Video gesagt wird und was auf den Folien steht, und stellt jeden Abschnitt als Tabelle, Zeitstrahl, Argumentationskarte oder Schrittfolge dar, mit einer Zeitangabe zu jeder Aussage. Von den gelesenen Wörtern ging keines verloren, doch die Darstellung war oft falsch gewählt, und etwa gleich langer Fließtext zeigte mehr Fakten.">This prototype reads what is said in a video and what is written on its slides, then lays each part out as a table, timeline, argument map or steps, with a time next to every statement. It lost none of the words it read, but it often chose the wrong layout, and plain text of about the same length showed more of the facts.</p>
+    <p class="section-sub" style="margin-top:-10px;margin-bottom:16px;" data-en="Tested on six short slide videos, one nine-minute film, and three real YouTube documentaries (72 minutes total). It runs on one Mac, without a paid AI service." data-de="Getestet mit sechs kurzen Folienvideos, einem neunminütigen Film und drei echten YouTube-Dokumentationen (72 Minuten gesamt). Läuft auf einem Mac, ohne kostenpflichtigen KI-Dienst.">Tested on six short slide videos, one nine-minute film, and three real YouTube documentaries (72 minutes total). It runs on one Mac, without a paid AI service.</p>
+
+    <div class="cta-row">
+      
+      
+      
+      <button type="button" class="btn" data-open-doc="doc-0" data-en="Rules and test plan ▤" data-de="Regeln und Testplan (englisch) ▤">Rules and test plan ▤</button><button type="button" class="btn" data-open-doc="doc-1" data-en="Review of the rules ▤" data-de="Prüfung der Regeln (englisch) ▤">Review of the rules ▤</button><button type="button" class="btn" data-open-doc="doc-2" data-en="Review of the software ▤" data-de="Prüfung der Software (englisch) ▤">Review of the software ▤</button><button type="button" class="btn" data-open-doc="doc-3" data-en="Real-video test report (3 YouTube documentaries) ▤" data-de="Testbericht mit 3 echten YouTube-Videos (englisch) ▤">Real-video test report (3 YouTube documentaries) ▤</button><button type="button" class="btn" data-open-doc="doc-4" data-en="Comparison with plain text ▤" data-de="Vergleich mit Fließtext (englisch) ▤">Comparison with plain text ▤</button>
+      <a class="btn" href="../../" data-en="← All NE·ONE Work" data-de="← Alle NE·ONE Projekte">← All NE·ONE Work</a>
+    </div>
+
+    <div class="stack-row"><span class="chip" data-en="Python" data-de="Python">Python</span><span class="chip" data-en="Swift" data-de="Swift">Swift</span><span class="chip" data-en="Apple text and speech recognition" data-de="Apple Text- und Spracherkennung">Apple text and speech recognition</span><span class="chip" data-en="JSON Schema" data-de="JSON Schema">JSON Schema</span><span class="chip" data-en="HTML/CSS/JavaScript" data-de="HTML/CSS/JavaScript">HTML/CSS/JavaScript</span><span class="chip" data-en="Automated tests" data-de="Automatische Tests">Automated tests</span></div>
+
+    <section class="metrics-grid" aria-label="Key outcomes">
+            <div class="metric-tile">
+                  <div class="metric-val" data-en="0 of 15,175" data-de="0 von 15.175">0 of 15,175</div>
+                  <div class="metric-label" data-en="Spoken words missing across all ten videos (seven controlled tests plus three real YouTube documentaries, 72 min)" data-de="Gesprochene Wörter, die in allen zehn Videos fehlen (sieben Kontrolltests plus drei echte YouTube-Dokumentationen, 72 Min.)">Spoken words missing across all ten videos (seven controlled tests plus three real YouTube documentaries, 72 min)</div>
+                </div><div class="metric-tile">
+                  <div class="metric-val" data-en="137 of 148" data-de="137 von 148">137 of 148</div>
+                  <div class="metric-label" data-en="Slide lines read exactly; 7 differed only in spacing, 4 were misread without a warning" data-de="Folienzeilen exakt gelesen; 7 wichen nur in Leerzeichen ab, 4 wurden ohne Warnung falsch gelesen">Slide lines read exactly; 7 differed only in spacing, 4 were misread without a warning</div>
+                </div><div class="metric-tile">
+                  <div class="metric-val" data-en="52 of 67" data-de="52 von 67">52 of 67</div>
+                  <div class="metric-label" data-en="Facts in the page&#39;s first view on four sample videos; plain text of about the same length kept 58" data-de="Fakten in der ersten Ansicht der Seite bei vier Beispielvideos; etwa gleich langer Fließtext enthielt 58">Facts in the page&#39;s first view on four sample videos; plain text of about the same length kept 58</div>
+                </div><div class="metric-tile">
+                  <div class="metric-val" data-en="1 of 6" data-de="1 von 6">1 of 6</div>
+                  <div class="metric-label" data-en="Slides given the best layout in the reviewer&#39;s deliberately hard video; the builder&#39;s first test gave 7 of 10" data-de="Folien mit der besten Darstellung im bewusst schweren Prüfvideo; der erste eigene Test ergab 7 von 10">Slides given the best layout in the reviewer&#39;s deliberately hard video; the builder&#39;s first test gave 7 of 10</div>
+                </div>
+          </section>
+    </div>
+
+    <section class="section slide-frame">
+    <h2 data-en="How the tool keeps the facts, and how we tested it" data-de="Wie das Werkzeug Fakten bewahrt und wie wir es getestet haben">How the tool keeps the facts, and how we tested it</h2>
+    <p class="section-sub" data-en="The steps in the code, the simpler option we compared, and what the review found." data-de="Die Schritte im Code, die einfachere Alternative im Vergleich und die Funde der Prüfung.">The steps in the code, the simpler option we compared, and what the review found.</p>
+    <div class="mech-grid">
+      <article class="mech-card">
+            <div class="mech-head">
+              <h3 data-en="1. Read speech and slides separately" data-de="1. Sprache und Folien getrennt lesen">1. Read speech and slides separately</h3>
+              <span class="mono mech-meta" data-en="vp/transcript.py, vp/visual.py · no paid service" data-de="vp/transcript.py, vp/visual.py · kein kostenpflichtiger Dienst">vp/transcript.py, vp/visual.py · no paid service</span>
+            </div>
+            <ol class="mech-steps"><li data-en="Speech: captions become sentences. Each word gets a time estimated from its caption." data-de="Sprache: Aus Untertiteln werden Sätze. Jedes Wort erhält eine aus dem Untertitel geschätzte Zeit.">Speech: captions become sentences. Each word gets a time estimated from its caption.</li><li data-en="Slides: the tool takes one still per second, reads the text and notes when each line appears and disappears." data-de="Folien: Das Werkzeug nimmt ein Standbild pro Sekunde, liest den Text und merkt sich, wann jede Zeile erscheint und verschwindet.">Slides: the tool takes one still per second, reads the text and notes when each line appears and disappears.</li><li data-en="Position and size show what a line is: text in columns becomes a table, a numbered line becomes a step." data-de="Position und Größe zeigen, was eine Zeile ist: Text in Spalten wird zur Tabelle, eine nummerierte Zeile zum Schritt.">Position and size show what a line is: text in columns becomes a table, a numbered line becomes a step.</li></ol>
+            <div class="mech-box">
+                    <div class="mech-box-lbl" data-en="Why this over alternatives" data-de="Warum diese Lösung statt Alternativen">Why this over alternatives</div>
+                    <p data-en="Using only the transcript would be simpler, but it holds 0 of the 31 facts shown only on slides. The full page holds 30." data-de="Nur das Transkript zu nutzen wäre einfacher, doch es enthält 0 der 31 Fakten, die nur auf Folien stehen. Die vollständige Seite enthält 30.">Using only the transcript would be simpler, but it holds 0 of the 31 facts shown only on slides. The full page holds 30.</p>
+                  </div>
+            <div class="mech-box warn">
+                    <div class="mech-box-lbl" data-en="What the audit caught" data-de="Was das Audit fand">What the audit caught</div>
+                    <p data-en="4 of 148 slide lines were misread without a warning. Drawings are not described, and charts were never tested." data-de="4 von 148 Folienzeilen wurden ohne Warnung falsch gelesen. Zeichnungen werden nicht beschrieben, Diagramme wurden nie getestet.">4 of 148 slide lines were misread without a warning. Drawings are not described, and charts were never tested.</p>
+                  </div>
+          </article><article class="mech-card">
+            <div class="mech-head">
+              <h3 data-en="2. Reject any file that loses a word" data-de="2. Dateien mit verlorenen Wörtern ablehnen">2. Reject any file that loses a word</h3>
+              <span class="mono mech-meta" data-en="vp/build.py, vp/validate.py, vp/page.py" data-de="vp/build.py, vp/validate.py, vp/page.py">vp/build.py, vp/validate.py, vp/page.py</span>
+            </div>
+            <ol class="mech-steps"><li data-en="Every caption and slide line gets a number. Each statement lists the numbers it came from." data-de="Jeder Untertitel und jede Folienzeile erhält eine Nummer. Jede Aussage nennt die Nummern, aus denen sie stammt.">Every caption and slide line gets a number. Each statement lists the numbers it came from.</li><li data-en="A checker recounts the words. If one is missing and not listed as left out, no page is written." data-de="Ein Prüfprogramm zählt die Wörter nach. Fehlt eines, ohne als ausgelassen vermerkt zu sein, entsteht keine Seite.">A checker recounts the words. If one is missing and not listed as left out, no page is written.</li><li data-en="If speech and slide give different values, both stay. Recognised conflicts are marked on the page." data-de="Nennen Sprache und Folie verschiedene Werte, bleiben beide erhalten. Erkannte Widersprüche sind auf der Seite markiert.">If speech and slide give different values, both stay. Recognised conflicts are marked on the page.</li></ol>
+            <div class="mech-box">
+                    <div class="mech-box-lbl" data-en="Why this over alternatives" data-de="Warum diese Lösung statt Alternativen">Why this over alternatives</div>
+                    <p data-en="A summary a third as long as the speech takes about 1 minute to read instead of 5, by estimate. It kept 12 of 67 facts; the full page kept 66." data-de="Eine Zusammenfassung mit einem Drittel der Länge liest sich geschätzt in 1 statt 5 Minuten. Sie enthielt 12 von 67 Fakten, die vollständige Seite 66.">A summary a third as long as the speech takes about 1 minute to read instead of 5, by estimate. It kept 12 of 67 facts; the full page kept 66.</p>
+                  </div>
+            <div class="mech-box warn">
+                    <div class="mech-box-lbl" data-en="What the audit caught" data-de="Was das Audit fand">What the audit caught</div>
+                    <p data-en="The checker compares the page with what the tool read, not with the slide itself, so a misreading passes. Only 2 of 5 conflicts in the samples were recognised." data-de="Verglichen wird mit dem gelesenen Text, nicht mit der Folie selbst. Lesefehler fallen also nicht auf. Nur 2 von 5 Widersprüchen in den Beispielen wurden erkannt.">The checker compares the page with what the tool read, not with the slide itself, so a misreading passes. Only 2 of 5 conflicts in the samples were recognised.</p>
+                  </div>
+          </article><article class="mech-card">
+            <div class="mech-head">
+              <h3 data-en="3. Compare with plain text on equal terms" data-de="3. Fair mit Fließtext vergleichen">3. Compare with plain text on equal terms</h3>
+              <span class="mono mech-meta" data-en="eval/baseline.py, eval/run.py · repeatable" data-de="eval/baseline.py, eval/run.py · wiederholbar">eval/baseline.py, eval/run.py · repeatable</span>
+            </div>
+            <ol class="mech-steps"><li data-en="The plain text is built from the same speech and slide text as the page." data-de="Der Fließtext entsteht aus demselben gesprochenen Text und Folientext wie die Seite.">The plain text is built from the same speech and slide text as the page.</li><li data-en="It copies whole sentences, those with the most frequent words first, and may not be longer than the page&#39;s first view." data-de="Er übernimmt ganze Sätze, zuerst die mit den häufigsten Wörtern, und darf nicht länger sein als die erste Ansicht der Seite.">It copies whole sentences, those with the most frequent words first, and may not be longer than the page&#39;s first view.</li><li data-en="A list of facts, written before the first run, is checked against both. A fact counts only if its exact words are there." data-de="Eine vor dem ersten Lauf geschriebene Faktenliste wird mit beiden abgeglichen. Ein Fakt zählt nur, wenn er wörtlich vorkommt.">A list of facts, written before the first run, is checked against both. A fact counts only if its exact words are there.</li></ol>
+            <div class="mech-box">
+                    <div class="mech-box-lbl" data-en="Why this over alternatives" data-de="Warum diese Lösung statt Alternativen">Why this over alternatives</div>
+                    <p data-en="Compared only with the short speech summary, the page would look like a clear winner: 52 facts against 12. Given the same material, plain text wins with 58." data-de="Nur mit der kurzen Zusammenfassung verglichen, sähe die Seite wie der klare Sieger aus: 52 Fakten gegen 12. Mit demselben Material gewinnt der Fließtext mit 58.">Compared only with the short speech summary, the page would look like a clear winner: 52 facts against 12. Given the same material, plain text wins with 58.</p>
+                  </div>
+            <div class="mech-box warn">
+                    <div class="mech-box-lbl" data-en="What the audit caught" data-de="Was das Audit fand">What the audit caught</div>
+                    <p data-en="The reviewer&#39;s own video gave the same picture: 18 of 26 facts for the page, 23 for plain text. Nobody was timed while reading." data-de="Das Prüfvideo ergab dasselbe Bild: 18 von 26 Fakten für die Seite, 23 für den Fließtext. Lesezeiten wurden nicht gemessen.">The reviewer&#39;s own video gave the same picture: 18 of 26 facts for the page, 23 for plain text. Nobody was timed while reading.</p>
+                  </div>
+          </article>
+    </div>
+    
+  </section>
+<section class="section slide-frame">
+    <h2 data-en="Facts kept: the page against plain text" data-de="Erhaltene Fakten: Seite und Fließtext im Vergleich">Facts kept: the page against plain text</h2>
+    <p class="section-sub" data-en="Plain text and first view are about equally long. The full page is longer. More facts is better." data-de="Fließtext und erste Ansicht sind etwa gleich lang. Die vollständige Seite ist länger. Mehr Fakten sind besser.">Plain text and first view are about equally long. The full page is longer. More facts is better.</p>
+    <div class="viz-groups">
+      <div class="viz-group">
+            <h3 data-en="All facts, four sample videos" data-de="Alle Fakten, vier Beispielvideos">All facts, four sample videos</h3>
+            <div class="viz-bar tone-muted">
+                  <div class="viz-bar-meta">
+                    <span data-en="Short speech summary" data-de="Kurze Zusammenfassung">Short speech summary</span>
+                    <strong data-en="12 of 67" data-de="12 von 67">12 of 67</strong>
+                  </div>
+                  <div class="viz-track"><div class="viz-fill" style="width:17.9%"></div></div>
+                </div><div class="viz-bar tone-info">
+                  <div class="viz-bar-meta">
+                    <span data-en="Plain text" data-de="Fließtext">Plain text</span>
+                    <strong data-en="58 of 67" data-de="58 von 67">58 of 67</strong>
+                  </div>
+                  <div class="viz-track"><div class="viz-fill" style="width:86.6%"></div></div>
+                </div><div class="viz-bar tone-warn">
+                  <div class="viz-bar-meta">
+                    <span data-en="Page, first view" data-de="Seite, erste Ansicht">Page, first view</span>
+                    <strong data-en="52 of 67" data-de="52 von 67">52 of 67</strong>
+                  </div>
+                  <div class="viz-track"><div class="viz-fill" style="width:77.6%"></div></div>
+                </div><div class="viz-bar tone-go">
+                  <div class="viz-bar-meta">
+                    <span data-en="Page, all open" data-de="Seite, alles geöffnet">Page, all open</span>
+                    <strong data-en="66 of 67" data-de="66 von 67">66 of 67</strong>
+                  </div>
+                  <div class="viz-track"><div class="viz-fill" style="width:98.5%"></div></div>
+                </div>
+          </div><div class="viz-group">
+            <h3 data-en="Facts shown only on slides, same videos" data-de="Nur auf Folien gezeigte Fakten, dieselben Videos">Facts shown only on slides, same videos</h3>
+            <div class="viz-bar tone-muted">
+                  <div class="viz-bar-meta">
+                    <span data-en="Short speech summary" data-de="Kurze Zusammenfassung">Short speech summary</span>
+                    <strong data-en="0 of 31" data-de="0 von 31">0 of 31</strong>
+                  </div>
+                  <div class="viz-track"><div class="viz-fill" style="width:0%"></div></div>
+                </div><div class="viz-bar tone-info">
+                  <div class="viz-bar-meta">
+                    <span data-en="Plain text" data-de="Fließtext">Plain text</span>
+                    <strong data-en="24 of 31" data-de="24 von 31">24 of 31</strong>
+                  </div>
+                  <div class="viz-track"><div class="viz-fill" style="width:77.4%"></div></div>
+                </div><div class="viz-bar tone-warn">
+                  <div class="viz-bar-meta">
+                    <span data-en="Page, first view" data-de="Seite, erste Ansicht">Page, first view</span>
+                    <strong data-en="22 of 31" data-de="22 von 31">22 of 31</strong>
+                  </div>
+                  <div class="viz-track"><div class="viz-fill" style="width:71%"></div></div>
+                </div><div class="viz-bar tone-go">
+                  <div class="viz-bar-meta">
+                    <span data-en="Page, all open" data-de="Seite, alles geöffnet">Page, all open</span>
+                    <strong data-en="30 of 31" data-de="30 von 31">30 of 31</strong>
+                  </div>
+                  <div class="viz-track"><div class="viz-fill" style="width:96.8%"></div></div>
+                </div>
+          </div><div class="viz-group">
+            <h3 data-en="All facts, reviewer&#39;s unseen video" data-de="Alle Fakten, neues Prüfvideo">All facts, reviewer&#39;s unseen video</h3>
+            <div class="viz-bar tone-muted">
+                  <div class="viz-bar-meta">
+                    <span data-en="Short speech summary" data-de="Kurze Zusammenfassung">Short speech summary</span>
+                    <strong data-en="3 of 26" data-de="3 von 26">3 of 26</strong>
+                  </div>
+                  <div class="viz-track"><div class="viz-fill" style="width:11.5%"></div></div>
+                </div><div class="viz-bar tone-info">
+                  <div class="viz-bar-meta">
+                    <span data-en="Plain text" data-de="Fließtext">Plain text</span>
+                    <strong data-en="23 of 26" data-de="23 von 26">23 of 26</strong>
+                  </div>
+                  <div class="viz-track"><div class="viz-fill" style="width:88.5%"></div></div>
+                </div><div class="viz-bar tone-warn">
+                  <div class="viz-bar-meta">
+                    <span data-en="Page, first view" data-de="Seite, erste Ansicht">Page, first view</span>
+                    <strong data-en="18 of 26" data-de="18 von 26">18 of 26</strong>
+                  </div>
+                  <div class="viz-track"><div class="viz-fill" style="width:69.2%"></div></div>
+                </div><div class="viz-bar tone-go">
+                  <div class="viz-bar-meta">
+                    <span data-en="Page, all open" data-de="Seite, alles geöffnet">Page, all open</span>
+                    <strong data-en="26 of 26" data-de="26 von 26">26 of 26</strong>
+                  </div>
+                  <div class="viz-track"><div class="viz-fill" style="width:100%"></div></div>
+                </div>
+          </div>
+    </div>
+    <p class="viz-note" data-en="Length on the samples: plain text 959 words, first view 990, full page 1,231. In the reviewer&#39;s video: 250, 251 and 360. The builder of the rules also wrote the sample videos, and one rule changed after the first run. A good human writer would probably beat this plain text." data-de="Länge bei den Beispielen: Fließtext 959 Wörter, erste Ansicht 990, vollständige Seite 1.231. Im Prüfvideo: 250, 251 und 360. Regeln und Beispielvideos stammen aus derselben Hand, und eine Regel wurde nach dem ersten Lauf geändert. Ein guter menschlicher Text wäre vermutlich besser als dieser Fließtext.">Length on the samples: plain text 959 words, first view 990, full page 1,231. In the reviewer&#39;s video: 250, 251 and 360. The builder of the rules also wrote the sample videos, and one rule changed after the first run. A good human writer would probably beat this plain text.</p>
+  </section>
+<section class="section slide-frame">
+    <h2 data-en="How the tool chooses a layout and what to show first" data-de="Wie das Werkzeug Darstellung und erste Ansicht wählt">How the tool chooses a layout and what to show first</h2>
+    <p class="section-sub" data-en="Both decisions follow fixed word and position rules. This is where most errors arise." data-de="Beides folgt festen Regeln für Wörter und Positionen. Hier entstehen die meisten Fehler.">Both decisions follow fixed word and position rules. This is where most errors arise.</p>
+    <div class="mech-grid">
+      <article class="mech-card">
+            <div class="mech-head">
+              <h3 data-en="4. Try six layouts on each part" data-de="4. Sechs Darstellungen je Abschnitt testen">4. Try six layouts on each part</h3>
+              <span class="mono mech-meta" data-en="vp/route.py · same input, same result" data-de="vp/route.py · gleiche Eingabe, gleiches Ergebnis">vp/route.py · same input, same result</span>
+            </div>
+            <ol class="mech-steps"><li data-en="A new slide heading or an announced topic starts a new part. Long stretches are cut where the vocabulary changes." data-de="Eine neue Folienüberschrift oder ein angekündigtes Thema beginnt einen Abschnitt. Lange Strecken werden dort geteilt, wo sich der Wortschatz ändert.">A new slide heading or an announced topic starts a new part. Long stretches are cut where the vocabulary changes.</li><li data-en="Six layouts are tried: argument map, table, cause and process flow, timeline, steps and exact text. Each has a condition, such as three different dates for a timeline." data-de="Sechs Darstellungen werden getestet: Argumentationskarte, Tabelle, Ursachen- und Ablaufdiagramm, Zeitstrahl, Schritte und exakter Text. Jede hat eine Bedingung, der Zeitstrahl etwa drei verschiedene Daten.">Six layouts are tried: argument map, table, cause and process flow, timeline, steps and exact text. Each has a condition, such as three different dates for a timeline.</li><li data-en="The layout that covers the most statements wins. If none fits, slide text and speech are shown as they are." data-de="Es gewinnt die Darstellung, die die meisten Aussagen abdeckt. Passt keine, erscheinen Folientext und Sprache unverändert.">The layout that covers the most statements wins. If none fits, slide text and speech are shown as they are.</li></ol>
+            <div class="mech-box">
+                    <div class="mech-box-lbl" data-en="Why this over alternatives" data-de="Warum diese Lösung statt Alternativen">Why this over alternatives</div>
+                    <p data-en="Always using the most common layout would have been right for 2 of 10 slides in two new sample videos. The rules were right for 7 of 10 on the first run." data-de="Immer die häufigste Darstellung zu nehmen, hätte bei 2 von 10 Folien aus zwei neuen Beispielvideos gestimmt. Die Regeln lagen im ersten Lauf bei 7 von 10 richtig.">Always using the most common layout would have been right for 2 of 10 slides in two new sample videos. The rules were right for 7 of 10 on the first run.</p>
+                  </div>
+            <div class="mech-box warn">
+                    <div class="mech-box-lbl" data-en="What the audit caught" data-de="Was das Audit fand">What the audit caught</div>
+                    <p data-en="In the reviewer&#39;s video, &quot;1900 loaves a week&quot; was read as the year 1900 and put on a timeline. An argument without words such as &quot;because&quot; was not recognised." data-de="Im Prüfvideo wurde „1900 loaves a week“ (1900 Brote pro Woche) als Jahr 1900 gelesen und auf einen Zeitstrahl gesetzt. Ein Argument ohne Wörter wie „because“ (weil) wurde nicht erkannt.">In the reviewer&#39;s video, &quot;1900 loaves a week&quot; was read as the year 1900 and put on a timeline. An argument without words such as &quot;because&quot; was not recognised.</p>
+                  </div>
+          </article><article class="mech-card">
+            <div class="mech-head">
+              <h3 data-en="5. Decide what to fold away" data-de="5. Entscheiden, was eingeklappt wird">5. Decide what to fold away</h3>
+              <span class="mono mech-meta" data-en="vp/build.py, vp/route.py, viewer/render.js" data-de="vp/build.py, vp/route.py, viewer/render.js">vp/build.py, vp/route.py, viewer/render.js</span>
+            </div>
+            <ol class="mech-steps"><li data-en="Each statement gets a score, for example when a reason is given for it or the speaker stresses it. From a score of two, it is marked &quot;possible main point&quot;." data-de="Jede Aussage erhält eine Wertung, etwa wenn ein Grund für sie genannt wird oder die sprechende Person sie betont. Ab einer Wertung von zwei gilt sie als „möglicher Hauptpunkt“.">Each statement gets a score, for example when a reason is given for it or the speaker stresses it. From a score of two, it is marked &quot;possible main point&quot;.</li><li data-en="In such a part, other statements fold behind a line like &quot;6 more statements&quot;. Without a main point, nothing is folded." data-de="In solchen Abschnitten verschwinden andere Aussagen hinter einer Zeile wie „6 more statements“ (6 weitere Aussagen). Ohne Hauptpunkt wird nichts eingeklappt.">In such a part, other statements fold behind a line like &quot;6 more statements&quot;. Without a main point, nothing is folded.</li><li data-en="One switch opens everything. Statements recognised as opinions or as conflicting values always stay visible." data-de="Ein Schalter öffnet alles. Als Meinung oder Widerspruch erkannte Aussagen bleiben immer sichtbar.">One switch opens everything. Statements recognised as opinions or as conflicting values always stay visible.</li></ol>
+            <div class="mech-box">
+                    <div class="mech-box-lbl" data-en="Why this over alternatives" data-de="Warum diese Lösung statt Alternativen">Why this over alternatives</div>
+                    <p data-en="The first version also folded opinions and hid 1 of 6 main points in two new videos. With the changed rule, all 6 are visible there." data-de="Die erste Fassung klappte auch Meinungen ein und verbarg 1 von 6 Hauptpunkten in zwei neuen Videos. Mit der geänderten Regel sind dort alle 6 sichtbar.">The first version also folded opinions and hid 1 of 6 main points in two new videos. With the changed rule, all 6 are visible there.</p>
+                  </div>
+            <div class="mech-box warn">
+                    <div class="mech-box-lbl" data-en="What the audit caught" data-de="Was das Audit fand">What the audit caught</div>
+                    <p data-en="In the reviewer&#39;s video, only 1 of 3 main points was marked. The first view hid both reasons of an argument. They are one click away, but a reader would not know." data-de="Im Prüfvideo wurde nur 1 von 3 Hauptpunkten markiert. Die erste Ansicht verbarg beide Gründe eines Arguments. Ein Klick zeigt sie, aber das ahnt niemand.">In the reviewer&#39;s video, only 1 of 3 main points was marked. The first view hid both reasons of an argument. They are one click away, but a reader would not know.</p>
+                  </div>
+          </article>
+    </div>
+    
+  </section>
+<section class="section slide-frame">
+    <h2 data-en="Layout and main points: own samples against an unseen video" data-de="Darstellung und Hauptpunkte: eigene Beispiele und neues Video">Layout and main points: own samples against an unseen video</h2>
+    <p class="section-sub" data-en="The rules did better on the builder&#39;s samples than on the video the reviewer wrote to challenge them." data-de="Bei den eigenen Beispielen schnitten die Regeln besser ab als bei dem Prüfvideo, das als Härtetest geschrieben wurde.">The rules did better on the builder&#39;s samples than on the video the reviewer wrote to challenge them.</p>
+    <div class="viz-groups">
+      <div class="viz-group">
+            <h3 data-en="Slides given the best layout" data-de="Folien mit der besten Darstellung">Slides given the best layout</h3>
+            <div class="viz-bar tone-muted">
+                  <div class="viz-bar-meta">
+                    <span data-en="Always the most common, own samples" data-de="Immer die häufigste, eigene Beispiele">Always the most common, own samples</span>
+                    <strong data-en="2 of 10" data-de="2 von 10">2 of 10</strong>
+                  </div>
+                  <div class="viz-track"><div class="viz-fill" style="width:20%"></div></div>
+                </div><div class="viz-bar tone-info">
+                  <div class="viz-bar-meta">
+                    <span data-en="Rules, same samples, first run" data-de="Regeln, dieselben Beispiele, erster Lauf">Rules, same samples, first run</span>
+                    <strong data-en="7 of 10" data-de="7 von 10">7 of 10</strong>
+                  </div>
+                  <div class="viz-track"><div class="viz-fill" style="width:70%"></div></div>
+                </div><div class="viz-bar tone-warn">
+                  <div class="viz-bar-meta">
+                    <span data-en="Rules, reviewer&#39;s video" data-de="Regeln, Prüfvideo">Rules, reviewer&#39;s video</span>
+                    <strong data-en="1 of 6" data-de="1 von 6">1 of 6</strong>
+                  </div>
+                  <div class="viz-track"><div class="viz-fill" style="width:16.7%"></div></div>
+                </div>
+          </div><div class="viz-group">
+            <h3 data-en="Main points marked as such" data-de="Als solche markierte Hauptpunkte">Main points marked as such</h3>
+            <div class="viz-bar tone-warn">
+                  <div class="viz-bar-meta">
+                    <span data-en="Four sample videos" data-de="Vier Beispielvideos">Four sample videos</span>
+                    <strong data-en="4 of 12" data-de="4 von 12">4 of 12</strong>
+                  </div>
+                  <div class="viz-track"><div class="viz-fill" style="width:33.3%"></div></div>
+                </div><div class="viz-bar tone-warn">
+                  <div class="viz-bar-meta">
+                    <span data-en="Reviewer&#39;s video" data-de="Prüfvideo">Reviewer&#39;s video</span>
+                    <strong data-en="1 of 3" data-de="1 von 3">1 of 3</strong>
+                  </div>
+                  <div class="viz-track"><div class="viz-fill" style="width:33.3%"></div></div>
+                </div>
+          </div><div class="viz-group">
+            <h3 data-en="Main points visible before unfolding" data-de="Vor dem Aufklappen sichtbare Hauptpunkte">Main points visible before unfolding</h3>
+            <div class="viz-bar tone-info">
+                  <div class="viz-bar-meta">
+                    <span data-en="Page, four samples, after the rule change" data-de="Seite, vier Beispiele, nach der Regeländerung">Page, four samples, after the rule change</span>
+                    <strong data-en="12 of 12" data-de="12 von 12">12 of 12</strong>
+                  </div>
+                  <div class="viz-track"><div class="viz-fill" style="width:100%"></div></div>
+                </div><div class="viz-bar tone-warn">
+                  <div class="viz-bar-meta">
+                    <span data-en="Page, reviewer&#39;s video" data-de="Seite, Prüfvideo">Page, reviewer&#39;s video</span>
+                    <strong data-en="1 of 3" data-de="1 von 3">1 of 3</strong>
+                  </div>
+                  <div class="viz-track"><div class="viz-fill" style="width:33.3%"></div></div>
+                </div><div class="viz-bar tone-muted">
+                  <div class="viz-bar-meta">
+                    <span data-en="Plain text, reviewer&#39;s video" data-de="Fließtext, Prüfvideo">Plain text, reviewer&#39;s video</span>
+                    <strong data-en="3 of 3" data-de="3 von 3">3 of 3</strong>
+                  </div>
+                  <div class="viz-track"><div class="viz-fill" style="width:100%"></div></div>
+                </div>
+          </div>
+    </div>
+    <p class="viz-note" data-en="These are small counts: with three main points, one answer moves the result by 33 percentage points. The reviewer knew the rules and aimed at their weak spots, so the unseen video is a stress test, not a typical case." data-de="Die Zahlen sind klein: Bei drei Hauptpunkten verschiebt eine Antwort das Ergebnis um 33 Prozentpunkte. Der prüfende Agent kannte die Regeln und zielte auf ihre Schwächen. Das Prüfvideo ist also ein Härtetest, kein typischer Fall.">These are small counts: with three main points, one answer moves the result by 33 percentage points. The reviewer knew the rules and aimed at their weak spots, so the unseen video is a stress test, not a typical case.</p>
+  </section>
+<section class="section slide-frame">
+    <h2 data-en="What the review confirmed and what it did not" data-de="Was die Prüfung bestätigte und was nicht">What the review confirmed and what it did not</h2>
+    <p class="section-sub" data-en="A second AI agent, with no part in the build, checked the work against the project&#39;s goals." data-de="Ein zweiter KI-Agent, der nicht am Bau beteiligt war, hat die Arbeit an den Projektzielen gemessen.">A second AI agent, with no part in the build, checked the work against the project&#39;s goals.</p>
+    <div class="doc-table-wrap"><table class="doc-table">
+      <thead><tr><th data-en="Goal" data-de="Ziel">Goal</th><th data-en="Measured" data-de="Gemessen">Measured</th><th data-en="Verdict" data-de="Urteil">Verdict</th></tr></thead>
+      <tbody>
+        <tr><td data-en="Lose no spoken words" data-de="Keine gesprochenen Wörter verlieren">Lose no spoken words</td><td data-en="0 of 2,849 words missing, seven videos" data-de="0 von 2.849 Wörtern fehlen, sieben Videos">0 of 2,849 words missing, seven videos</td><td><span class="chip go" data-en="Met" data-de="Erreicht">Met</span></td></tr><tr><td data-en="Pass all automatic tests" data-de="Alle automatischen Tests bestehen">Pass all automatic tests</td><td data-en="68 of 68 for the processing, 6 of 6 for the page at the time of the review" data-de="68 von 68 für die Verarbeitung, 6 von 6 für die Seite zum Zeitpunkt der Prüfung">68 of 68 for the processing, 6 of 6 for the page at the time of the review</td><td><span class="chip go" data-en="Met" data-de="Erreicht">Met</span></td></tr><tr><td data-en="Capture what is only on screen" data-de="Erfassen, was nur im Bild steht">Capture what is only on screen</td><td data-en="144 of 148 slide lines with the right words; the film has 35 stretches with undescribed pictures" data-de="144 von 148 Folienzeilen mit den richtigen Wörtern; im Film bleiben 35 Bildstrecken unbeschrieben">144 of 148 slide lines with the right words; the film has 35 stretches with undescribed pictures</td><td><span class="chip warn" data-en="Text only" data-de="Nur Text">Text only</span></td></tr><tr><td data-en="Link statements only with a reason" data-de="Aussagen nur begründet verknüpfen">Link statements only with a reason</td><td data-en="All 60 links name the word or sign behind them; 3 are the wrong kind and 17 in the film overstate a reason as a cause" data-de="Alle 60 Verknüpfungen nennen ihr Signalwort oder Zeichen; 3 sind von falscher Art, 17 im Film machen aus einem Grund eine Ursache">All 60 links name the word or sign behind them; 3 are the wrong kind and 17 in the film overstate a reason as a cause</td><td><span class="chip warn" data-en="Partly met" data-de="Teils erreicht">Partly met</span></td></tr><tr><td data-en="Tell main points from details" data-de="Hauptpunkte von Details trennen">Tell main points from details</td><td data-en="4 of 12 on the samples, 1 of 3 on the unseen video" data-de="4 von 12 bei den Beispielen, 1 von 3 beim neuen Video">4 of 12 on the samples, 1 of 3 on the unseen video</td><td><span class="chip warn" data-en="Not met" data-de="Nicht erreicht">Not met</span></td></tr><tr><td data-en="Join repeats in other words" data-de="Umformulierte Wiederholungen verbinden">Join repeats in other words</td><td data-en="2 of 12 on the samples, 0 of 2 on the unseen video" data-de="2 von 12 bei den Beispielen, 0 von 2 beim neuen Video">2 of 12 on the samples, 0 of 2 on the unseen video</td><td><span class="chip warn" data-en="Not met" data-de="Nicht erreicht">Not met</span></td></tr><tr><td data-en="Keep more facts than plain text of the same length" data-de="Mehr Fakten erhalten als gleich langer Fließtext">Keep more facts than plain text of the same length</td><td data-en="52 against 58 of 67 on the samples, 18 against 23 of 26 on the unseen video" data-de="52 gegen 58 von 67 bei den Beispielen, 18 gegen 23 von 26 beim neuen Video">52 against 58 of 67 on the samples, 18 against 23 of 26 on the unseen video</td><td><span class="chip warn" data-en="Not met" data-de="Nicht erreicht">Not met</span></td></tr><tr><td data-en="Test on public videos" data-de="Mit öffentlichen Videos testen">Test on public videos</td><td data-en="3 real YouTube documentaries run (72 min, 12,326 spoken words): 0 words lost, but 8.1× visual OCR noise flood (7,041 visual vs. 868 audio nodes) and 0.5% cross-channel merges" data-de="3 echte YouTube-Dokumentationen getestet (72 Min., 12.326 Wörter): 0 Wörter verloren, aber 8,1-fache OCR-Flut (7.041 Bild- vs. 868 Tonknoten) und 0,5 % kanalübergreifende Treffer">3 real YouTube documentaries run (72 min, 12,326 spoken words): 0 words lost, but 8.1× visual OCR noise flood (7,041 visual vs. 868 audio nodes) and 0.5% cross-channel merges</td><td><span class="chip warn" data-en="Tested (limits shown)" data-de="Getestet (Grenzen sichtbar)">Tested (limits shown)</span></td></tr>
+      </tbody>
+    </table></div>
+    
+  </section>
+
+    <section class="section slide-frame">
+      <h2 data-en="System Architecture" data-de="Systemarchitektur">System Architecture</h2>
+      <p class="section-sub" data-en="From the video file to a page on which every statement can be traced back to its moment in the video." data-de="Von der Videodatei zu einer Seite, auf der sich jede Aussage bis zu ihrer Stelle im Video zurückverfolgen lässt.">From the video file to a page on which every statement can be traced back to its moment in the video.</p>
+      
+    <div class="arch-flow" aria-label="System architecture pipeline">
+      
+        <div class="arch-node">
+          <div class="arch-node-title" data-en="1. Read the speech" data-de="1. Sprache erfassen">1. Read the speech</div>
+          <div class="arch-node-sub" data-en="From captions, or speech recognition on the Mac" data-de="Aus Untertiteln oder per Spracherkennung auf dem Mac">From captions, or speech recognition on the Mac</div>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-node">
+          <div class="arch-node-title" data-en="2. Read the slides" data-de="2. Folien lesen">2. Read the slides</div>
+          <div class="arch-node-sub" data-en="One still per second, text recognised on the Mac" data-de="Ein Standbild pro Sekunde, Texterkennung auf dem Mac">One still per second, text recognised on the Mac</div>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-node">
+          <div class="arch-node-title" data-en="3. Join and check" data-de="3. Verbinden und prüfen">3. Join and check</div>
+          <div class="arch-node-sub" data-en="All times are kept; a lost word rejects the file" data-de="Alle Zeiten bleiben; fehlt ein Wort, wird die Datei abgelehnt">All times are kept; a lost word rejects the file</div>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-node">
+          <div class="arch-node-title" data-en="4. Choose a layout" data-de="4. Darstellung wählen">4. Choose a layout</div>
+          <div class="arch-node-sub" data-en="Fixed rules try six layouts on each part" data-de="Feste Regeln testen sechs Darstellungen je Abschnitt">Fixed rules try six layouts on each part</div>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-node">
+          <div class="arch-node-title" data-en="5. Show the page" data-de="5. Seite anzeigen">5. Show the page</div>
+          <div class="arch-node-sub" data-en="Short or full view; each time opens that moment" data-de="Kurz- oder Vollansicht; jede Zeit führt zur Stelle im Video">Short or full view; each time opens that moment</div>
+        </div>
+        
+    </div>
+      <div class="visual-grid">
+              <figure class="visual-card" style="margin:0;">
+                    <img src="./assets/vp-case-argument-map.png" alt="Where it works: a recommendation with its reason, and a conflict between two spoken numbers. Sample video, short view." loading="lazy">
+                    <figcaption class="visual-cap" data-en="Where it works: a recommendation with its reason, and a conflict between two spoken numbers. Sample video, short view." data-de="Hier klappt es: eine Empfehlung mit Begründung und ein Widerspruch zwischen zwei gesprochenen Zahlen. Beispielvideo, Kurzansicht, Seite auf Englisch.">Where it works: a recommendation with its reason, and a conflict between two spoken numbers. Sample video, short view.</figcaption>
+                  </figure><figure class="visual-card" style="margin:0;">
+                    <img src="./assets/vp-case-misread-timeline.png" alt="Where it fails: loaves and rolls per week appear as the years 1900 and 2000. Reviewer&#39;s video, short view." loading="lazy">
+                    <figcaption class="visual-cap" data-en="Where it fails: loaves and rolls per week appear as the years 1900 and 2000. Reviewer&#39;s video, short view." data-de="Hier scheitert es: Brote und Brötchen pro Woche erscheinen als Jahre 1900 und 2000. Prüfvideo, Kurzansicht, Seite auf Englisch.">Where it fails: loaves and rolls per week appear as the years 1900 and 2000. Reviewer&#39;s video, short view.</figcaption>
+                  </figure>
+            </div>
+    </section>
+
+    <section class="section slide-frame">
+      <h2 data-en="Verified Deliverables (5)" data-de="Ergebnisse &amp; Nachweise (5)">Verified Deliverables (5)</h2>
+      <p class="section-sub" data-en="Each component was designed, tested, and independently audited before downstream integration." data-de="Jede Komponente wurde eigenständig konzipiert, getestet und unabhängig auditiert.">Each component was designed, tested, and independently audited before downstream integration.</p>
+      <div class="deliverable-grid">
+        
+          <article class="del-card">
+            <div class="del-head">
+              <span class="mono" data-en="Research and test plan" data-de="Recherche und Testplan">Research and test plan</span>
+              <span class="chip go" data-en="Verified" data-de="Verifiziert">Verified</span>
+            </div>
+            <h3 class="del-title" data-en="Layout rules and test plan" data-de="Darstellungsregeln und Testplan">Layout rules and test plan</h3>
+            <p class="del-claim" data-en="Wrote seven rules for matching video content to a layout and a test plan with four public videos and 47 checkable facts. All 12 quoted sources were confirmed; the four videos have not been run yet." data-de="Sieben Regeln formuliert, die Videoinhalten eine Darstellung zuordnen, dazu einen Testplan mit vier öffentlichen Videos und 47 prüfbaren Fakten. Alle 12 zitierten Quellen wurden bestätigt; die vier Videos sind noch nicht getestet.">Wrote seven rules for matching video content to a layout and a test plan with four public videos and 47 checkable facts. All 12 quoted sources were confirmed; the four videos have not been run yet.</p>
+            <div class="del-assets">
+                    <button type="button" class="btn" style="padding:3px 8px;font-size:11.5px;" data-open-doc="doc-0" data-en="Rules and test plan ▤" data-de="Regeln und Testplan (englisch) ▤">Rules and test plan ▤</button><button type="button" class="btn" style="padding:3px 8px;font-size:11.5px;" data-open-doc="doc-1" data-en="Review of the rules ▤" data-de="Prüfung der Regeln (englisch) ▤">Review of the rules ▤</button>
+                  </div>
+          </article>
+          <article class="del-card">
+            <div class="del-head">
+              <span class="mono" data-en="Software and measurement" data-de="Software und Messung">Software and measurement</span>
+              <span class="chip go" data-en="Verified" data-de="Verifiziert">Verified</span>
+            </div>
+            <h3 class="del-title" data-en="Speech and slides in one checked file" data-de="Sprache und Folien in einer geprüften Datei">Speech and slides in one checked file</h3>
+            <p class="del-claim" data-en="Built a Python tool that joins speech and slide text into one file with times and rejects the file if a word is lost. Across ten test videos (including three real YouTube documentaries totaling 72 minutes), none of 15,175 spoken words went missing." data-de="Ein Python-Werkzeug gebaut, das Sprache und Folientext mit Zeitangaben in einer Datei verbindet und sie ablehnt, wenn ein Wort verloren geht. In zehn Testvideos (darunter drei echte YouTube-Dokumentationen mit 72 Minuten Laufzeit) fehlte keines von 15.175 gesprochenen Wörtern.">Built a Python tool that joins speech and slide text into one file with times and rejects the file if a word is lost. Across ten test videos (including three real YouTube documentaries totaling 72 minutes), none of 15,175 spoken words went missing.</p>
+            <div class="del-assets">
+                    <button type="button" class="btn" style="padding:3px 8px;font-size:11.5px;" data-open-doc="doc-2" data-en="Review of the software ▤" data-de="Prüfung der Software (englisch) ▤">Review of the software ▤</button><button type="button" class="btn" style="padding:3px 8px;font-size:11.5px;" data-open-doc="doc-3" data-en="Real-video test report (3 YouTube documentaries) ▤" data-de="Testbericht mit 3 echten YouTube-Videos (englisch) ▤">Real-video test report (3 YouTube documentaries) ▤</button>
+                  </div>
+          </article>
+          <article class="del-card">
+            <div class="del-head">
+              <span class="mono" data-en="Software and measurement" data-de="Software und Messung">Software and measurement</span>
+              <span class="chip go" data-en="Verified" data-de="Verifiziert">Verified</span>
+            </div>
+            <h3 class="del-title" data-en="Layout choice and comparison with plain text" data-de="Darstellungswahl und Vergleich mit Fließtext">Layout choice and comparison with plain text</h3>
+            <p class="del-claim" data-en="Built rules that choose a layout for each part of a video, and a repeatable comparison with plain text. The comparison showed that the layout kept fewer facts at about the same length: 52 against 58 of 67." data-de="Regeln gebaut, die für jeden Videoabschnitt eine Darstellung wählen, und einen wiederholbaren Vergleich mit Fließtext. Er zeigte, dass die Darstellung bei etwa gleicher Länge weniger Fakten enthielt: 52 gegen 58 von 67.">Built rules that choose a layout for each part of a video, and a repeatable comparison with plain text. The comparison showed that the layout kept fewer facts at about the same length: 52 against 58 of 67.</p>
+            <div class="del-assets">
+                    <button type="button" class="btn" style="padding:3px 8px;font-size:11.5px;" data-open-doc="doc-4" data-en="Comparison with plain text ▤" data-de="Vergleich mit Fließtext (englisch) ▤">Comparison with plain text ▤</button>
+                  </div>
+          </article>
+          <article class="del-card">
+            <div class="del-head">
+              <span class="mono" data-en="Reading page and case study" data-de="Leseseite und Fallstudie">Reading page and case study</span>
+              <span class="chip go" data-en="Verified" data-de="Verifiziert">Verified</span>
+            </div>
+            <h3 class="del-title" data-en="Reading page for desktop and phone" data-de="Leseseite für Computer und Handy">Reading page for desktop and phone</h3>
+            <p class="del-claim" data-en="Designed a reading page with a short and a full view that marks what was heard and what was seen. All 56 checked combinations of video, screen width, colour mode and view were free of overflow, overlapping text and weak contrast." data-de="Eine Leseseite mit Kurz- und Vollansicht gestaltet, die Gehörtes und Gesehenes kennzeichnet. Alle 56 geprüften Kombinationen aus Video, Bildschirmbreite, Farbmodus und Ansicht waren frei von Überlauf, überlappendem Text und schwachem Kontrast.">Designed a reading page with a short and a full view that marks what was heard and what was seen. All 56 checked combinations of video, screen width, colour mode and view were free of overflow, overlapping text and weak contrast.</p>
+            
+          </article>
+          <article class="del-card">
+            <div class="del-head">
+              <span class="mono" data-en="Reading page and case study" data-de="Leseseite und Fallstudie">Reading page and case study</span>
+              <span class="chip go" data-en="Verified" data-de="Verifiziert">Verified</span>
+            </div>
+            <h3 class="del-title" data-en="Case study in English and German" data-de="Fallstudie auf Deutsch und Englisch">Case study in English and German</h3>
+            <p class="del-claim" data-en="Wrote this case study in English and German. It explains how each result came about and reports the failures next to the successes." data-de="Diese Fallstudie auf Deutsch und Englisch verfasst. Sie erklärt, wie jedes Ergebnis zustande kam, und nennt Misserfolge neben Erfolgen.">Wrote this case study in English and German. It explains how each result came about and reports the failures next to the successes.</p>
+            
+          </article>
+      </div>
+    </section>
+
+    <section class="section slide-frame">
+            <h2 data-en="Known Limits &amp; Governance Boundaries" data-de="Bekannte Grenzen &amp; Governance-Rahmen">Known Limits &amp; Governance Boundaries</h2>
+            <p class="section-sub" data-en="Explicit operational boundaries documented before deployment." data-de="Bewusst dokumentierte Einsatzgrenzen vor dem Produktivbetrieb.">Explicit operational boundaries documented before deployment.</p>
+            <ul class="limits-list">
+              <li data-en="Tested on three real YouTube documentaries (72 minutes, 12,326 spoken words): zero spoken words were lost, but 1 fps OCR produced an 8.1× flood of garbled visual fragments (7,041 visual vs. 868 audio nodes), only 0.5% cross-channel merges (40 of 7,949), 328 fragmented sections, and conversational filler promoted as main points." data-de="Getestet an drei echten YouTube-Dokumentationen (72 Minuten, 12.326 gesprochene Wörter): Kein gesprochenes Wort ging verloren, aber 1-fps-OCR erzeugte eine 8,1-fache Flut verzerrter Textfragmente (7.041 Bild- gegen 868 Tonknoten), nur 0,5 % kanalübergreifende Verbindungen (40 von 7.949), 328 zerschnittene Abschnitte und Gesprächsfüller als Hauptpunkte.">Tested on three real YouTube documentaries (72 minutes, 12,326 spoken words): zero spoken words were lost, but 1 fps OCR produced an 8.1× flood of garbled visual fragments (7,041 visual vs. 868 audio nodes), only 0.5% cross-channel merges (40 of 7,949), 328 fragmented sections, and conversational filler promoted as main points.</li><li data-en="The slide videos are silent, and their speech is a caption file. Only the film has sound. There, speech recognition matched 1,728 of 1,754 caption words, without checking their order." data-de="Die Folienvideos sind stumm, ihre Sprache liegt als Untertiteldatei vor. Nur der Film hat Ton. Dort stimmte die Spracherkennung bei 1.728 von 1.754 Untertitelwörtern, ohne Prüfung der Reihenfolge.">The slide videos are silent, and their speech is a caption file. Only the film has sound. There, speech recognition matched 1,728 of 1,754 caption words, without checking their order.</li><li data-en="Nobody was timed or asked questions after reading, so we do not know whether the page helps people understand faster." data-de="Weder Lesezeit noch Verständnis wurden an Personen gemessen. Ob die Seite das Verstehen beschleunigt, ist also offen.">Nobody was timed or asked questions after reading, so we do not know whether the page helps people understand faster.</li><li data-en="The review was done by a second AI agent, not by an outside person. It wrote the unseen video and its answer key alone." data-de="Geprüft hat ein zweiter KI-Agent, keine außenstehende Person. Er schrieb das neue Video und dessen Lösungsschlüssel allein.">The review was done by a second AI agent, not by an outside person. It wrote the unseen video and its answer key alone.</li><li data-en="The tool works in English only." data-de="Das Werkzeug funktioniert nur auf Englisch.">The tool works in English only.</li><li data-en="The page was checked in Chrome at desktop and phone width, not on real phones, in Safari or with a screen reader." data-de="Die Seite wurde in Chrome in Computer- und Handybreite geprüft, nicht auf echten Handys, in Safari oder mit einem Screenreader.">The page was checked in Chrome at desktop and phone width, not on real phones, in Safari or with a screen reader.</li><li data-en="Missed reasons, wrong main points and rewording need an understanding of meaning, not more word rules. Letting a language model propose those labels is an idea, not yet built or tested." data-de="Übersehene Gründe, falsche Hauptpunkte und Umformulierungen erfordern Textverständnis statt weiterer Wortregeln. Ein Sprachmodell diese Markierungen vorschlagen zu lassen, ist eine Idee, noch nicht gebaut oder getestet.">Missed reasons, wrong main points and rewording need an understanding of meaning, not more word rules. Letting a language model propose those labels is an idea, not yet built or tested.</li>
+            </ul>
+          </section>
+
+    
+
+    <footer>
+      <span data-en="Built and independently audited inside NE·ONE by Deniz Yüksel." data-de="Konzipiert, umgesetzt und unabhängig auditiert in NE·ONE von Deniz Yüksel.">Built and independently audited inside NE·ONE by Deniz Yüksel.</span>
+      <a class="brand-back" href="../../" data-en="Explore the full NE·ONE studio →" data-de="Gesamtes NE·ONE Studio ansehen →">Explore the full NE·ONE studio →</a>
+    </footer>
+  </main>
+
+  <nav class="slide-nav" aria-label="Slide controls">
+    <button type="button" class="btn" id="slide-prev" data-en="← Prev" data-de="← Zurück">← Prev</button>
+    <span class="mono" id="slide-counter">1 / 1</span>
+    <button type="button" class="btn primary" id="slide-next" data-en="Next →" data-de="Weiter →">Next →</button>
+  </nav>
+
+  <div class="doc-modal-backdrop" id="doc-modal" role="dialog" aria-modal="true" aria-labelledby="doc-modal-title">
+    <div class="doc-modal">
+      <div class="doc-modal-head">
+        <strong id="doc-modal-title" style="font-size:15px;">Report</strong>
+        <button type="button" class="btn" id="doc-modal-close" data-en="Close ✕" data-de="Schließen ✕">Close ✕</button>
+      </div>
+      <div class="doc-modal-body" id="doc-modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      let lang = location.hash === '#de' ? 'de' : (localStorage.getItem('neone-case-lang') === 'de' ? 'de' : 'en');
+      let theme = localStorage.getItem('neone-theme') || 'light';
+      document.documentElement.dataset.theme = theme;
+
+      function applyLang(next) {
+        lang = next === 'de' ? 'de' : 'en';
+        localStorage.setItem('neone-case-lang', lang);
+        document.documentElement.lang = lang;
+        document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+        document.getElementById('lang-de').classList.toggle('active', lang === 'de');
+        document.querySelectorAll('[data-en]').forEach((el) => {
+          const val = el.getAttribute('data-' + lang) ?? el.getAttribute('data-en');
+          if (val !== null) el.textContent = val;
+        });
+        const pdfBtn = document.getElementById('download-pdf-btn');
+        if (pdfBtn) {
+          const basePdf = pdfBtn.getAttribute('href').split('?')[0];
+          pdfBtn.setAttribute('href', lang === 'de' ? basePdf + '?lang=de' : basePdf);
+        }
+      }
+      document.getElementById('lang-en').onclick = () => applyLang('en');
+      document.getElementById('lang-de').onclick = () => applyLang('de');
+      document.getElementById('theme-toggle').onclick = () => {
+        theme = theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = theme;
+        localStorage.setItem('neone-theme', theme);
+      };
+      applyLang(lang);
+
+      // Presentation / Slide Deck mode
+      const slides = [...document.querySelectorAll('.slide-frame')];
+      let slideIdx = 0;
+      const syncSlide = () => {
+        slides.forEach((s, i) => s.classList.toggle('active-slide', i === slideIdx));
+        const ctr = document.getElementById('slide-counter');
+        if (ctr) ctr.textContent = (slideIdx + 1) + ' / ' + slides.length;
+      };
+      const setMode = (mode) => {
+        const isSlides = mode === 'slides';
+        document.documentElement.dataset.mode = isSlides ? 'slides' : 'article';
+        document.getElementById('mode-article').classList.toggle('active', !isSlides);
+        document.getElementById('mode-slides').classList.toggle('active', isSlides);
+        if (isSlides) { syncSlide(); window.scrollTo({ top: 0 }); }
+      };
+      document.getElementById('mode-article').onclick = () => setMode('article');
+      document.getElementById('mode-slides').onclick = () => setMode('slides');
+      document.getElementById('slide-prev').onclick = () => { slideIdx = (slideIdx - 1 + slides.length) % slides.length; syncSlide(); };
+      document.getElementById('slide-next').onclick = () => { slideIdx = (slideIdx + 1) % slides.length; syncSlide(); };
+      document.addEventListener('keydown', (e) => {
+        if (modal.classList.contains('open')) {
+          if (e.key === 'Escape') modal.classList.remove('open');
+          return;
+        }
+        if (document.documentElement.dataset.mode !== 'slides') return;
+        if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); slideIdx = Math.min(slides.length - 1, slideIdx + 1); syncSlide(); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); slideIdx = Math.max(0, slideIdx - 1); syncSlide(); }
+        if (e.key === 'Escape') setMode('article');
+      });
+
+      // Visual in-page Report Modal (replaces raw .md text-editor downloads)
+      const docs = [{"id":"doc-0","label":"Rules and test plan","labelDe":"Regeln und Testplan (englisch)","branch":"","htmlBody":"\u003ch2>Turning a video into the right representation: rules, scoring and test videos\u003c/h2>\n\u003ch3>In short\u003c/h3>\n\u003cp>Choose the format for each part of a video by the relationship its content holds: support, comparison, cause, date, order or exact value. Use short prose when there is none. Read speech and picture separately, state each fact once, and move minor detail one level down instead of deleting it. Test the result with questions that have known answers, against a prose summary of the same length.\u003c/p>\n\u003cp>The rules are a design inference. The studies behind them did not test video, and nothing has been built or scored yet.\u003c/p>\n\u003ch3>1. What to extract\u003c/h3>\n\u003cp>Make one list of facts before choosing any format. Each entry has:\u003c/p>\n\u003cdiv class=\"doc-table-wrap\">\u003ctable class=\"doc-table\">\u003cthead>\u003ctr>\u003cth>Field\u003c/th>\u003cth>Content\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Statement\u003c/td>\u003ctd>One checkable fact\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Channel\u003c/td>\u003ctd>Speech only, picture only, both, or conflict\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Location\u003c/td>\u003ctd>Start and end time, plus the slide or frame\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Exact form\u003c/td>\u003ctd>Verbatim quote, number, code or equation\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Role\u003c/td>\u003ctd>Central or supplementary\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Relationship\u003c/td>\u003ctd>Supports, compares, causes, dated, next step, exact value, none\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Speaker\u003c/td>\u003ctd>Who says it, and whether it is a claim or an established fact\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003cp>Extraction rules:\u003c/p>\n\u003col>\u003cli>\u003cstrong>Transcribe speech with timestamps.\u003c/strong> Check names, numbers and repeated passages. The Whisper model card warns that output may include &quot;texts that are not actually spoken in the audio input&quot; [1].\u003c/li>\u003cli>\u003cstrong>Read the picture separately.\u003c/strong> Take a still frame whenever the slide, code or screen changes, and read small text at higher resolution. Gemini&#39;s documentation says fast action &quot;might lose detail due to the 1 FPS sampling rate&quot; [2]. That is a vendor default and may change.\u003c/li>\u003cli>\u003cstrong>Never merge a conflict silently.\u003c/strong> Keep both values, name the channel of each, and say which one can be checked.\u003c/li>\u003cli>\u003cstrong>Mark unreadable or inaudible content as missing.\u003c/strong> Do not guess.\u003c/li>\u003c/ol>\n\u003ch3>2. Format-selection matrix\u003c/h3>\n\u003cp>Split the video into parts, then apply the first rule that fits each part. A part with two relationships may use two formats, but each fact is stated in only one of them.\u003c/p>\n\u003cdiv class=\"doc-table-wrap\">\u003ctable class=\"doc-table\">\u003cthead>\u003ctr>\u003cth>Rule\u003c/th>\u003cth>Use when\u003c/th>\u003cth>Format\u003c/th>\u003cth>Must contain\u003c/th>\u003cth>The choice is wrong if\u003c/th>\u003cth>Basis\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>1. Argument\u003c/td>\u003ctd>A claim is backed or challenged by reasons\u003c/td>\u003ctd>Claim-evidence map\u003c/td>\u003ctd>Claim, evidence, objections, who says it\u003c/td>\u003ctd>No link can be labelled &quot;supports&quot; or &quot;challenges&quot;\u003c/td>\u003ctd>Inference; evidence for argument maps is weak. Studying ready-made concept maps, a related format, showed g = 0.43 [3]\u003c/td>\u003c/tr>\u003ctr>\u003ctd>2. Comparison\u003c/td>\u003ctd>Two or more items share two or more attributes\u003c/td>\u003ctd>Table\u003c/td>\u003ctd>Same attributes for every item, blanks marked\u003c/td>\u003ctd>Over a third of cells are empty (working threshold)\u003c/td>\u003ctd>Matching format to task helped exact-value tasks [4]\u003c/td>\u003c/tr>\u003ctr>\u003ctd>3. Cause or process\u003c/td>\u003ctd>One thing changes or feeds another\u003c/td>\u003ctd>Diagram with labelled arrows\u003c/td>\u003ctd>Direction, and what each arrow means\u003c/td>\u003ctd>Removing the arrows loses nothing\u003c/td>\u003ctd>A diagram must be built to use its advantages [5]\u003c/td>\u003c/tr>\u003ctr>\u003ctd>4. Time\u003c/td>\u003ctd>Three or more dated events\u003c/td>\u003ctd>Timeline\u003c/td>\u003ctd>Date, event, uncertainty\u003c/td>\u003ctd>Dates are missing or irrelevant\u003c/td>\u003ctd>Inference\u003c/td>\u003c/tr>\u003ctr>\u003ctd>5. Procedure\u003c/td>\u003ctd>The viewer must act in order\u003c/td>\u003ctd>Numbered steps\u003c/td>\u003ctd>Action, exact input, expected result\u003c/td>\u003ctd>Steps can be shuffled without harm\u003c/td>\u003ctd>Inference\u003c/td>\u003c/tr>\u003ctr>\u003ctd>6. Exact form\u003c/td>\u003ctd>Wording, code, equation or screen setting matters\u003c/td>\u003ctd>Verbatim block\u003c/td>\u003ctd>Exact text and location\u003c/td>\u003ctd>A paraphrase would serve equally well\u003c/td>\u003ctd>Inference\u003c/td>\u003c/tr>\u003ctr>\u003ctd>7. No structure\u003c/td>\u003ctd>None of the above fits\u003c/td>\u003ctd>One to three sentences\u003c/td>\u003ctd>The point and its source\u003c/td>\u003ctd>A relationship from rules 1-6 is present\u003c/td>\u003ctd>Fallback\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003cp>Rules for the whole page:\u003c/p>\n\u003cul>\u003cli>\u003cstrong>Two layers.\u003c/strong> Central facts come first; supplementary facts sit one click or one section below. Usability guidance says designs beyond two levels &quot;typically have low usability&quot; [6]. That is practitioner advice, not a controlled study.\u003c/li>\u003cli>\u003cstrong>Nothing dropped.\u003c/strong> Every listed fact appears in one layer or in a visible &quot;left out&quot; list with a reason.\u003c/li>\u003cli>\u003cstrong>Once only.\u003c/strong> Later mentions link back to the first.\u003c/li>\u003cli>\u003cstrong>Source on every fact.\u003c/strong> Give its time and channel.\u003c/li>\u003c/ul>\n\u003cp>Worked example, first MIT lecture:\u003c/p>\n\u003cdiv class=\"doc-table-wrap\">\u003ctable class=\"doc-table\">\u003cthead>\u003ctr>\u003cth>Part of the video\u003c/th>\u003cth>Rule\u003c/th>\u003cth>Result\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Why hand-written rules failed\u003c/td>\u003ctd>1\u003c/td>\u003ctd>Map: claim, with two reasons\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Patient data\u003c/td>\u003ctd>2\u003c/td>\u003ctd>Table\u003c/td>\u003c/tr>\u003ctr>\u003ctd>How numbers flow through the network\u003c/td>\u003ctd>3\u003c/td>\u003ctd>Diagram with weights on the arrows\u003c/td>\u003c/tr>\u003ctr>\u003ctd>0.226 on the slide, &quot;22.6&quot; in speech\u003c/td>\u003ctd>6\u003c/td>\u003ctd>Verbatim block showing both values\u003c/td>\u003c/tr>\u003ctr>\u003ctd>The puppy&#39;s name\u003c/td>\u003ctd>7\u003c/td>\u003ctd>One sentence in the second layer\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003ch3>3. Scoring against a prose summary\u003c/h3>\n\u003cp>\u003cstrong>Fair baseline.\u003c/strong> Write the prose summary from the same fact list, with the same word limit. Count words inside tables and diagram labels. The writer may include picture facts. Otherwise the test measures extraction, not format.\u003c/p>\n\u003cp>\u003cstrong>Method\u003c/strong>\u003c/p>\n\u003col>\u003cli>Write one question per checkpoint in section 4. Freeze the questions and answers before making either version.\u003c/li>\u003cli>Check for leaks. A picture-only question must not be answerable from the transcript, nor a speech-only question from the slides. Bias toward one channel is a known problem in video question sets [7].\u003c/li>\u003cli>A person answers each question using only one version. Use different people for each version, or swap the order.\u003c/li>\u003cli>A second person marks the answers without knowing which version they came from. Automatic word matching is not enough: in one study it scored a model&#39;s answers 47.2, while a human judged 84.3% of the same answers correct [8].\u003c/li>\u003c/ol>\n\u003cp>\u003cstrong>Measures\u003c/strong>\u003c/p>\n\u003cdiv class=\"doc-table-wrap\">\u003ctable class=\"doc-table\">\u003cthead>\u003ctr>\u003cth>Measure\u003c/th>\u003cth>How to count\u003c/th>\u003cth>Structured page passes if\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Speech-only facts kept\u003c/td>\u003ctd>Correct answers / questions\u003c/td>\u003ctd>No fewer than prose\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Picture-only facts kept\u003c/td>\u003ctd>Correct answers / questions\u003c/td>\u003ctd>No fewer than prose\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Central facts kept\u003c/td>\u003ctd>Correct answers / central questions\u003c/td>\u003ctd>No fewer than prose\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Conflicts shown\u003c/td>\u003ctd>Both values visible / conflicts\u003c/td>\u003ctd>All shown (added requirement)\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Unsupported statements\u003c/td>\u003ctd>Statements with no source in the video\u003c/td>\u003ctd>Zero\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Repeat rate\u003c/td>\u003ctd>Statements repeating an earlier fact / all statements\u003c/td>\u003ctd>Lower than prose\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Relationships kept\u003c/td>\u003ctd>Correct links / links in the fact list\u003c/td>\u003ctd>Report only\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Reading time\u003c/td>\u003ctd>Seconds to finish the questions\u003c/td>\u003ctd>Report only\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Mental effort\u003c/td>\u003ctd>9-point self-rating after reading\u003c/td>\u003ctd>Report only\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003cp>The 9-point effort scale was found reliable and sensitive enough for instructional research [9]. Keeping the facts and being easy to use are separate tests, because two representations can hold the same information yet differ in how easily it is used [5].\u003c/p>\n\u003cp>\u003cstrong>Verdict\u003c/strong>\u003c/p>\n\u003cul>\u003cli>\u003cstrong>Supported:\u003c/strong> all four videos pass on kept facts, unsupported statements and repeat rate.\u003c/li>\u003cli>\u003cstrong>Refuted:\u003c/strong> the structured page keeps fewer facts in any of the three groups on two or more videos.\u003c/li>\u003cli>\u003cstrong>Mixed:\u003c/strong> anything else.\u003c/li>\u003c/ul>\n\u003cp>Report counts, not only percentages. With six questions in a group, one answer moves the score by about 17 points.\u003c/p>\n\u003ch3>4. Test videos\u003c/h3>\n\u003cp>\u003cstrong>Status of these facts.\u003c/strong> No video was watched. Picture facts come from published slides, a script or a descriptive transcript. Before the first scored run, confirm each one on screen and add its timestamp. Replace any that do not appear. C = central, S = supplementary.\u003c/p>\n\u003cdiv class=\"doc-table-wrap\">\u003ctable class=\"doc-table\">\u003cthead>\u003ctr>\u003cth>Video\u003c/th>\u003cth>Type\u003c/th>\u003cth>Speech only\u003c/th>\u003cth>Picture only\u003c/th>\u003cth>Conflicts\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>A. MIT Lecture 1\u003c/td>\u003ctd>Technical lecture with slides\u003c/td>\u003ctd>6\u003c/td>\u003ctd>6\u003c/td>\u003ctd>2\u003c/td>\u003c/tr>\u003ctr>\u003ctd>B. MIT Lecture 3, first half\u003c/td>\u003ctd>Step-by-step walkthrough\u003c/td>\u003ctd>6\u003c/td>\u003ctd>6\u003c/td>\u003ctd>2\u003c/td>\u003c/tr>\u003ctr>\u003ctd>C. Small Modular Reactors\u003c/td>\u003ctd>Short persuasive film\u003c/td>\u003ctd>6\u003c/td>\u003ctd>5\u003c/td>\u003ctd>0\u003c/td>\u003c/tr>\u003ctr>\u003ctd>D. Web accessibility\u003c/td>\u003ctd>Explainer with an argument\u003c/td>\u003ctd>4\u003c/td>\u003ctd>4\u003c/td>\u003ctd>0\u003c/td>\u003c/tr>\u003ctr>\u003ctd>\u003cstrong>Total\u003c/strong>\u003c/td>\u003ctd>\u003c/td>\u003ctd>\u003cstrong>22\u003c/strong>\u003c/td>\u003ctd>\u003cstrong>21\u003c/strong>\u003c/td>\u003ctd>\u003cstrong>4\u003c/strong>\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003ch4>A. MIT 15.773 (Spring 2024), Lecture 1\u003c/h4>\n\u003cul>\u003cli>Video: https://ocw.mit.edu/courses/15-773-hands-on-deep-learning-spring-2024/resources/15773-sp24-lecture-1-version-3_mp4/\u003c/li>\u003cli>Transcript: https://ocw.mit.edu/courses/15-773-hands-on-deep-learning-spring-2024/15773-sp24-lecture-1-version-3_transcript.pdf\u003c/li>\u003cli>Slides: https://ocw.mit.edu/courses/15-773-hands-on-deep-learning-spring-2024/mit15_773_s24_lec01.pdf\u003c/li>\u003cli>Licence: CC BY-NC-SA 4.0 [10]. Credit MIT, non-commercial use, share alike. Some slide images are excluded, so do not republish those marked &quot;excluded&quot;.\u003c/li>\u003cli>Checked: all 18 transcript pages against all 110 slide pages.\u003c/li>\u003cli>Skip slides 2-9. The recorded speech starts after them.\u003c/li>\u003c/ul>\n\u003cdiv class=\"doc-table-wrap\">\u003ctable class=\"doc-table\">\u003cthead>\u003ctr>\u003cth>ID\u003c/th>\u003cth>Channel\u003c/th>\u003cth>Fact\u003c/th>\u003cth>Location\u003c/th>\u003cth>Role\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>A-S1\u003c/td>\u003ctd>Speech\u003c/td>\u003ctd>The founders thought AI would be substantially solved &quot;by that fall&quot;\u003c/td>\u003ctd>Transcript p. 1\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>A-S2\u003c/td>\u003ctd>Speech\u003c/td>\u003ctd>McCarthy invented LISP; Shannon invented information theory\u003c/td>\u003ctd>p. 1\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>A-S3\u003c/td>\u003ctd>Speech\u003c/td>\u003ctd>The puppy in the picture was named Google\u003c/td>\u003ctd>p. 3\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>A-S4\u003c/td>\u003ctd>Speech\u003c/td>\u003ctd>Regina Barzilay&#39;s cancer-detection system flagged her own earlier mammogram, which had been called fine\u003c/td>\u003ctd>p. 5\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>A-S5\u003c/td>\u003ctd>Speech\u003c/td>\u003ctd>Without a nonlinear function in the middle, the added layers are &quot;a total waste of time&quot;\u003c/td>\u003ctd>p. 11\u003c/td>\u003ctd>C\u003c/td>\u003c/tr>\u003ctr>\u003ctd>A-S6\u003c/td>\u003ctd>Speech\u003c/td>\u003ctd>People often count 12 parameters instead of 13 because they forget a bias\u003c/td>\u003ctd>p. 16\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>A-P1\u003c/td>\u003ctd>Picture\u003c/td>\u003ctd>Patient aged 60: smoker, exercise 20, cholesterol 250, blood pressure 145/95, cardiac arrest yes\u003c/td>\u003ctd>Slide 21\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>A-P2\u003c/td>\u003ctd>Picture\u003c/td>\u003ctd>Other methods listed include support vector machines, random forests and gradient boosted machines\u003c/td>\u003ctd>Slide 19\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>A-P3\u003c/td>\u003ctd>Picture\u003c/td>\u003ctd>The smart binoculars label the bird &quot;Cedar Waxwing&quot; (image excluded from licence)\u003c/td>\u003ctd>Slide 38\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>A-P4\u003c/td>\u003ctd>Picture\u003c/td>\u003ctd>Bird 2: beak 0.5 cm, wingspan 19 cm, yellow (image excluded from licence)\u003c/td>\u003ctd>Slide 24\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>A-P5\u003c/td>\u003ctd>Picture\u003c/td>\u003ctd>Weights from the first input to the three middle nodes: 0.5, -0.1, 0.2\u003c/td>\u003ctd>Slide 100\u003c/td>\u003ctd>C\u003c/td>\u003c/tr>\u003ctr>\u003ctd>A-P6\u003c/td>\u003ctd>Picture\u003c/td>\u003ctd>Inputs 2.3 and 10.2 give middle values 1.87, 3.03 and 0\u003c/td>\u003ctd>Slide 103\u003c/td>\u003ctd>C\u003c/td>\u003c/tr>\u003ctr>\u003ctd>A-X1\u003c/td>\u003ctd>Conflict\u003c/td>\u003ctd>Slide: 4 furniture probabilities. Speech: 10\u003c/td>\u003ctd>Slide 40; p. 6\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>A-X2\u003c/td>\u003ctd>Conflict\u003c/td>\u003ctd>Slide: 0.226. Speech: &quot;22.6&quot;, no unit. The slide&#39;s own numbers give about 0.226\u003c/td>\u003ctd>Slide 104; p. 17\u003c/td>\u003ctd>C\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003ch4>B. MIT 15.773 (Spring 2024), Lecture 3, first half\u003c/h4>\n\u003cul>\u003cli>Video: https://ocw.mit.edu/courses/15-773-hands-on-deep-learning-spring-2024/resources/15773-sp24-lecture-3-version-2_mp4/\u003c/li>\u003cli>Transcript: https://ocw.mit.edu/courses/15-773-hands-on-deep-learning-spring-2024/15773-sp24-lecture-3-version-2_transcript.pdf\u003c/li>\u003cli>Slides: https://ocw.mit.edu/courses/15-773-hands-on-deep-learning-spring-2024/mit15_773_s24_lec03a.pdf\u003c/li>\u003cli>Licence: as for A.\u003c/li>\u003cli>Test only the part before the speaker turns to computer vision (transcript p. 19).\u003c/li>\u003cli>Checked: transcript pp. 1-20 against all 44 slide pages. The live notebook was not inspected. A speech-only fact that also appears there must be replaced.\u003c/li>\u003c/ul>\n\u003cdiv class=\"doc-table-wrap\">\u003ctable class=\"doc-table\">\u003cthead>\u003ctr>\u003cth>ID\u003c/th>\u003cth>Channel\u003c/th>\u003cth>Fact\u003c/th>\u003cth>Location\u003c/th>\u003cth>Role\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>B-S1\u003c/td>\u003ctd>Speech\u003c/td>\u003ctd>Batch sizes such as 32 and 64 suit the parallel hardware\u003c/td>\u003ctd>Transcript p. 3\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>B-S2\u003c/td>\u003ctd>Speech\u003c/td>\u003ctd>Geoff Hinton called early stopping a &quot;beautiful free lunch&quot;\u003c/td>\u003ctd>p. 5\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>B-S3\u003c/td>\u003ctd>Speech\u003c/td>\u003ctd>The validation set is never used to calculate gradients\u003c/td>\u003ctd>p. 6\u003c/td>\u003ctd>C\u003c/td>\u003c/tr>\u003ctr>\u003ctd>B-S4\u003c/td>\u003ctd>Speech\u003c/td>\u003ctd>The course avoids PyTorch because it demands more programming background\u003c/td>\u003ctd>p. 9\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>B-S5\u003c/td>\u003ctd>Speech\u003c/td>\u003ctd>Retype the code instead of pasting it; you learn more\u003c/td>\u003ctd>p. 10\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>B-S6\u003c/td>\u003ctd>Speech\u003c/td>\u003ctd>Moving from 0.49 to 0.51 barely changes the loss but flips the accuracy result\u003c/td>\u003ctd>pp. 18-19\u003c/td>\u003ctd>C\u003c/td>\u003c/tr>\u003ctr>\u003ctd>B-P1\u003c/td>\u003ctd>Picture\u003c/td>\u003ctd>Exact code: \u003ccode>output = keras.layers.Dense(1, activation=&quot;sigmoid&quot;)(h)\u003c/code>\u003c/td>\u003ctd>Slide 36\u003c/td>\u003ctd>C\u003c/td>\u003c/tr>\u003ctr>\u003ctd>B-P2\u003c/td>\u003ctd>Picture\u003c/td>\u003ctd>Dropout typically zeroes 50% of the nodes\u003c/td>\u003ctd>Slide 18\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>B-P3\u003c/td>\u003ctd>Picture\u003c/td>\u003ctd>Example vector: (42, 23.4, 11.2)\u003c/td>\u003ctd>Slide 23\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>B-P4\u003c/td>\u003ctd>Picture\u003c/td>\u003ctd>Update rule: new w = w - α × dLoss(w)/dw\u003c/td>\u003ctd>Slide 6\u003c/td>\u003ctd>C\u003c/td>\u003c/tr>\u003ctr>\u003ctd>B-P5\u003c/td>\u003ctd>Picture\u003c/td>\u003ctd>The graphics processor setting is under Runtime &gt; &quot;Change runtime type&quot;\u003c/td>\u003ctd>Slide 43\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>B-P6\u003c/td>\u003ctd>Picture\u003c/td>\u003ctd>The two recommended sites are tensorflow.org and keras.io\u003c/td>\u003ctd>Slide 35\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>B-X1\u003c/td>\u003ctd>Conflict\u003c/td>\u003ctd>Training set is 194 on the slide and early in speech, 193 later in speech\u003c/td>\u003ctd>Slide 10; pp. 3, 15, 16\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>B-X2\u003c/td>\u003ctd>Conflict\u003c/td>\u003ctd>Slide labels the rising error curve &quot;Validation set&quot;; the speaker says &quot;training data&quot;\u003c/td>\u003ctd>Slide 14; p. 5\u003c/td>\u003ctd>C\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003ch4>C. US Department of Energy, &quot;Energy 101: Small Modular Reactors&quot;\u003c/h4>\n\u003cul>\u003cli>Video page: https://www.energy.gov/node/4448470\u003c/li>\u003cli>Script: https://www.energy.gov/sites/prod/files/2020/05/f75/SMR%20Video%20Script_0.pdf\u003c/li>\u003cli>Licence: department policy puts government information on its sites in the public domain and asks for credit. Contributed third-party material may be protected [11].\u003c/li>\u003cli>Checked: full two-page script. The final cut may differ. The script numbering skips row 16.\u003c/li>\u003cli>These are the department&#39;s claims. The output must attribute them.\u003c/li>\u003c/ul>\n\u003cdiv class=\"doc-table-wrap\">\u003ctable class=\"doc-table\">\u003cthead>\u003ctr>\u003cth>ID\u003c/th>\u003cth>Channel\u003c/th>\u003cth>Fact\u003c/th>\u003cth>Location\u003c/th>\u003cth>Role\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>C-S1\u003c/td>\u003ctd>Speech\u003c/td>\u003ctd>Cleaner sources meet almost 40% of the nation&#39;s power needs\u003c/td>\u003ctd>Row 2\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>C-S2\u003c/td>\u003ctd>Speech\u003c/td>\u003ctd>Nuclear produces more clean energy than all other sources combined\u003c/td>\u003ctd>Row 4\u003c/td>\u003ctd>C\u003c/td>\u003c/tr>\u003ctr>\u003ctd>C-S3\u003c/td>\u003ctd>Speech\u003c/td>\u003ctd>Parts can also travel by rail or barge (the picture shows a truck)\u003c/td>\u003ctd>Row 8\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>C-S4\u003c/td>\u003ctd>Speech\u003c/td>\u003ctd>The reactors are designed to shut down and cool autonomously\u003c/td>\u003ctd>Row 10\u003c/td>\u003ctd>C\u003c/td>\u003c/tr>\u003ctr>\u003ctd>C-S5\u003c/td>\u003ctd>Speech\u003c/td>\u003ctd>One unit can heat and power a remote Alaskan fishing village, avoiding diesel transport\u003c/td>\u003ctd>Row 13\u003c/td>\u003ctd>C\u003c/td>\u003c/tr>\u003ctr>\u003ctd>C-S6\u003c/td>\u003ctd>Speech\u003c/td>\u003ctd>Several units can help restore fresh water after a storm\u003c/td>\u003ctd>Row 14\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>C-P1\u003c/td>\u003ctd>Picture\u003c/td>\u003ctd>A watering can pours coins onto a landscape\u003c/td>\u003ctd>Row 1\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>C-P2\u003c/td>\u003ctd>Picture\u003c/td>\u003ctd>Power fails in most of the city while three facilities stay on\u003c/td>\u003ctd>Row 12\u003c/td>\u003ctd>C\u003c/td>\u003c/tr>\u003ctr>\u003ctd>C-P3\u003c/td>\u003ctd>Picture\u003c/td>\u003ctd>Exactly three reactor icons appear for the island\u003c/td>\u003ctd>Row 14\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>C-P4\u003c/td>\u003ctd>Picture\u003c/td>\u003ctd>Scientists work at a whiteboard\u003c/td>\u003ctd>Row 15\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>C-P5\u003c/td>\u003ctd>Picture\u003c/td>\u003ctd>Flowers grow around the building&#39;s entrance sign\u003c/td>\u003ctd>Row 18\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003cp>Timing check: the picture shows the reactor going below ground in row 10; the narration says so in row 11. The tool should treat this as one fact.\u003c/p>\n\u003ch4>D. World Wide Web Consortium, &quot;Video Introduction to Web Accessibility and W3C Standards&quot;\u003c/h4>\n\u003cul>\u003cli>Video and transcript: https://www.w3.org/WAI/videos/standards-and-benefits/\u003c/li>\u003cli>Licence: \u003cstrong>private testing only unless permission is given.\u003c/strong> Use is allowed with a link, but the terms ask for the entire video and most material &quot;does not allow modifications or the creation of derivative works&quot; [12]. Whether a restructured page counts as one is a legal question.\u003c/li>\u003cli>Checked: transcript through a page-reading tool only. Confirm its wording first.\u003c/li>\u003c/ul>\n\u003cdiv class=\"doc-table-wrap\">\u003ctable class=\"doc-table\">\u003cthead>\u003ctr>\u003cth>ID\u003c/th>\u003cth>Channel\u003c/th>\u003cth>Fact\u003c/th>\u003cth>Role\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>D-S1\u003c/td>\u003ctd>Speech\u003c/td>\u003ctd>Over one billion people have disabilities, about 15-20% of the population\u003c/td>\u003ctd>C\u003c/td>\u003c/tr>\u003ctr>\u003ctd>D-S2\u003c/td>\u003ctd>Speech\u003c/td>\u003ctd>Most countries have ratified the UN convention covering access to the Web\u003c/td>\u003ctd>C\u003c/td>\u003c/tr>\u003ctr>\u003ctd>D-S3\u003c/td>\u003ctd>Speech\u003c/td>\u003ctd>Text descriptions of images are also used by search engines\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>D-S4\u003c/td>\u003ctd>Speech\u003c/td>\u003ctd>Accessible design also helps people with age-related reduced dexterity\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>D-P1\u003c/td>\u003ctd>Picture\u003c/td>\u003ctd>People in an Internet cafe\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>D-P2\u003c/td>\u003ctd>Picture\u003c/td>\u003ctd>Someone with tremors uses a mouse with difficulty\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>D-P3\u003c/td>\u003ctd>Picture\u003c/td>\u003ctd>Two people look confused by a dense website\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003ctr>\u003ctd>D-P4\u003c/td>\u003ctd>Picture\u003c/td>\u003ctd>Someone types on a tablet while listening on headphones\u003c/td>\u003ctd>S\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003cp>Repeat check: ISO 40500 and EN 301 549 are both spoken and shown. The output should state them once.\u003c/p>\n\u003ch3>5. Known limits\u003c/h3>\n\u003cul>\u003cli>No video frames were inspected, and the published transcripts have no timestamps.\u003c/li>\u003cli>Video D has no central picture-only fact, so it tests picture reading only weakly.\u003c/li>\u003cli>No video in the set is a long argument with real objections. Rule 1 is therefore tested only lightly.\u003c/li>\u003cli>No checkpoint group tests rule 4 (timelines) directly.\u003c/li>\u003cli>Four videos cannot show that the rules work for video in general.\u003c/li>\u003cli>The one-third empty-cell limit in rule 2 is a working choice, not a published finding.\u003c/li>\u003c/ul>\n\u003ch3>Sources\u003c/h3>\n\u003cp>&quot;Direct&quot; means the quoted page was read itself. &quot;Tool&quot; means the text came through a page-reading tool.\u003c/p>\n\u003col>\u003cli>OpenAI, Whisper model card. https://github.com/openai/whisper/blob/main/model-card.md (tool)\u003c/li>\u003cli>Google, Gemini video documentation. https://aistudio.google.com/docs/video-understanding?hl=en (tool)\u003c/li>\u003cli>Concept-map meta-analysis, 2018. https://rex.libraries.wsu.edu/esploro/outputs/journalArticle/Studying-and-Constructing-Concept-Maps-a/99900601155801842 (tool, abstract only)\u003c/li>\u003cli>Vessey and Galletta, 1991. https://ideas.repec.org/a/inm/orisre/v2y1991i1p63-84.html (tool, abstract only)\u003c/li>\u003cli>Larkin and Simon, 1987. https://mechanism.ucsd.edu/bill/teaching/F12/cs200/Readings/larkin.whyadiagramissometimesworth.1987.pdf (direct)\u003c/li>\u003cli>Nielsen Norman Group, progressive disclosure. https://www.nngroup.com/articles/progressive-disclosure/ (tool)\u003c/li>\u003cli>Modality importance score, 2024. https://arxiv.org/abs/2408.12763 (tool, abstract only)\u003c/li>\u003cli>Deutsch, Bedrax-Weiss and Roth, 2021. https://arxiv.org/abs/2010.00490 (direct)\u003c/li>\u003cli>Paas, van Merrienboer and Adam, 1994. https://ris.utwente.nl/ws/files/248299579/Paas1994measurement.pdf (direct)\u003c/li>\u003cli>MIT OpenCourseWare terms. https://ocw.mit.edu/pages/privacy-and-terms-of-use/ (tool)\u003c/li>\u003cli>US Department of Energy web policies. https://www.energy.gov/web-policies (tool)\u003c/li>\u003cli>W3C, using WAI material. https://www.w3.org/WAI/about/using-wai-material/ (tool)\u003c/li>\u003c/ol>"},{"id":"doc-1","label":"Review of the rules","labelDe":"Prüfung der Regeln (englisch)","branch":"","htmlBody":"\u003ch2>Press audit: video-representation spec\u003c/h2>\n\u003cp>Audited 2026-12-27 by the Press Critic. Subject: docs/video-representation-spec.md and its Living Worldview records.\u003c/p>\n\u003ch3>In short\u003c/h3>\n\u003cp>The spec passes on sources, rule count and test videos. It fails as written on one point: the scoring does not explicitly penalise silently dropped minor details. Nothing has been watched or heard, so every test fact is confirmed against a published document only.\u003c/p>\n\u003ch3>1. Verdicts\u003c/h3>\n\u003cdiv class=\"doc-table-wrap\">\u003ctable class=\"doc-table\">\u003cthead>\u003ctr>\u003cth>Check\u003c/th>\u003cth>Verdict\u003c/th>\u003cth>Note\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Every cited quote found in its source\u003c/td>\u003ctd>Pass\u003c/td>\u003ctd>12 of 12. 3 read directly as PDFs, 9 through a page-reading tool with two matching reads\u003c/td>\u003c/tr>\u003ctr>\u003ctd>At least 4 concrete format rules\u003c/td>\u003ctd>Pass\u003c/td>\u003ctd>7 rules. Rules 4 and 6 need sharper triggers\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Rules map observable structure to a format\u003c/td>\u003ctd>Pass with fixes\u003c/td>\u003ctd>No definition of a &quot;part&quot;; no tie-break\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Scoring penalises dropped minor details\u003c/td>\u003ctd>Fail\u003c/td>\u003ctd>No separate group, no penalty for an undeclared omission\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Scoring penalises missed on-screen facts\u003c/td>\u003ctd>Partial\u003c/td>\u003ctd>Counted for layout, not for extraction\u003c/td>\u003c/tr>\u003ctr>\u003ctd>3 to 5 public test videos with reachable pages\u003c/td>\u003ctd>Pass\u003c/td>\u003ctd>4 pages reachable. 3 usable publicly, 1 for private testing only\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Spoken-only and on-screen-only facts checkable\u003c/td>\u003ctd>Pass with fixes\u003c/td>\u003ctd>47 of 47 match documents. 4 on-screen facts are partly spoken\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003ch3>2. Sources\u003c/h3>\n\u003cp>&quot;Direct&quot; means the Critic read the PDF itself. &quot;Tool&quot; means a page-reading tool returned the stored quote on a separate second read.\u003c/p>\n\u003cdiv class=\"doc-table-wrap\">\u003ctable class=\"doc-table\">\u003cthead>\u003ctr>\u003cth>No.\u003c/th>\u003cth>Source\u003c/th>\u003cth>Claim in the spec\u003c/th>\u003cth>Result\u003c/th>\u003cth>How\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>1\u003c/td>\u003ctd>Whisper model card\u003c/td>\u003ctd>Output may include text never spoken\u003c/td>\u003ctd>Confirmed\u003c/td>\u003ctd>Tool\u003c/td>\u003c/tr>\u003ctr>\u003ctd>2\u003c/td>\u003ctd>Gemini video documentation\u003c/td>\u003ctd>Fast action may lose detail at 1 frame per second\u003c/td>\u003ctd>Confirmed, needs qualifier\u003c/td>\u003ctd>Tool\u003c/td>\u003c/tr>\u003ctr>\u003ctd>3\u003c/td>\u003ctd>Concept-map meta-analysis, 2018\u003c/td>\u003ctd>g = 0.43 for studying ready-made maps\u003c/td>\u003ctd>Confirmed, abstract only\u003c/td>\u003ctd>Tool\u003c/td>\u003c/tr>\u003ctr>\u003ctd>4\u003c/td>\u003ctd>Vessey and Galletta, 1991\u003c/td>\u003ctd>Matching format to task helped exact-value tasks\u003c/td>\u003ctd>Confirmed, abstract only\u003c/td>\u003ctd>Tool\u003c/td>\u003c/tr>\u003ctr>\u003ctd>5\u003c/td>\u003ctd>Larkin and Simon, 1987\u003c/td>\u003ctd>Equal information can differ in ease of use; a diagram must be built to use its advantages\u003c/td>\u003ctd>Confirmed, pp. 67, 98-99\u003c/td>\u003ctd>Direct\u003c/td>\u003c/tr>\u003ctr>\u003ctd>6\u003c/td>\u003ctd>Nielsen Norman Group\u003c/td>\u003ctd>Beyond two levels usability is typically low\u003c/td>\u003ctd>Confirmed\u003c/td>\u003ctd>Tool\u003c/td>\u003c/tr>\u003ctr>\u003ctd>7\u003c/td>\u003ctd>Modality importance score, 2024\u003c/td>\u003ctd>Video question sets lean on one channel\u003c/td>\u003ctd>Confirmed, abstract only\u003c/td>\u003ctd>Tool\u003c/td>\u003c/tr>\u003ctr>\u003ctd>8\u003c/td>\u003ctd>Deutsch, Bedrax-Weiss and Roth, 2021\u003c/td>\u003ctd>Word matching scored 47.2; a human judged 84.3% correct\u003c/td>\u003ctd>Confirmed, Table 2\u003c/td>\u003ctd>Direct\u003c/td>\u003c/tr>\u003ctr>\u003ctd>9\u003c/td>\u003ctd>Paas, van Merrienboer and Adam, 1994\u003c/td>\u003ctd>9-point effort rating is reliable and sensitive\u003c/td>\u003ctd>Confirmed, pp. 419-422\u003c/td>\u003ctd>Direct\u003c/td>\u003c/tr>\u003ctr>\u003ctd>10\u003c/td>\u003ctd>MIT OpenCourseWare terms\u003c/td>\u003ctd>CC BY-NC-SA 4.0\u003c/td>\u003ctd>Confirmed\u003c/td>\u003ctd>Tool\u003c/td>\u003c/tr>\u003ctr>\u003ctd>11\u003c/td>\u003ctd>Energy Department web policies\u003c/td>\u003ctd>Government information is public domain\u003c/td>\u003ctd>Confirmed\u003c/td>\u003ctd>Tool\u003c/td>\u003c/tr>\u003ctr>\u003ctd>12\u003c/td>\u003ctd>W3C, using WAI material\u003c/td>\u003ctd>Use the entire video; no derivative works for most material\u003c/td>\u003ctd>Confirmed\u003c/td>\u003ctd>Tool\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003cp>Notes on single sources:\u003c/p>\n\u003cul>\u003cli>\u003cstrong>Source 2.\u003c/strong> The page now says fixed 1-frame-per-second sampling is the default only for earlier models. The newest model adjusts frame rate by default. The old address redirects to the cited one.\u003c/li>\u003cli>\u003cstrong>Source 8.\u003c/strong> The 84.3% figure comes from one author marking the answers.\u003c/li>\u003cli>\u003cstrong>Sources 3, 4 and 7.\u003c/strong> The spec claims nothing beyond their abstracts.\u003c/li>\u003c/ul>\n\u003cp>Claims with no published support, all already labelled in the spec: the basis for rules 4, 5 and 6, and the one-third empty-cell limit.\u003c/p>\n\u003ch3>3. Format rules\u003c/h3>\n\u003cdiv class=\"doc-table-wrap\">\u003ctable class=\"doc-table\">\u003cthead>\u003ctr>\u003cth>Rule\u003c/th>\u003cth>Trigger observable?\u003c/th>\u003cth>Wrong-if test usable?\u003c/th>\u003cth>Verdict\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>1. Argument\u003c/td>\u003ctd>Yes\u003c/td>\u003ctd>Yes\u003c/td>\u003ctd>Pass\u003c/td>\u003c/tr>\u003ctr>\u003ctd>2. Comparison\u003c/td>\u003ctd>Yes, counts given\u003c/td>\u003ctd>Yes, threshold given\u003c/td>\u003ctd>Pass\u003c/td>\u003c/tr>\u003ctr>\u003ctd>3. Cause or process\u003c/td>\u003ctd>Yes\u003c/td>\u003ctd>Yes\u003c/td>\u003ctd>Pass\u003c/td>\u003c/tr>\u003ctr>\u003ctd>4. Time\u003c/td>\u003ctd>Yes, three dated events\u003c/td>\u003ctd>&quot;Irrelevant&quot; is a judgement\u003c/td>\u003ctd>Fix\u003c/td>\u003c/tr>\u003ctr>\u003ctd>5. Procedure\u003c/td>\u003ctd>Yes\u003c/td>\u003ctd>Yes\u003c/td>\u003ctd>Pass\u003c/td>\u003c/tr>\u003ctr>\u003ctd>6. Exact form\u003c/td>\u003ctd>No, &quot;matters&quot; is a judgement\u003c/td>\u003ctd>No, &quot;equally well&quot; is a judgement\u003c/td>\u003ctd>Fix\u003c/td>\u003c/tr>\u003ctr>\u003ctd>7. No structure\u003c/td>\u003ctd>Yes, by exclusion\u003c/td>\u003ctd>Yes\u003c/td>\u003ctd>Pass\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003cp>Gaps across the rules:\u003c/p>\n\u003cul>\u003cli>&quot;Split the video into parts&quot; has no boundary rule.\u003c/li>\u003cli>&quot;Apply the first rule that fits&quot; conflicts with &quot;a part may use two formats&quot;.\u003c/li>\u003cli>Nothing tests whether two people applying the rules pick the same format.\u003c/li>\u003c/ul>\n\u003cp>The worked example holds. Slide 16 of the first MIT lecture lists two reasons why hand-written rules failed.\u003c/p>\n\u003ch3>4. Scoring\u003c/h3>\n\u003cdiv class=\"doc-table-wrap\">\u003ctable class=\"doc-table\">\u003cthead>\u003ctr>\u003cth>Requirement\u003c/th>\u003cth>In the spec?\u003c/th>\u003cth>Verdict\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>On-screen-only facts counted separately\u003c/td>\u003ctd>Yes\u003c/td>\u003ctd>Pass\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Spoken-only facts counted separately\u003c/td>\u003ctd>Yes\u003c/td>\u003ctd>Pass\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Minor details counted separately\u003c/td>\u003ctd>No\u003c/td>\u003ctd>Fail\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Undeclared omission penalised\u003c/td>\u003ctd>No\u003c/td>\u003ctd>Fail\u003c/td>\u003c/tr>\u003ctr>\u003ctd>&quot;Left out&quot; list cannot hide dropped facts\u003c/td>\u003ctd>No\u003c/td>\u003ctd>Fail\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Conflicts required in the verdict rule\u003c/td>\u003ctd>Table yes, verdict rule no\u003c/td>\u003ctd>Fix\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Extraction of on-screen facts tested\u003c/td>\u003ctd>No, both versions share one fact list\u003c/td>\u003ctd>Fail\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Length limit set so prose cannot keep everything\u003c/td>\u003ctd>No\u003c/td>\u003ctd>Fail\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Blind marking by a person\u003c/td>\u003ctd>Yes\u003c/td>\u003ctd>Pass\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003cp>The saved checkup on the prose-versus-structured prediction already carries the fixes. The spec text does not.\u003c/p>\n\u003ch3>5. Test videos\u003c/h3>\n\u003cdiv class=\"doc-table-wrap\">\u003ctable class=\"doc-table\">\u003cthead>\u003ctr>\u003cth>Video\u003c/th>\u003cth>Page reachable\u003c/th>\u003cth>Playable file found\u003c/th>\u003cth>Facts matching documents\u003c/th>\u003cth>Public use\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>A. MIT Lecture 1\u003c/td>\u003ctd>Yes\u003c/td>\u003ctd>Yes, on the page\u003c/td>\u003ctd>14 of 14\u003c/td>\u003ctd>Yes, non-commercial\u003c/td>\u003c/tr>\u003ctr>\u003ctd>B. MIT Lecture 3, first half\u003c/td>\u003ctd>Yes\u003c/td>\u003ctd>Yes, on the page\u003c/td>\u003ctd>14 of 14\u003c/td>\u003ctd>Yes, non-commercial\u003c/td>\u003c/tr>\u003ctr>\u003ctd>C. Small Modular Reactors\u003c/td>\u003ctd>Yes\u003c/td>\u003ctd>Not found by the Critic&#39;s tools\u003c/td>\u003ctd>11 of 11\u003c/td>\u003ctd>Yes, with credit\u003c/td>\u003c/tr>\u003ctr>\u003ctd>D. Web accessibility\u003c/td>\u003ctd>Yes\u003c/td>\u003ctd>Yes, file and YouTube links on the page\u003c/td>\u003ctd>8 of 8\u003c/td>\u003ctd>Private testing only\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003cp>Totals recomputed: 22 spoken-only, 21 on-screen-only, 4 conflicts, 47 entries.\u003c/p>\n\u003cp>Checkpoints that need a change:\u003c/p>\n\u003cdiv class=\"doc-table-wrap\">\u003ctable class=\"doc-table\">\u003cthead>\u003ctr>\u003cth>ID\u003c/th>\u003cth>Problem\u003c/th>\u003cth>Fix\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>A-X2\u003c/td>\u003ctd>&quot;22.6&quot; may be a captioning slip for 0.226\u003c/td>\u003ctd>Listen; if the speaker says 0.226, relabel as &quot;both&quot; and note the transcript error\u003c/td>\u003c/tr>\u003ctr>\u003ctd>A-P5\u003c/td>\u003ctd>The speaker gives 0.2 and 0.5 for an earlier, different model\u003c/td>\u003ctd>Name the three-node network in the question\u003c/td>\u003c/tr>\u003ctr>\u003ctd>B-P1\u003c/td>\u003ctd>The speaker says the output is a sigmoid\u003c/td>\u003ctd>Ask for the exact code line\u003c/td>\u003c/tr>\u003ctr>\u003ctd>B-P4\u003c/td>\u003ctd>The speaker says &quot;d of loss, dW&quot;\u003c/td>\u003ctd>Ask for the step-size symbol, or relabel as &quot;both&quot;\u003c/td>\u003c/tr>\u003ctr>\u003ctd>B-P5\u003c/td>\u003ctd>The speaker says &quot;choose the runtime to be GPU&quot;\u003c/td>\u003ctd>Ask for the exact menu label\u003c/td>\u003c/tr>\u003ctr>\u003ctd>C-P2\u003c/td>\u003ctd>The narration names the same three facilities\u003c/td>\u003ctd>Reduce to &quot;power goes down in most of the city&quot;\u003c/td>\u003c/tr>\u003ctr>\u003ctd>C-S1\u003c/td>\u003ctd>The picture shows a pie chart that may display the figure\u003c/td>\u003ctd>Check the frame\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003cp>Additions worth making:\u003c/p>\n\u003cul>\u003cli>First MIT lecture, slide 40 says &quot;taxi&quot; where the speaker says &quot;Uber&quot;. A third minor conflict.\u003c/li>\u003cli>Reactor script row 3 shows &quot;1,000,000,000&quot; while the narration says &quot;over a billion&quot;. A second repeat check.\u003c/li>\u003c/ul>\n\u003cp>Not checked:\u003c/p>\n\u003cul>\u003cli>No frames and no audio for any video.\u003c/li>\u003cli>The second MIT lecture&#39;s notebook is not published on the course site.\u003c/li>\u003cli>The Critic viewed 34 of 110 slides for lecture 1 and 32 of 44 for lecture 3, covering every cited slide.\u003c/li>\u003c/ul>\n\u003ch3>6. Required fixes for Studio\u003c/h3>\n\u003col>\u003cli>Add a &quot;minor details kept&quot; row and a &quot;silent omissions&quot; row (pass at zero) to the measures table. Count &quot;left out&quot; entries as not kept.\u003c/li>\u003cli>Put &quot;conflicts shown&quot; into the verdict rule.\u003c/li>\u003cli>Add an extraction score: checkpoint facts the tool found per channel, before any layout.\u003c/li>\u003cli>Fix the length limit before either version is written. Run a pilot; if prose keeps 90% or more of the facts, cut the limit. The 90% line is a working choice.\u003c/li>\u003cli>Define a &quot;part&quot; (slide change, script row or topic shift) and one tie-break for parts with two relationships.\u003c/li>\u003cli>Give rule 6 an observable trigger: code, equation, on-screen label, number with unit, attributed quotation or conflict. Replace &quot;irrelevant&quot; in rule 4.\u003c/li>\u003cli>Apply the seven checkpoint changes in section 5.\u003c/li>\u003cli>Qualify the Gemini sentence: the fixed sampling rate is the default for earlier models only.\u003c/li>\u003cli>Before the first scored run, watch all four videos, confirm each fact, add timestamps, and find a playable file for the reactor film.\u003c/li>\u003cli>Have two people apply the rules to the same parts and report how often they agree.\u003c/li>\u003c/ol>\n\u003ch3>7. Known limits of this audit\u003c/h3>\n\u003cul>\u003cli>Nine of twelve sources are web pages the Critic could read only through a page-reading tool.\u003c/li>\u003cli>A match with a transcript or script does not prove what is on screen or in the audio.\u003c/li>\u003cli>Whether a restructured page of the W3C video is a derivative work is a legal question this audit does not settle.\u003c/li>\u003c/ul>"},{"id":"doc-2","label":"Review of the software","labelDe":"Prüfung der Software (englisch)","branch":"","htmlBody":"\u003ch2>Critic audit: video processor\u003c/h2>\n\u003cp>2026-12-27, Studio Critic. Independent of the builder. The full file with the same content lives in the product folder under \u003ccode>eval/critic-audit.md\u003c/code>; data in \u003ccode>eval/critic/critic-results.json\u003c/code>.\u003c/p>\n\u003ch3>In short\u003c/h3>\n\u003cul>\u003cli>\u003cstrong>Nothing is silently dropped.\u003c/strong> All 2,849 spoken words in seven videos are in the knowledge file, and every fact of the unseen video is on the fully opened page (26 of 26).\u003c/li>\u003cli>\u003cstrong>On-screen text is read well; pictures are not read at all.\u003c/strong> 144 of 148 slide lines came back with the right words. Drawings and charts are listed as &quot;not described&quot;, never guessed.\u003c/li>\u003cli>\u003cstrong>No link is invented, but most real ones are missed.\u003c/strong> All 60 links point at real statements with valid times and name their cue word. On the unseen video the tool found 0 of 4 argument links.\u003c/li>\u003cli>\u003cstrong>The format choice fails on unseen material.\u003c/strong> It picked the best format for 1 of 6 slides and drew two misleading diagrams.\u003c/li>\u003cli>\u003cstrong>The first view hides the wrong things.\u003c/strong> On the unseen video the opening layer showed 1 of 3 main points; plain prose of the same length showed 3 of 3.\u003c/li>\u003c/ul>\n\u003cp>Verdict against the two delivery bars: the pipeline bar is met for keeping and timing facts, not for telling main points from minor ones. The comparison bar is met as a measurement; its result is negative for the layout.\u003c/p>\n\u003ch3>What was run\u003c/h3>\n\u003cdiv class=\"doc-table-wrap\">\u003ctable class=\"doc-table\">\u003cthead>\u003ctr>\u003cth>Check\u003c/th>\u003cth>Result\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Python compile, 18 files\u003c/td>\u003ctd>clean\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Python tests\u003c/td>\u003ctd>68 of 68 pass\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Viewer tests\u003c/td>\u003ctd>6 of 6 pass\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Viewer syntax check, 3 scripts\u003c/td>\u003ctd>clean\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Validator on 7 knowledge files\u003c/td>\u003ctd>7 of 7 valid\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Saved comparison results\u003c/td>\u003ctd>reproduced: a test rebuilds them and compares\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003ch3>The unseen video\u003c/h3>\n\u003cp>The Critic wrote a 112-second video with six slides and its answer key \u003cstrong>before\u003c/strong> running the tool on it. It was scored once. It has an argument with no cue words, a short story, a table, a process drawn with arrows, quantities that look like years, and one statement repeated in other words. The Critic had read the rules first, so it is a stress check, not a typical video.\u003c/p>\n\u003ch4>Extraction, before any layout\u003c/h4>\n\u003cdiv class=\"doc-table-wrap\">\u003ctable class=\"doc-table\">\u003cthead>\u003ctr>\u003cth>Measure\u003c/th>\u003cth>Unseen video\u003c/th>\u003cth>Builder&#39;s four samples (their report, page all open)\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Speech-only facts found\u003c/td>\u003ctd>8 of 8\u003c/td>\u003ctd>24 of 24\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Picture-only facts found, exact\u003c/td>\u003ctd>15 of 15\u003c/td>\u003ctd>30 of 31\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Shown and said, joined into one\u003c/td>\u003ctd>1 of 1\u003c/td>\u003ctd>not scored separately\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Repeats in other words, joined\u003c/td>\u003ctd>0 of 2\u003c/td>\u003ctd>2 of 12\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Speech and slide disagree, flagged\u003c/td>\u003ctd>1 of 2\u003c/td>\u003ctd>2 of 5\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Links in the key, found\u003c/td>\u003ctd>3 of 7\u003c/td>\u003ctd>not totalled\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Main points marked as main\u003c/td>\u003ctd>1 of 3\u003c/td>\u003ctd>4 of 12\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Minor details in the second layer\u003c/td>\u003ctd>3 of 3\u003c/td>\u003ctd>12 of 12\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003ch4>Page against prose, same length\u003c/h4>\n\u003cp>Reading time assumes 238 words a minute; nobody was timed.\u003c/p>\n\u003cdiv class=\"doc-table-wrap\">\u003ctable class=\"doc-table\">\u003cthead>\u003ctr>\u003cth>\u003c/th>\u003cth>Transcript\u003c/th>\u003cth>Speech summary, a third\u003c/th>\u003cth>Prose, speech and slides\u003c/th>\u003cth>Page, opening\u003c/th>\u003cth>Page, all open\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Words\u003c/td>\u003ctd>216\u003c/td>\u003ctd>72\u003c/td>\u003ctd>250\u003c/td>\u003ctd>251\u003c/td>\u003ctd>360\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Main points\u003c/td>\u003ctd>3 of 3\u003c/td>\u003ctd>2 of 3\u003c/td>\u003ctd>3 of 3\u003c/td>\u003ctd>1 of 3\u003c/td>\u003ctd>3 of 3\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Minor details\u003c/td>\u003ctd>2 of 3\u003c/td>\u003ctd>0 of 3\u003c/td>\u003ctd>2 of 3\u003c/td>\u003ctd>1 of 3\u003c/td>\u003ctd>3 of 3\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Speech only\u003c/td>\u003ctd>8 of 8\u003c/td>\u003ctd>1 of 8\u003c/td>\u003ctd>8 of 8\u003c/td>\u003ctd>5 of 8\u003c/td>\u003ctd>8 of 8\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Picture only\u003c/td>\u003ctd>0 of 15\u003c/td>\u003ctd>0 of 15\u003c/td>\u003ctd>12 of 15\u003c/td>\u003ctd>12 of 15\u003c/td>\u003ctd>15 of 15\u003c/td>\u003c/tr>\u003ctr>\u003ctd>All facts\u003c/td>\u003ctd>11 of 26\u003c/td>\u003ctd>3 of 26\u003c/td>\u003ctd>23 of 26\u003c/td>\u003ctd>18 of 26\u003c/td>\u003ctd>26 of 26\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Less time than watching\u003c/td>\u003ctd>51%\u003c/td>\u003ctd>66%\u003c/td>\u003ctd>44%\u003c/td>\u003ctd>44%\u003c/td>\u003ctd>19%\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003ch4>Format choice\u003c/h4>\n\u003cdiv class=\"doc-table-wrap\">\u003ctable class=\"doc-table\">\u003cthead>\u003ctr>\u003cth>Slide\u003c/th>\u003cth>Expected\u003c/th>\u003cth>Chosen\u003c/th>\u003cth>Verdict\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Story with three slide facts\u003c/td>\u003ctd>slide and speech\u003c/td>\u003ctd>timeline\u003c/td>\u003ctd>wrong: two weekly quantities were read as years\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Argument without cue words\u003c/td>\u003ctd>argument map\u003c/td>\u003ctd>slide and speech\u003c/td>\u003ctd>wrong: no link found, both reasons folded away\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Three ovens\u003c/td>\u003ctd>comparison table\u003c/td>\u003ctd>comparison table\u003c/td>\u003ctd>best\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Process with arrows\u003c/td>\u003ctd>steps\u003c/td>\u003ctd>cause flow\u003c/td>\u003ctd>allowed\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Results after a year\u003c/td>\u003ctd>slide and speech\u003c/td>\u003ctd>cause flow\u003c/td>\u003ctd>wrong: a change from 3 to 0 is drawn as a process\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Closing teaser\u003c/td>\u003ctd>short text\u003c/td>\u003ctd>(no part of its own)\u003c/td>\u003ctd>wrong: merged into the slide before\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003cp>Best format 1 of 6, best or allowed 2 of 6. The builder&#39;s first unseen score was 7 of 10.\u003c/p>\n\u003ch3>The four tests asked for\u003c/h3>\n\u003col>\u003cli>\u003cstrong>Silent summarising: pass, with one design fault.\u003c/strong> 0 of 2,849 spoken words are missing; 0 captions or slide lines are unaccounted for. Nine statements drop an opening connective such as &quot;but&quot;; the original stays one click away. The fault: folding relies on the main-point label, which is wrong more often than right, so the first view hid both reasons of the argument.\u003c/li>\u003cli>\u003cstrong>Picture-only facts: pass for text, fail for pictures.\u003c/strong> Of 148 slide lines, 137 were read exactly, 7 with changed spacing, 4 wrongly and without a warning. A film frame showing two people at a table is listed as &quot;not described&quot;. The film has 35 such stretches. No test video has a chart or a diagram made of shapes.\u003c/li>\u003cli>\u003cstrong>Links without grounding: pass on structure, weak on meaning.\u003c/strong> Of 60 links, 0 point at a missing statement, 0 have a time outside the video, 0 lack a cue. Three are of the wrong kind on short videos, and the film&#39;s 17 &quot;cause&quot; links are a narrator&#39;s reasons. 4 of 7 expected links were missed.\u003c/li>\u003cli>\u003cstrong>Forced formats: fail.\u003c/strong> Three of five parts of the unseen page are mismatched; two of them add load.\u003c/li>\u003c/ol>\n\u003ch3>Against the delivery bars\u003c/h3>\n\u003cdiv class=\"doc-table-wrap\">\u003ctable class=\"doc-table\">\u003cthead>\u003ctr>\u003cth>Bar\u003c/th>\u003cth>Verdict\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Tests pass 100%\u003c/td>\u003ctd>met, 68 of 68\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Knowledge file validates on all test videos\u003c/td>\u003ctd>met, 7 of 7\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Picture-only facts kept with valid times\u003c/td>\u003ctd>met for on-screen text; pictures and charts are not described\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Minor layers kept, not dropped\u003c/td>\u003ctd>met\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Core separated from supporting context\u003c/td>\u003ctd>not met: 1 of 3 unseen, 4 of 12 on samples\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Repetition removed\u003c/td>\u003ctd>not met for rewording: 0 of 2 unseen, 2 of 12 on samples\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Reproducible results with recall per group\u003c/td>\u003ctd>met\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Layout beats prose baseline\u003c/td>\u003ctd>not met: 18 against 23 of 26 unseen, 52 against 58 of 67 on samples\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003cp>Public wording should say only what holds: the tool reads speech and slide text into one timestamped file, loses nothing, and flags what it could not read. It should not claim that it separates core arguments, removes repetition, or saves reading time against plain text.\u003c/p>\n\u003ch3>Required fixes, by category only\u003c/h3>\n\u003col>\u003cli>Reasons and objections stated without a cue word: 4 missed of 4.\u003c/li>\u003cli>Numbers of four digits followed by a counted noun, read as years: 2 of 2.\u003c/li>\u003cli>An arrow between two values of one quantity, read as a process: 2 of 2.\u003c/li>\u003cli>Folding driven by an unreliable label: 2 of 3 main points hidden on first view.\u003c/li>\u003cli>Rewording not recognised as a repeat: 0 of 2.\u003c/li>\u003cli>Speech and slide give different figures in different wording: 1 missed of 2.\u003c/li>\u003cli>A closing slide without a heading gets no part of its own: 1 of 1.\u003c/li>\u003cli>Misread text reported with full confidence: 4 of 148 lines.\u003c/li>\u003c/ol>\n\u003cp>Items 1, 4, 5 and 6 need meaning, not more cue words.\u003c/p>\n\u003ch3>Limits of this audit\u003c/h3>\n\u003cul>\u003cli>\u003cstrong>No sound was listened to.\u003c/strong> The six slide videos are silent; their &quot;speech&quot; is a caption file. Only the film has sound. On-device speech recognition matched 1,728 of the 1,754 caption words, compared as a bag of words, not in order.\u003c/li>\u003cli>\u003cstrong>Five images were viewed by eye:\u003c/strong> four stills and one page.\u003c/li>\u003cli>\u003cstrong>One rater\u003c/strong> wrote the answer key and judged the links.\u003c/li>\u003cli>\u003cstrong>The unseen video is short, clean and written to be hard.\u003c/strong>\u003c/li>\u003cli>\u003cstrong>The four public test videos were still not run.\u003c/strong>\u003c/li>\u003cli>\u003cstrong>Ease of understanding was not measured.\u003c/strong>\u003c/li>\u003c/ul>"},{"id":"doc-3","label":"Real-video test report (3 YouTube documentaries)","labelDe":"Testbericht mit 3 echten YouTube-Videos (englisch)","branch":"","htmlBody":"\u003ch2>Real-Video Evaluation — Video Processor v1\u003c/h2>\n\u003cp>\u003cstrong>Date:\u003c/strong> 2026-12-29 \u003cstrong>Platform:\u003c/strong> macOS Apple Silicon (\u003ccode>bin/vp-frames\u003c/code> via Apple \u003ccode>AVFoundation\u003c/code> + \u003ccode>Vision\u003c/code>, \u003ccode>--interval 1.0\u003c/code>, WebVTT transcripts supplied via \u003ccode>--transcript\u003c/code>). \u003cstrong>Verification:\u003c/strong> All 3 outputs passed \u003ccode>python3 -m vp check\u003c/code> (\u003ccode>valid\u003c/code>), plus full repo regression suite (\u003ccode>68/68\u003c/code> Python \u003ccode>unittest\u003c/code>, \u003ccode>10/10\u003c/code> Node viewer tests).\u003c/p>\n\u003ch3>Summary Across 3 Real YouTube Documentaries\u003c/h3>\n\u003cdiv class=\"doc-table-wrap\">\u003ctable class=\"doc-table\">\u003cthead>\u003ctr>\u003cth>Video\u003c/th>\u003cth>Length\u003c/th>\u003cth>Spoken words\u003c/th>\u003cth>Audio obs\u003c/th>\u003cth>Visual obs\u003c/th>\u003cth>Omitted (reason)\u003c/th>\u003cth>Nodes (central / supp)\u003c/th>\u003cth>\u003ccode>both\u003c/code> (merged)\u003c/th>\u003cth>Repeats merged\u003c/th>\u003cth>Relations\u003c/th>\u003cth>Conflicts\u003c/th>\u003cth>Sections\u003c/th>\u003cth>\u003ccode>vp check\u003c/code>\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>\u003cem>Artificial Intelligence Must Die\u003c/em>\u003c/td>\u003ctd>27m 19s (\u003ccode>1638.6s\u003c/code>)\u003c/td>\u003ctd>4,239\u003c/td>\u003ctd>373\u003c/td>\u003ctd>2,512\u003c/td>\u003ctd>26 (\u003ccode>no letters or digits\u003c/code>)\u003c/td>\u003ctd>1,910 (77 / 1,833)\u003c/td>\u003ctd>6\u003c/td>\u003ctd>560\u003c/td>\u003ctd>45\u003c/td>\u003ctd>0\u003c/td>\u003ctd>57\u003c/td>\u003ctd>\u003ccode>valid\u003c/code>\u003c/td>\u003c/tr>\u003ctr>\u003ctd>\u003cem>The real reason dating is broken\u003c/em>\u003c/td>\u003ctd>29m 16s (\u003ccode>1755.6s\u003c/code>)\u003c/td>\u003ctd>5,640\u003c/td>\u003ctd>568\u003c/td>\u003ctd>4,441\u003c/td>\u003ctd>27 (\u003ccode>no letters or digits\u003c/code>)\u003c/td>\u003ctd>3,573 (101 / 3,472)\u003c/td>\u003ctd>19\u003c/td>\u003ctd>801\u003c/td>\u003ctd>250\u003c/td>\u003ctd>0\u003c/td>\u003ctd>197\u003c/td>\u003ctd>\u003ccode>valid\u003c/code>\u003c/td>\u003c/tr>\u003ctr>\u003ctd>\u003cem>Why McDonald&#39;s Avoids 1.4 Billion People\u003c/em>\u003c/td>\u003ctd>15m 17s (\u003ccode>917.4s\u003c/code>)\u003c/td>\u003ctd>2,447\u003c/td>\u003ctd>267\u003c/td>\u003ctd>3,291\u003c/td>\u003ctd>13 (\u003ccode>no letters or digits\u003c/code>)\u003c/td>\u003ctd>2,466 (28 / 2,438)\u003c/td>\u003ctd>15\u003c/td>\u003ctd>579\u003c/td>\u003ctd>56\u003c/td>\u003ctd>2\u003c/td>\u003ctd>74\u003c/td>\u003ctd>\u003ccode>valid\u003c/code>\u003c/td>\u003c/tr>\u003ctr>\u003ctd>\u003cstrong>Total (3 real videos)\u003c/strong>\u003c/td>\u003ctd>\u003cstrong>71m 52s\u003c/strong>\u003c/td>\u003ctd>\u003cstrong>12,326\u003c/strong>\u003c/td>\u003ctd>\u003cstrong>1,208\u003c/strong>\u003c/td>\u003ctd>\u003cstrong>10,244\u003c/strong>\u003c/td>\u003ctd>\u003cstrong>66\u003c/strong> (\u003ccode>0\u003c/code> audio)\u003c/td>\u003ctd>\u003cstrong>7,949 (206 / 7,743)\u003c/strong>\u003c/td>\u003ctd>\u003cstrong>40\u003c/strong>\u003c/td>\u003ctd>\u003cstrong>1,940\u003c/strong>\u003c/td>\u003ctd>\u003cstrong>351\u003c/strong>\u003c/td>\u003ctd>\u003cstrong>2\u003c/strong>\u003c/td>\u003ctd>\u003cstrong>328\u003c/strong>\u003c/td>\u003ctd>\u003cstrong>3/3 valid\u003c/strong>\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003ch4>Generated Artifacts\u003c/h4>\n\u003cul>\u003cli>\u003ccode>out/real-ai-must-die.json\u003c/code> &amp; \u003ccode>out/real-ai-must-die.html\u003c/code>\u003c/li>\u003cli>\u003ccode>out/real-dating-broken.json\u003c/code> &amp; \u003ccode>out/real-dating-broken.html\u003c/code>\u003c/li>\u003cli>\u003ccode>out/real-mcdonalds-india.json\u003c/code> &amp; \u003ccode>out/real-mcdonalds-india.html\u003c/code>\u003c/li>\u003cli>Structured counts: \u003ccode>eval/real-videos-results.json\u003c/code>\u003c/li>\u003c/ul>\n\u003ch3>What Held Up on Real Videos\u003c/h3>\n\u003col>\u003cli>\u003cstrong>Zero silent word loss held at documentary scale:\u003c/strong> \u003ccode>0\u003c/code> of \u003ccode>12,326\u003c/code> spoken words were lost across 72 minutes of real YouTube videos (\u003ccode>0\u003c/code> of \u003ccode>15,175\u003c/code> spoken words across all 10 videos tested in v1). Every omitted item (\u003ccode>66/66\u003c/code>) was a non-alphanumeric visual OCR fragment (\u003ccode>no letters or digits\u003c/code>) logged in \u003ccode>omitted\u003c/code>.\u003c/li>\u003cli>\u003cstrong>Standalone HTML pages built cleanly:\u003c/strong> All 3 interactive HTML pages generated and kept timestamp links across \u003ccode>328\u003c/code> sections (\u003ccode>short_text: 170\u003c/code>, \u003ccode>slide_speech: 86\u003c/code>, \u003ccode>timeline: 31\u003c/code>, \u003ccode>causal_flow: 12\u003c/code>, \u003ccode>exact_block: 9\u003c/code>, \u003ccode>argument_map: 8\u003c/code>, \u003ccode>comparison_matrix: 8\u003c/code>, \u003ccode>steps: 4\u003c/code>).\u003c/li>\u003c/ol>\n\u003ch3>Honest Failure Modes Exposed on Real Videos (Why v2 Is Needed)\u003c/h3>\n\u003col>\u003cli>\u003cstrong>8.1× Visual OCR Noise Flood (\u003ccode>7,041\u003c/code> \u003ccode>visual_only\u003c/code> vs. \u003ccode>868\u003c/code> \u003ccode>audio_only\u003c/code> nodes):\u003c/strong> Real YouTube video essays use kinetic titles, maps, film clips, and blurry transitions rather than clean static slides. Sampling 1 frame/sec flooded the visual track with garbled fragments (e.g. \u003ccode>«OLOG,\u003c/code>, \u003ccode>*inctio\u003c/code>, \u003ccode>ВИсКенОНІ\u003c/code>, \u003ccode>ВHоКCКоН\u003c/code>, \u003ccode>ADHOMDWE\u003c/code>, \u003ccode>[AD\u003c/code>, \u003ccode>shopir,\u003c/code>, \u003ccode>s a | a\u003c/code>).\u003c/li>\u003cli>\u003cstrong>Near-zero audio/visual alignment (\u003ccode>40 / 7,949\u003c/code> = \u003ccode>0.5%\u003c/code> \u003ccode>both\u003c/code> nodes):\u003c/strong> Real documentaries illustrate narration with charts, maps, and B-roll rather than repeating spoken sentences verbatim on slides, so exact/near-text matching rarely links speech to visuals.\u003c/li>\u003cli>\u003cstrong>Section over-fragmentation &amp; noisy central-layer picks:\u003c/strong> Rule-based splitting produced \u003ccode>197\u003c/code> sections on a 29-minute video (mostly \u003ccode>short_text\u003c/code>), and heuristic cue words promoted conversational filler (\u003ccode>&quot;You look happy.&quot;\u003c/code>, \u003ccode>&quot;Hello guys, my name is Ismail.&quot;\u003c/code>, \u003ccode>&quot;Think we win that fight.&quot;\u003c/code>) into the \u003ccode>central\u003c/code> layer.\u003c/li>\u003cli>\u003cstrong>Spurious OCR conflicts:\u003c/strong> On \u003cem>Why McDonald&#39;s Avoids 1.4 Billion People\u003c/em>, the 2 flagged conflicts compared spoken \u003ccode>&quot;34 degrees Celsius&quot;\u003c/code> against an on-screen label \u003ccode>&quot;9°C&quot;\u003c/code> (partial/separate map temperature).\u003c/li>\u003cli>\u003cstrong>macOS-only execution in v1:\u003c/strong> \u003ccode>bin/vp-frames\u003c/code> depends on Apple \u003ccode>AVFoundation\u003c/code> + \u003ccode>Vision\u003c/code>, preventing v1 from running natively on Linux servers (\u003ccode>neone-vps\u003c/code>).\u003c/li>\u003c/ol>"},{"id":"doc-4","label":"Comparison with plain text","labelDe":"Vergleich mit Fließtext (englisch)","branch":"","htmlBody":"\u003ch2>Structured video pages against plain prose\u003c/h2>\n\u003cp>2026-12-27. Copy of \u003ccode>eval/report.md\u003c/code> in the Video Processor folder, shortened. Full data: \u003ccode>eval/results.json\u003c/code>.\u003c/p>\n\u003ch3>In short\u003c/h3>\n\u003cp>The page keeps nearly every fact, including those shown only on slides. That gain comes from reading the slides, not from the layout: at the same length, plain prose made from the same speech and slide text kept more facts than the page&#39;s opening layer (58 against 52 of 67). The router picks good formats for tables, timelines, steps, code and drawn flows, but recognised 1 of 7 arguments.\u003c/p>\n\u003cp>\u003cstrong>The four public test videos were not run.\u003c/strong> Their files are not on this machine and this step had no download tool. All scores come from short sample videos written by the author of the rules.\u003c/p>\n\u003ch3>Facts kept, four sample videos\u003c/h3>\n\u003cdiv class=\"doc-table-wrap\">\u003ctable class=\"doc-table\">\u003cthead>\u003ctr>\u003cth>\u003c/th>\u003cth>Transcript\u003c/th>\u003cth>Speech summary\u003c/th>\u003cth>Same-length prose\u003c/th>\u003cth>Page, opening\u003c/th>\u003cth>Page, all open\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Words\u003c/td>\u003ctd>737\u003c/td>\u003ctd>238\u003c/td>\u003ctd>959\u003c/td>\u003ctd>990\u003c/td>\u003ctd>1,231\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Main points\u003c/td>\u003ctd>12 of 12\u003c/td>\u003ctd>5 of 12\u003c/td>\u003ctd>12 of 12\u003c/td>\u003ctd>12 of 12\u003c/td>\u003ctd>12 of 12\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Minor details\u003c/td>\u003ctd>8 of 12\u003c/td>\u003ctd>2 of 12\u003c/td>\u003ctd>11 of 12\u003c/td>\u003ctd>11 of 12\u003c/td>\u003ctd>12 of 12\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Speech only\u003c/td>\u003ctd>24 of 24\u003c/td>\u003ctd>7 of 24\u003c/td>\u003ctd>22 of 24\u003c/td>\u003ctd>18 of 24\u003c/td>\u003ctd>24 of 24\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Picture only\u003c/td>\u003ctd>0 of 31\u003c/td>\u003ctd>0 of 31\u003c/td>\u003ctd>24 of 31\u003c/td>\u003ctd>22 of 31\u003c/td>\u003ctd>30 of 31\u003c/td>\u003c/tr>\u003ctr>\u003ctd>All facts\u003c/td>\u003ctd>36 of 67\u003c/td>\u003ctd>12 of 67\u003c/td>\u003ctd>58 of 67\u003c/td>\u003ctd>52 of 67\u003c/td>\u003ctd>66 of 67\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Conflicts flagged\u003c/td>\u003ctd>0 of 5\u003c/td>\u003ctd>0 of 5\u003c/td>\u003ctd>0 of 5\u003c/td>\u003ctd>2 of 5\u003c/td>\u003ctd>2 of 5\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Repeats still given twice\u003c/td>\u003ctd>4 of 12\u003c/td>\u003ctd>3 of 12\u003c/td>\u003ctd>10 of 12\u003c/td>\u003ctd>9 of 12\u003c/td>\u003ctd>10 of 12\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Estimated reading time\u003c/td>\u003ctd>3:06\u003c/td>\u003ctd>1:00\u003c/td>\u003ctd>4:02\u003c/td>\u003ctd>4:10\u003c/td>\u003ctd>5:10\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Less than watching (6:44)\u003c/td>\u003ctd>54%\u003c/td>\u003ctd>85%\u003c/td>\u003ctd>40%\u003c/td>\u003ctd>38%\u003c/td>\u003ctd>23%\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003cp>Reading time assumes 238 words a minute. Nobody was timed. The prose is made of whole sentences chosen by word frequency; a skilled writer would do better.\u003c/p>\n\u003ch3>Format choice\u003c/h3>\n\u003cdiv class=\"doc-table-wrap\">\u003ctable class=\"doc-table\">\u003cthead>\u003ctr>\u003cth>\u003c/th>\u003cth>Best format\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Two unseen videos, first run\u003c/td>\u003ctd>7 of 10\u003c/td>\u003c/tr>\u003ctr>\u003ctd>All five videos\u003c/td>\u003ctd>15 of 24\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Always giving the commonest answer\u003c/td>\u003ctd>7 of 24\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003ch3>Worst failures\u003c/h3>\n\u003cul>\u003cli>\u003cstrong>A story is cut up\u003c/strong> into cause diagrams, apart from the sentences around them.\u003c/li>\u003cli>\u003cstrong>A reason is drawn as a cause.\u003c/strong> &quot;Accounts get locked&quot; is shown as causing &quot;I don&#39;t buy it&quot;.\u003c/li>\u003cli>\u003cstrong>Wrong emphasis.\u003c/strong> 4 of 12 main points are marked, so the page says &quot;possible main point&quot;.\u003c/li>\u003c/ul>\n\u003ch3>What this does not show\u003c/h3>\n\u003cul>\u003cli>Whether the page helps people understand faster.\u003c/li>\u003cli>How the tool does on real lectures. The samples are 90 to 106 seconds long, with clean slides.\u003c/li>\u003cli>Whether two people would agree on the expected formats.\u003c/li>\u003c/ul>"}];
+      const modal = document.getElementById('doc-modal');
+      const modalTitle = document.getElementById('doc-modal-title');
+      const modalBody = document.getElementById('doc-modal-body');
+      document.querySelectorAll('[data-open-doc]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const found = docs.find((d) => d.id === btn.dataset.openDoc);
+          if (!found) return;
+          modalTitle.textContent = (lang === 'de' ? found.labelDe : found.label) || found.label;
+          modalBody.innerHTML = found.htmlBody;
+          modal.classList.add('open');
+        });
+      });
+      document.getElementById('doc-modal-close').onclick = () => modal.classList.remove('open');
+      modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+      const localCv = null;
+      if (localCv) {
+        const copyText = async (btn, txt) => {
+          await navigator.clipboard.writeText(txt);
+          const prev = btn.textContent;
+          btn.textContent = 'Copied ✓';
+          setTimeout(() => { btn.textContent = prev; }, 1600);
+        };
+        const parentBtn = document.getElementById('copy-parent-cv');
+        if (parentBtn) {
+          parentBtn.onclick = () => {
+            const line = (localCv.title[lang] || localCv.title.en) + ' — ' + (localCv.thesis[lang] || localCv.thesis.en) + ' (' + localCv.canonicalUrl + ')';
+            copyText(parentBtn, line);
+          };
+        }
+        document.querySelectorAll('[data-copy-del]').forEach((btn) => {
+          btn.onclick = () => {
+            const d = localCv.deliverables.find((x) => x.id === btn.dataset.copyDel);
+            if (!d) return;
+            const line = (d.title[lang] || d.title.en) + ' — ' + (d.cvClaim[lang] || d.cvClaim.en) + ' (' + localCv.canonicalUrl + ')';
+            copyText(btn, line);
+          };
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

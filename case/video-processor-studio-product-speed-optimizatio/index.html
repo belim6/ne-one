@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Video Processor Studio Product — Speed Optimization &amp; Web App (:4417) — Case Study · Deniz Yüksel</title>
+  <meta name="description" content="Seeded cleanly in /home/neone/dev/video-processor-studio/ from the proven C1+C3 build (vp3). DO NOT modify Products/video-processor/ (C0 archive) or Products/video-processor-c3/ (frozen C1+C3 benchmark artifact). Grounded in Study 18 (LOVEME/docs/video-processor-v1-vs-c1-c3.md): keep --model opus as default LLM; switch default CPU Whisper to base (2.6-2.74x faster) and optimize OCR/frames within 2 vCPU / 3.7 GiB RAM (0 swap); build stdlib server.py on :4417 matching server/studio">
+  <meta property="og:title" content="Video Processor Studio Product — Speed Optimization &amp; Web App (:4417)">
+  <meta property="og:description" content="Seeded cleanly in /home/neone/dev/video-processor-studio/ from the proven C1+C3 build (vp3). DO NOT modify Products/video-processor/ (C0 archive) or Products/video-processor-c3/ (frozen C1+C3 benchmark artifact). Grounded in Study 18 (LOVEME/docs/video-processor-v1-vs-c1-c3.md): keep --model opus as default LLM; switch default CPU Whisper to base (2.6-2.74x faster) and optimize OCR/frames within 2 vCPU / 3.7 GiB RAM (0 swap); build stdlib server.py on :4417 matching server/studio">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://belim6.github.io/ne-one/case/video-processor-studio-product-speed-optimizatio/">
+  <style>
+    :root {
+      --bg: #F5F2EB; --surface: #FDFCF9; --ink: #151412; --ink-2: #4A4742; --ink-3: #706B63;
+      --hairline: rgba(21,20,18,0.11); --hairline-strong: rgba(21,20,18,0.22);
+      --go-bg: #E6F4EC; --go-ink: #176147; --go-border: rgba(23,97,71,0.28);
+      --info-bg: #E9F0FA; --info-ink: #1D4B88; --info-border: rgba(29,75,136,0.28);
+      --warn-bg: #FDF1E2; --warn-ink: #9A5510; --warn-border: rgba(154,85,16,0.3);
+      --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    html[data-theme="dark"] {
+      --bg: #121210; --surface: #1A1917; --ink: #F2EFE9; --ink-2: #C4BFB5; --ink-3: #8F897E;
+      --hairline: rgba(242,239,233,0.11); --hairline-strong: rgba(242,239,233,0.22);
+      --go-bg: rgba(45,168,118,0.16); --go-ink: #72DFB1; --go-border: rgba(114,223,177,0.3);
+      --info-bg: rgba(96,158,242,0.16); --info-ink: #8CC0FF; --info-border: rgba(140,192,255,0.3);
+      --warn-bg: rgba(235,164,66,0.16); --warn-ink: #F3BD6B; --warn-border: rgba(243,189,107,0.32);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+      line-height: 1.55; -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 20; backdrop-filter: blur(10px);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .topbar-inner {
+      max-width: 980px; margin: 0 auto; padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand-back {
+      color: var(--ink); text-decoration: none; font-weight: 600; font-size: 13.5px;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .brand-back:hover { text-decoration: underline; }
+    .top-controls { display: flex; align-items: center; gap: 8px; }
+    .seg-toggle {
+      display: inline-flex; border: 1px solid var(--hairline-strong); border-radius: 7px; overflow: hidden;
+      background: var(--surface);
+    }
+    .seg-toggle button {
+      border: 0; background: transparent; color: var(--ink-2); padding: 4px 10px;
+      font: 600 11.5px/1.3 var(--mono); cursor: pointer;
+    }
+    .seg-toggle button.active { background: var(--ink); color: var(--bg); }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 7px;
+      border: 1px solid var(--hairline-strong); background: var(--surface); color: var(--ink);
+      font-size: 12.5px; font-weight: 500; text-decoration: none; cursor: pointer; max-width: 100%; text-align: left;
+    }
+    .btn:hover { border-color: var(--ink); }
+    .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .btn.primary:hover { opacity: 0.9; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+    .eyebrow {
+      font: 600 11px/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--ink-3); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .chip {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 99px;
+      font: 600 11px/1.3 var(--mono); border: 1px solid var(--hairline-strong);
+      background: var(--surface); color: var(--ink-2);
+    }
+    .chip.go { background: var(--go-bg); color: var(--go-ink); border-color: var(--go-border); }
+    .chip.info { background: var(--info-bg); color: var(--info-ink); border-color: var(--info-border); }
+    .chip.warn { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-border); }
+    h1 {
+      font-family: var(--serif); font-size: clamp(30px, 4.4vw, 44px); line-height: 1.12;
+      margin: 12px 0 14px; font-weight: 600; letter-spacing: -0.015em;
+    }
+    .thesis { font-size: 17px; line-height: 1.55; color: var(--ink-2); max-width: 78ch; margin: 0 0 18px; }
+    .cta-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 24px; }
+    .stack-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
+    .metrics-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0;
+      margin: 22px 0 28px; border-top: 1px solid var(--hairline-strong); border-bottom: 1px solid var(--hairline-strong);
+    }
+    .metric-tile {
+      padding: 14px 18px 14px 0; border-bottom: 1px solid var(--hairline);
+      display: flex; align-items: baseline; gap: 14px;
+    }
+    .metric-tile:nth-child(2n) { padding-left: 18px; padding-right: 0; border-left: 1px solid var(--hairline); }
+    .metric-tile:nth-last-child(-n+2) { border-bottom: 0; }
+    .metric-val { font: 600 22px/1.15 var(--serif); font-variant-numeric: tabular-nums; white-space: nowrap; flex: none; min-width: 132px; color: var(--ink); }
+    .metric-label { min-width: 0; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
+    @media (max-width: 680px) {
+      .metrics-grid { grid-template-columns: 1fr; }
+      .metric-tile:nth-child(2n) { padding-left: 0; border-left: 0; }
+      .metric-tile:nth-last-child(-n+2) { border-bottom: 1px solid var(--hairline); }
+      .metric-tile:last-child { border-bottom: 0; }
+    }
+    .section {
+      margin-top: 28px; padding: 20px 22px; border-radius: 12px;
+      border: 1px solid var(--hairline); background: var(--surface);
+    }
+    .section h2 {
+      font-family: var(--serif); font-size: 22px; margin: 0 0 6px; font-weight: 600;
+    }
+    .section-sub { font-size: 13.5px; color: var(--ink-3); margin: 0 0 16px; }
+    .arch-flow {
+      display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap;
+    }
+    .arch-node {
+      flex: 1 1 140px; padding: 12px; border-radius: 9px;
+      border: 1px solid var(--hairline-strong); background: var(--bg);
+    }
+    .arch-node-title { font: 600 12.5px/1.3 var(--mono); color: var(--ink); margin-bottom: 4px; }
+    .arch-node-sub { font-size: 12px; color: var(--ink-2); }
+    .arch-arrow {
+      display: flex; align-items: center; justify-content: center;
+      font: 600 16px/1 var(--mono); color: var(--ink-3);
+    }
+    .deliverable-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px;
+    }
+    .del-card {
+      padding: 15px 16px; border-radius: 10px; border: 1px solid var(--hairline);
+      background: var(--bg); display: flex; flex-direction: column; gap: 8px;
+    }
+    .del-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .del-title { font-weight: 600; font-size: 15px; color: var(--ink); margin: 0; }
+    .del-claim { font-size: 13.5px; color: var(--ink-2); margin: 0; line-height: 1.5; }
+    .del-assets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+    .visual-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 14px; }
+    .visual-card { border: 1px solid var(--hairline); border-radius: 9px; overflow: hidden; background: var(--bg); }
+    .visual-card img { width: 100%; height: auto; display: block; }
+    .visual-cap { padding: 8px 10px; font-size: 12px; color: var(--ink-2); border-top: 1px solid var(--hairline); }
+    .viz-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .viz-group { padding: 14px 16px; border-radius: 10px; border: 1px solid var(--hairline); background: var(--bg); }
+    .viz-group h3 { font-size: 14.5px; margin: 0 0 12px; font-weight: 600; color: var(--ink); }
+    .viz-bar { margin-bottom: 11px; }
+    .viz-bar:last-child { margin-bottom: 0; }
+    .viz-bar-meta { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; margin-bottom: 4px; color: var(--ink-2); }
+    .viz-bar-meta strong { font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+    .viz-track { height: 9px; border-radius: 5px; background: color-mix(in srgb, var(--ink) 9%, transparent); overflow: hidden; }
+    .viz-fill { height: 100%; border-radius: 5px; background: var(--info-ink); }
+    .viz-bar.tone-go .viz-fill { background: var(--go-ink); }
+    .viz-bar.tone-warn .viz-fill { background: var(--warn-ink); }
+    .viz-bar.tone-muted .viz-fill { background: var(--ink-3); opacity: 0.72; }
+    .viz-note { font-size: 12.5px; color: var(--ink-3); margin: 12px 0 0; }
+    .viz-svg-wrap { border: 1px solid var(--hairline); border-radius: 10px; background: var(--bg); padding: 10px; overflow: hidden; }
+    .viz-svg { width: 100%; height: auto; display: block; }
+    .svg-grid { stroke: var(--hairline); stroke-width: 1; }
+    .svg-tick { fill: var(--ink-3); font: 500 11px var(--mono); }
+    .svg-axis { fill: var(--ink-2); font: 600 12px var(--sans); }
+    .svg-target-zone { fill: var(--go-bg); opacity: 0.55; }
+    .svg-target-line { stroke: var(--go-ink); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .svg-target-lbl { fill: var(--go-ink); font: 600 11px var(--mono); }
+    .svg-curve { stroke: var(--info-ink); stroke-width: 2.5; }
+    .svg-dot { fill: var(--info-ink); stroke: var(--bg); stroke-width: 2; }
+    .svg-dot-warn { fill: var(--warn-ink); stroke: var(--bg); stroke-width: 2; }
+    .svg-pt { fill: var(--ink-2); font: 600 10.5px var(--mono); }
+    .svg-pt-warn { fill: var(--warn-ink); font: 700 11.5px var(--mono); }
+    .doc-table-wrap { overflow-x: auto; margin: 10px 0; }
+    .doc-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .doc-table th, .doc-table td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-top: 1px solid var(--hairline); }
+    .doc-table th { color: var(--ink-3); font-weight: 600; border-top: 0; font-size: 12.5px; }
+    .doc-table .chip { white-space: nowrap; }
+    .mech-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .mech-card { padding: 16px 18px; border-radius: 10px; border: 1px solid var(--hairline); background: var(--bg); display: flex; flex-direction: column; gap: 10px; }
+    .mech-head { display: flex; flex-direction: column; gap: 3px; border-bottom: 1px solid var(--hairline); padding-bottom: 9px; }
+    .mech-head h3 { font-size: 15.5px; line-height: 1.3; margin: 0; font-weight: 600; color: var(--ink); }
+    .mech-meta { font-size: 11.5px; color: var(--ink-3); }
+    .mech-steps { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+    .mech-steps li { margin-bottom: 6px; }
+    .mech-steps li:last-child { margin-bottom: 0; }
+    .mech-box { margin-top: auto; padding: 10px 12px; border-radius: 8px; border-left: 3px solid var(--info-ink); background: var(--surface); font-size: 12.5px; line-height: 1.48; color: var(--ink-2); }
+    .mech-box.warn { margin-top: 0; border-left-color: var(--warn-ink); }
+    .mech-box p { margin: 3px 0 0; }
+    .mech-box-lbl { font: 600 10.5px/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-3); }
+    .doc-pre { background: var(--bg); border: 1px solid var(--hairline); border-radius: 8px; padding: 12px; overflow-x: auto; font: 12px/1.45 var(--mono); }
+    .doc-modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(10,10,9,0.68); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 18px; }
+    .doc-modal-backdrop.open { display: flex; }
+    .doc-modal { width: min(880px, 100%); max-height: 88vh; display: flex; flex-direction: column; border-radius: 14px; border: 1px solid var(--hairline-strong); background: var(--surface); color: var(--ink); overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
+    .doc-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--hairline); }
+    .doc-modal-body { padding: 20px 24px 28px; overflow-y: auto; font-size: 14.5px; line-height: 1.6; overflow-wrap: anywhere; }
+    .doc-modal-body h2, .doc-modal-body h3, .doc-modal-body h4 { font-family: var(--serif); margin: 18px 0 8px; }
+    .doc-modal-body code { font-family: var(--mono); font-size: 0.9em; padding: 1px 4px; border-radius: 4px; background: var(--bg); }
+    .slide-nav { display: none; position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 40; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--hairline-strong); background: color-mix(in srgb, var(--surface) 95%, transparent); backdrop-filter: blur(8px); box-shadow: 0 10px 30px rgba(0,0,0,0.18); white-space: nowrap; max-width: calc(100vw - 24px); }
+    .slide-nav .btn { white-space: nowrap; flex-shrink: 0; }
+    .slide-nav .mono { white-space: nowrap; flex-shrink: 0; }
+    html[data-mode="slides"] .slide-nav { display: inline-flex; }
+    html[data-mode="slides"] .wrap { min-height: calc(100vh - 64px); display: flex; flex-direction: column; justify-content: flex-start; padding-top: 24px; padding-bottom: 108px; }
+    html[data-mode="slides"] .slide-frame { display: none; margin-top: 0; }
+    html[data-mode="slides"] .slide-frame.active-slide { display: block; animation: slideIn 180ms ease-out; }
+    html[data-mode="slides"] footer, html[data-mode="slides"] .local-cv-box { display: none; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .limits-list { margin: 8px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 14px; }
+    .limits-list li { margin-bottom: 6px; }
+    .local-cv-box {
+      margin-top: 28px; padding: 18px 20px; border-radius: 12px;
+      border: 1px dashed var(--info-border); background: color-mix(in srgb, var(--info-bg) 35%, var(--surface));
+      overflow-wrap: anywhere;
+    }
+    .local-cv-box code { overflow-wrap: anywhere; word-break: break-word; }
+    .local-cv-item {
+      padding: 10px 12px; border-radius: 8px; border: 1px solid var(--hairline);
+      background: var(--surface); margin-top: 8px; display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; flex-wrap: wrap;
+    }
+    .req-pill {
+      display: inline-flex; padding: 1px 6px; border-radius: 4px; font: 600 10.5px/1.3 var(--mono);
+      background: var(--info-bg); color: var(--info-ink); border: 1px solid var(--info-border); margin-right: 4px;
+    }
+    .mono { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); overflow-wrap: anywhere; }
+    footer {
+      margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--hairline);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      font-size: 12.5px; color: var(--ink-3);
+    }
+    @media (max-width: 640px) {
+      .wrap { padding: 20px 14px 56px; }
+      .arch-arrow { display: none; }
+      .section { padding: 15px; }
+      .viz-groups, .mech-grid, .deliverable-grid, .visual-grid { grid-template-columns: minmax(0, 1fr); }
+      .viz-svg-wrap { padding: 6px; }
+      .doc-table thead { display: none; }
+      .doc-table, .doc-table tbody, .doc-table tr, .doc-table td { display: block; width: 100%; }
+      .doc-table tr { border-top: 1px solid var(--hairline); padding: 10px 0; }
+      .doc-table tr:first-child { border-top: 0; padding-top: 2px; }
+      .doc-table td { border-top: 0; padding: 2px 0; }
+      .doc-table td:first-child { font-weight: 600; color: var(--ink); }
+      .doc-table .chip { white-space: normal; margin-top: 4px; }
+      .slide-nav { gap: 6px; padding: 6px 10px; }
+      .slide-nav .btn { padding: 5px 10px; font-size: 12px; }
+    }
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .topbar, .slide-nav, .local-cv-box, .cta-row, .doc-modal-backdrop { display: none !important; }
+      html[data-mode="slides"] .slide-frame, .slide-frame { display: block !important; animation: none !important; }
+      .wrap { max-width: none; padding: 0; }
+      .section, .metric-tile, .mech-card, .visual-card, .deliverable-card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand-back" href="../../">← <span data-en="NE·ONE Studio" data-de="NE·ONE Studio">NE·ONE Studio</span></a>
+      <div class="top-controls">
+        <div class="seg-toggle" role="group" aria-label="View mode">
+          <button type="button" id="mode-article" class="active" data-en="Article" data-de="Artikel">Article</button>
+          <button type="button" id="mode-slides" data-en="Slides" data-de="Präsentation">Slides</button>
+        </div>
+        <div class="seg-toggle" role="group" aria-label="Language">
+          <button type="button" id="lang-en" class="active">EN</button>
+          <button type="button" id="lang-de">DE</button>
+        </div>
+        
+        <button type="button" id="theme-toggle" class="btn" aria-label="Toggle theme" data-en="◐ Theme" data-de="◐ Design">◐ Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="slide-frame active-slide">
+    <div class="eyebrow">
+      <span data-en="Case Study · Deniz Yüksel" data-de="Fallstudie · Deniz Yüksel">Case Study · Deniz Yüksel</span>
+      <span class="chip info" data-en="Active Build · 0/1 verified" data-de="In Arbeit · 0/1 verifiziert">Active Build · 0/1 verified</span>
+      <span class="chip" data-en="Viewing-only showcase" data-de="Ansichtsmodus">Viewing-only showcase</span>
+    </div>
+
+    <h1 data-en="Video Processor Studio Product — Speed Optimization &amp; Web App (:4417)" data-de="Video Processor Studio Product — Speed Optimization &amp; Web App (:4417)">Video Processor Studio Product — Speed Optimization &amp; Web App (:4417)</h1>
+    <p class="thesis" data-en="Seeded cleanly in /home/neone/dev/video-processor-studio/ from the proven C1+C3 build (vp3). DO NOT modify Products/video-processor/ (C0 archive) or Products/video-processor-c3/ (frozen C1+C3 benchmark artifact). Grounded in Study 18 (LOVEME/docs/video-processor-v1-vs-c1-c3.md): keep --model opus as default LLM; switch default CPU Whisper to base (2.6-2.74x faster) and optimize OCR/frames within 2 vCPU / 3.7 GiB RAM (0 swap); build stdlib server.py on :4417 matching server/studio" data-de="Seeded cleanly in /home/neone/dev/video-processor-studio/ from the proven C1+C3 build (vp3). DO NOT modify Products/video-processor/ (C0 archive) or Products/video-processor-c3/ (frozen C1+C3 benchmark artifact). Grounded in Study 18 (LOVEME/docs/video-processor-v1-vs-c1-c3.md): keep --model opus as default LLM; switch default CPU Whisper to base (2.6-2.74x faster) and optimize OCR/frames within 2 vCPU / 3.7 GiB RAM (0 swap); build stdlib server.py on :4417 matching server/studio">Seeded cleanly in /home/neone/dev/video-processor-studio/ from the proven C1+C3 build (vp3). DO NOT modify Products/video-processor/ (C0 archive) or Products/video-processor-c3/ (frozen C1+C3 benchmark artifact). Grounded in Study 18 (LOVEME/docs/video-processor-v1-vs-c1-c3.md): keep --model opus as default LLM; switch default CPU Whisper to base (2.6-2.74x faster) and optimize OCR/frames within 2 vCPU / 3.7 GiB RAM (0 swap); build stdlib server.py on :4417 matching server/studio</p>
+    <p class="section-sub" style="margin-top:-10px;margin-bottom:16px;" data-en="Optimize vp3 speed (keep Opus, switch CPU Whisper default to base + faster OCR) and wrap it in a clean Studio Web UI (server.py on :4417) with live stage progress, library, and standalone interactive HTML reader export, audited by Blind Critic." data-de="Optimize vp3 speed (keep Opus, switch CPU Whisper default to base + faster OCR) and wrap it in a clean Studio Web UI (server.py on :4417) with live stage progress, library, and standalone interactive HTML reader export, audited by Blind Critic.">Optimize vp3 speed (keep Opus, switch CPU Whisper default to base + faster OCR) and wrap it in a clean Studio Web UI (server.py on :4417) with live stage progress, library, and standalone interactive HTML reader export, audited by Blind Critic.</p>
+
+    <div class="cta-row">
+      
+      
+      
+      <button type="button" class="btn" data-open-doc="doc-0" data-en="Optimize vp3 speed &amp; build Studio Web App (:4417) in video-processor-studio ▤" data-de="Optimize vp3 speed &amp; build Studio Web App (:4417) in video-processor-studio ▤">Optimize vp3 speed &amp; build Studio Web App (:4417) in video-processor-studio ▤</button><button type="button" class="btn" data-open-doc="doc-1" data-en="Blind Critic audit of Video Processor Studio Product (:4417) &amp; real-video output ▤" data-de="Blind Critic audit of Video Processor Studio Product (:4417) &amp; real-video output ▤">Blind Critic audit of Video Processor Studio Product (:4417) &amp; real-video output ▤</button>
+      <a class="btn" href="../../" data-en="← All NE·ONE Work" data-de="← Alle NE·ONE Projekte">← All NE·ONE Work</a>
+    </div>
+
+    
+
+    
+    </div>
+
+    
+
+    <section class="section slide-frame">
+      <h2 data-en="System Architecture" data-de="Systemarchitektur">System Architecture</h2>
+      <p class="section-sub" data-en="End-to-end system flow from input through safeguards, core processing, review gate, and audited output." data-de="Durchgängiger Systemablauf vom Eingang über Schutzregeln, Verarbeitung und Prüfschwelle bis zum auditierten Ergebnis.">End-to-end system flow from input through safeguards, core processing, review gate, and audited output.</p>
+      
+    <div class="arch-flow" aria-label="System architecture pipeline">
+      
+        <div class="arch-node">
+          <div class="arch-node-title" data-en="1. Input" data-de="1. Eingang">1. Input</div>
+          <div class="arch-node-sub" data-en="Real data or user request" data-de="Echte Daten oder Anfrage">Real data or user request</div>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-node">
+          <div class="arch-node-title" data-en="2. Safeguards" data-de="2. Schutzschicht">2. Safeguards</div>
+          <div class="arch-node-sub" data-en="Privacy &amp; policy checks" data-de="Datenschutz &amp; Regeln">Privacy &amp; policy checks</div>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-node">
+          <div class="arch-node-title" data-en="3. Core Engine" data-de="3. Kernlogik">3. Core Engine</div>
+          <div class="arch-node-sub" data-en="Benchmarked rules or model" data-de="Getestete Regeln oder Modell">Benchmarked rules or model</div>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-node">
+          <div class="arch-node-title" data-en="4. Review Gate" data-de="4. Prüfschwelle">4. Review Gate</div>
+          <div class="arch-node-sub" data-en="Auto-handle or human handoff" data-de="Automatisch oder Mensch">Auto-handle or human handoff</div>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-node">
+          <div class="arch-node-title" data-en="5. Output &amp; Audit" data-de="5. Ergebnis &amp; Log">5. Output &amp; Audit</div>
+          <div class="arch-node-sub" data-en="Verified log &amp; dashboard" data-de="Protokoll &amp; Dashboard">Verified log &amp; dashboard</div>
+        </div>
+        
+    </div>
+      <div class="visual-grid">
+              <figure class="visual-card" style="margin:0;">
+                    <img src="./assets/vp-studio-app-1440.png" alt="Web app on desktop: live job progress and library" loading="lazy">
+                    <figcaption class="visual-cap" data-en="Web app on desktop: live job progress and library" data-de="Web app on desktop: live job progress and library">Web app on desktop: live job progress and library</figcaption>
+                  </figure><figure class="visual-card" style="margin:0;">
+                    <img src="./assets/vp-studio-app-390.png" alt="Web app at phone width" loading="lazy">
+                    <figcaption class="visual-cap" data-en="Web app at phone width" data-de="Web app at phone width">Web app at phone width</figcaption>
+                  </figure><figure class="visual-card" style="margin:0;">
+                    <img src="./assets/vp-studio-app-1440-dark.png" alt="Web app on desktop, dark (before the &quot;Starting&quot; label fix)" loading="lazy">
+                    <figcaption class="visual-cap" data-en="Web app on desktop, dark (before the &quot;Starting&quot; label fix)" data-de="Web app on desktop, dark (before the &quot;Starting&quot; label fix)">Web app on desktop, dark (before the &quot;Starting&quot; label fix)</figcaption>
+                  </figure><figure class="visual-card" style="margin:0;">
+                    <img src="./assets/vp-studio-app-390-dark.png" alt="Web app at phone width, dark (before the &quot;Starting&quot; label fix)" loading="lazy">
+                    <figcaption class="visual-cap" data-en="Web app at phone width, dark (before the &quot;Starting&quot; label fix)" data-de="Web app at phone width, dark (before the &quot;Starting&quot; label fix)">Web app at phone width, dark (before the &quot;Starting&quot; label fix)</figcaption>
+                  </figure><figure class="visual-card" style="margin:0;">
+                    <img src="./assets/vp-studio-reader-1440.png" alt="Finished McDonald&#39;s page served by the app, desktop" loading="lazy">
+                    <figcaption class="visual-cap" data-en="Finished McDonald&#39;s page served by the app, desktop" data-de="Finished McDonald&#39;s page served by the app, desktop">Finished McDonald&#39;s page served by the app, desktop</figcaption>
+                  </figure><figure class="visual-card" style="margin:0;">
+                    <img src="./assets/vp-studio-reader-390.png" alt="Finished McDonald&#39;s page at phone width" loading="lazy">
+                    <figcaption class="visual-cap" data-en="Finished McDonald&#39;s page at phone width" data-de="Finished McDonald&#39;s page at phone width">Finished McDonald&#39;s page at phone width</figcaption>
+                  </figure><figure class="visual-card" style="margin:0;">
+                    <img src="./assets/vp-studio-critic-desktop-running.png" alt="Studio UI at 1440px, real slice in the queue with four-stage progress" loading="lazy">
+                    <figcaption class="visual-cap" data-en="Studio UI at 1440px, real slice in the queue with four-stage progress" data-de="Studio UI at 1440px, real slice in the queue with four-stage progress">Studio UI at 1440px, real slice in the queue with four-stage progress</figcaption>
+                  </figure><figure class="visual-card" style="margin:0;">
+                    <img src="./assets/vp-studio-critic-phone-running.png" alt="Studio UI at 390px while the slice is processing" loading="lazy">
+                    <figcaption class="visual-cap" data-en="Studio UI at 390px while the slice is processing" data-de="Studio UI at 390px while the slice is processing">Studio UI at 390px while the slice is processing</figcaption>
+                  </figure><figure class="visual-card" style="margin:0;">
+                    <img src="./assets/vp-studio-critic-desktop-done-dark.png" alt="Studio UI at 1440px, dark, slice finished and in the library" loading="lazy">
+                    <figcaption class="visual-cap" data-en="Studio UI at 1440px, dark, slice finished and in the library" data-de="Studio UI at 1440px, dark, slice finished and in the library">Studio UI at 1440px, dark, slice finished and in the library</figcaption>
+                  </figure><figure class="visual-card" style="margin:0;">
+                    <img src="./assets/vp-studio-critic-reader-desktop.png" alt="Reader page for the full 15-minute video at 1440px" loading="lazy">
+                    <figcaption class="visual-cap" data-en="Reader page for the full 15-minute video at 1440px" data-de="Reader page for the full 15-minute video at 1440px">Reader page for the full 15-minute video at 1440px</figcaption>
+                  </figure><figure class="visual-card" style="margin:0;">
+                    <img src="./assets/vp-studio-critic-reader-phone.png" alt="Reader page for the full video at 390px" loading="lazy">
+                    <figcaption class="visual-cap" data-en="Reader page for the full video at 390px" data-de="Reader page for the full video at 390px">Reader page for the full video at 390px</figcaption>
+                  </figure><figure class="visual-card" style="margin:0;">
+                    <img src="./assets/vp-studio-critic-slice-reader-desktop.png" alt="Reader page for the critic&#39;s slice at 1440px" loading="lazy">
+                    <figcaption class="visual-cap" data-en="Reader page for the critic&#39;s slice at 1440px" data-de="Reader page for the critic&#39;s slice at 1440px">Reader page for the critic&#39;s slice at 1440px</figcaption>
+                  </figure><figure class="visual-card" style="margin:0;">
+                    <img src="./assets/vp-studio-critic-slice-reader-phone-dark.png" alt="Reader page for the critic&#39;s slice at 390px, dark" loading="lazy">
+                    <figcaption class="visual-cap" data-en="Reader page for the critic&#39;s slice at 390px, dark" data-de="Reader page for the critic&#39;s slice at 390px, dark">Reader page for the critic&#39;s slice at 390px, dark</figcaption>
+                  </figure>
+            </div>
+    </section>
+
+    <section class="section slide-frame">
+      <h2 data-en="Verified Deliverables (1)" data-de="Ergebnisse &amp; Nachweise (1)">Verified Deliverables (1)</h2>
+      <p class="section-sub" data-en="Each component was designed, tested, and independently audited before downstream integration." data-de="Jede Komponente wurde eigenständig konzipiert, getestet und unabhängig auditiert.">Each component was designed, tested, and independently audited before downstream integration.</p>
+      <div class="deliverable-grid">
+        
+          <article class="del-card">
+            <div class="del-head">
+              <span class="mono" data-en="Engineering &amp; Systems" data-de="Engineering &amp; Systeme">Engineering &amp; Systems</span>
+              <span class="chip info" data-en="In Progress" data-de="In Arbeit">In Progress</span>
+            </div>
+            <h3 class="del-title" data-en="Video Processor Studio Product — Speed Optimization &amp; Web App (:4417)" data-de="Video Processor Studio Product — Speed Optimization &amp; Web App (:4417)">Video Processor Studio Product — Speed Optimization &amp; Web App (:4417)</h3>
+            <p class="del-claim" data-en="Optimize vp3 speed (keep Opus, switch CPU Whisper default to base + faster OCR) and wrap it in a clean Studio Web UI (server.py on :4417) with live stage progress, library, and standalone interactive HTML reader export, audited by Blind Critic." data-de="Optimize vp3 speed (keep Opus, switch CPU Whisper default to base + faster OCR) and wrap it in a clean Studio Web UI (server.py on :4417) with live stage progress, library, and standalone interactive HTML reader export, audited by Blind Critic.">Optimize vp3 speed (keep Opus, switch CPU Whisper default to base + faster OCR) and wrap it in a clean Studio Web UI (server.py on :4417) with live stage progress, library, and standalone interactive HTML reader export, audited by Blind Critic.</p>
+            <div class="del-assets">
+                    <button type="button" class="btn" style="padding:3px 8px;font-size:11.5px;" data-open-doc="doc-0" data-en="Optimize vp3 speed &amp; build Studio Web App (:4417) in video-processor-studio ▤" data-de="Optimize vp3 speed &amp; build Studio Web App (:4417) in video-processor-studio ▤">Optimize vp3 speed &amp; build Studio Web App (:4417) in video-processor-studio ▤</button><button type="button" class="btn" style="padding:3px 8px;font-size:11.5px;" data-open-doc="doc-1" data-en="Blind Critic audit of Video Processor Studio Product (:4417) &amp; real-video output ▤" data-de="Blind Critic audit of Video Processor Studio Product (:4417) &amp; real-video output ▤">Blind Critic audit of Video Processor Studio Product (:4417) &amp; real-video output ▤</button>
+                  </div>
+          </article>
+      </div>
+    </section>
+
+    
+
+    
+
+    <footer>
+      <span data-en="Built and independently audited inside NE·ONE by Deniz Yüksel." data-de="Konzipiert, umgesetzt und unabhängig auditiert in NE·ONE von Deniz Yüksel.">Built and independently audited inside NE·ONE by Deniz Yüksel.</span>
+      <a class="brand-back" href="../../" data-en="Explore the full NE·ONE studio →" data-de="Gesamtes NE·ONE Studio ansehen →">Explore the full NE·ONE studio →</a>
+    </footer>
+  </main>
+
+  <nav class="slide-nav" aria-label="Slide controls">
+    <button type="button" class="btn" id="slide-prev" data-en="← Prev" data-de="← Zurück">← Prev</button>
+    <span class="mono" id="slide-counter">1 / 1</span>
+    <button type="button" class="btn primary" id="slide-next" data-en="Next →" data-de="Weiter →">Next →</button>
+  </nav>
+
+  <div class="doc-modal-backdrop" id="doc-modal" role="dialog" aria-modal="true" aria-labelledby="doc-modal-title">
+    <div class="doc-modal">
+      <div class="doc-modal-head">
+        <strong id="doc-modal-title" style="font-size:15px;">Report</strong>
+        <button type="button" class="btn" id="doc-modal-close" data-en="Close ✕" data-de="Schließen ✕">Close ✕</button>
+      </div>
+      <div class="doc-modal-body" id="doc-modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      let lang = location.hash === '#de' ? 'de' : (localStorage.getItem('neone-case-lang') === 'de' ? 'de' : 'en');
+      let theme = localStorage.getItem('neone-theme') || 'light';
+      document.documentElement.dataset.theme = theme;
+
+      function applyLang(next) {
+        lang = next === 'de' ? 'de' : 'en';
+        localStorage.setItem('neone-case-lang', lang);
+        document.documentElement.lang = lang;
+        document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+        document.getElementById('lang-de').classList.toggle('active', lang === 'de');
+        document.querySelectorAll('[data-en]').forEach((el) => {
+          const val = el.getAttribute('data-' + lang) ?? el.getAttribute('data-en');
+          if (val !== null) el.textContent = val;
+        });
+        const pdfBtn = document.getElementById('download-pdf-btn');
+        if (pdfBtn) {
+          const basePdf = pdfBtn.getAttribute('href').split('?')[0];
+          pdfBtn.setAttribute('href', lang === 'de' ? basePdf + '?lang=de' : basePdf);
+        }
+      }
+      document.getElementById('lang-en').onclick = () => applyLang('en');
+      document.getElementById('lang-de').onclick = () => applyLang('de');
+      document.getElementById('theme-toggle').onclick = () => {
+        theme = theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = theme;
+        localStorage.setItem('neone-theme', theme);
+      };
+      applyLang(lang);
+
+      // Presentation / Slide Deck mode
+      const slides = [...document.querySelectorAll('.slide-frame')];
+      let slideIdx = 0;
+      const syncSlide = () => {
+        slides.forEach((s, i) => s.classList.toggle('active-slide', i === slideIdx));
+        const ctr = document.getElementById('slide-counter');
+        if (ctr) ctr.textContent = (slideIdx + 1) + ' / ' + slides.length;
+      };
+      const setMode = (mode) => {
+        const isSlides = mode === 'slides';
+        document.documentElement.dataset.mode = isSlides ? 'slides' : 'article';
+        document.getElementById('mode-article').classList.toggle('active', !isSlides);
+        document.getElementById('mode-slides').classList.toggle('active', isSlides);
+        if (isSlides) { syncSlide(); window.scrollTo({ top: 0 }); }
+      };
+      document.getElementById('mode-article').onclick = () => setMode('article');
+      document.getElementById('mode-slides').onclick = () => setMode('slides');
+      document.getElementById('slide-prev').onclick = () => { slideIdx = (slideIdx - 1 + slides.length) % slides.length; syncSlide(); };
+      document.getElementById('slide-next').onclick = () => { slideIdx = (slideIdx + 1) % slides.length; syncSlide(); };
+      document.addEventListener('keydown', (e) => {
+        if (modal.classList.contains('open')) {
+          if (e.key === 'Escape') modal.classList.remove('open');
+          return;
+        }
+        if (document.documentElement.dataset.mode !== 'slides') return;
+        if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); slideIdx = Math.min(slides.length - 1, slideIdx + 1); syncSlide(); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); slideIdx = Math.max(0, slideIdx - 1); syncSlide(); }
+        if (e.key === 'Escape') setMode('article');
+      });
+
+      // Visual in-page Report Modal (replaces raw .md text-editor downloads)
+      const docs = [{"id":"doc-0","label":"Optimize vp3 speed & build Studio Web App (:4417) in video-processor-studio","labelDe":"Optimize vp3 speed & build Studio Web App (:4417) in video-processor-studio","branch":"","htmlBody":"\u003ch2>Video Processor Studio Product — Speed Optimization &amp; Web App (:4417) — Optimize vp3 speed &amp; build Studio Web App (:4417) in video-processor-studio\u003c/h2>\n\u003cul>\u003cli>\u003cstrong>Role:\u003c/strong> Studio Worker (claude-opus-5-6)\u003c/li>\u003cli>\u003cstrong>Outcome:\u003c/strong> DONE\u003c/li>\u003cli>\u003cstrong>Completed:\u003c/strong> 2027-01-01T19:41:14.801Z\u003c/li>\u003c/ul>\n\u003cp>VERDICT: DONE\u003c/p>\n\u003cp>The Video Processor is now a working web app for port 4417, and it turned the 15-minute McDonald&#39;s video into a finished page in 7 min 46 s. Opus is still the default, and peak memory was 815 MB against the 1.2 GiB limit. The main remaining risk is the faster speech model: it mishears more, and this build has only processed this one real video.\u003c/p>\n\u003ch3>Timings\u003c/h3>\n\u003cp>Full run from raw \u003ccode>.mp4\u003c/code>, nothing reused, on the 2-CPU server:\u003c/p>\n\u003cdiv class=\"doc-table-wrap\">\u003ctable class=\"doc-table\">\u003cthead>\u003ctr>\u003cth>Stage\u003c/th>\u003cth>Time\u003c/th>\u003cth>Peak memory\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Frames\u003c/td>\u003ctd>103.2 s\u003c/td>\u003ctd>183 MB\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Speech (\u003ccode>base\u003c/code>)\u003c/td>\u003ctd>129.7 s\u003c/td>\u003ctd>815 MB\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Analysis (Opus)\u003c/td>\u003ctd>229.3 s\u003c/td>\u003ctd>450 MB\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Writing\u003c/td>\u003ctd>3.1 s\u003c/td>\u003ctd>311 MB\u003c/td>\u003c/tr>\u003ctr>\u003ctd>\u003cstrong>Total\u003c/strong>\u003c/td>\u003ctd>\u003cstrong>465.9 s\u003c/strong>\u003c/td>\u003ctd>\u003cstrong>815 MB\u003c/strong>\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003cul>\u003cli>\u003cstrong>Repeat run:\u003c/strong> an earlier full run today took 467.1 s. Memory was sampled twice a second, so short peaks could be missed.\u003c/li>\u003cli>\u003cstrong>Frames:\u003c/strong> 136.5 s in the frozen C1+C3 build, 98.1 s here, measured back to back. 142 of 152 chosen frames are the same, with identical text on all 142; the other 10 moved to a different moment.\u003c/li>\u003cli>\u003cstrong>Speech:\u003c/strong> \u003ccode>small\u003c/code> took 313.7 s, so \u003ccode>base\u003c/code> is 2.4 times as fast on this video. \u003ccode>small\u003c/code> ran once, while I was taking screenshots, so its time may be slightly high.\u003c/li>\u003cli>\u003cstrong>Not measured:\u003c/strong> the frozen build&#39;s total time on this video, and any half-hour video on this build.\u003c/li>\u003c/ul>\n\u003ch3>What the faster speech model costs\u003c/h3>\n\u003cul>\u003cli>\u003cstrong>Error rate:\u003c/strong> \u003ccode>base\u003c/code> and \u003ccode>small\u003c/code> differ on about 122 of 2,453 words (5%). Neither is a checked reference, but most differences look like \u003ccode>base\u003c/code> mistakes.\u003c/li>\u003cli>\u003cstrong>Examples:\u003c/strong> &quot;Kentucky Fried&quot; became &quot;you can talk if I&quot;. \u003ccode>base\u003c/code> also added a sentence \u003ccode>small\u003c/code> did not hear, &quot;And I make a video for you guys to see how it looks like.&quot;\u003c/li>\u003cli>\u003cstrong>Effect on the page:\u003c/strong> Opus corrected the errors I looked up, using on-screen text and context, and the invented sentence did not get in. The raw transcript at the bottom of the page still contains the mistakes.\u003c/li>\u003cli>\u003cstrong>Where to be careful:\u003c/strong> I expect less repair in talks or interviews with little on screen. \u003ccode>small\u003c/code> can be chosen per video.\u003c/li>\u003c/ul>\n\u003ch3>The web app\u003c/h3>\n\u003cul>\u003cli>\u003cstrong>Input:\u003c/strong> upload an \u003ccode>.mp4\u003c/code> or pick a sample, then set the title, Opus, Sonnet or offline, and the speech model.\u003c/li>\u003cli>\u003cstrong>Processing:\u003c/strong> one video runs at a time, with live progress for each stage and a cancel button.\u003c/li>\u003cli>\u003cstrong>Library:\u003c/strong> open a finished page, download it as HTML or JSON, or remove it.\u003c/li>\u003cli>\u003cstrong>Safety:\u003c/strong> tests cover non-\u003ccode>.mp4\u003c/code> files, path traversal, requests from other websites and leaked local paths. It listens on this machine only and has no login.\u003c/li>\u003cli>\u003cstrong>Progress:\u003c/strong> the command line and the app share the same progress events.\u003c/li>\u003c/ul>\n\u003ch3>Checks\u003c/h3>\n\u003cul>\u003cli>\u003cstrong>Unit tests:\u003c/strong> 76/76 pass, rerun after the last edits.\u003c/li>\u003cli>\u003cstrong>Reader page in Chrome:\u003c/strong> 13/13 tests pass on the new \u003ccode>dev-mcdonalds.html\u003c/code>.\u003c/li>\u003cli>\u003cstrong>Real server:\u003c/strong> I submitted one offline job on the sample through a temporary server on port 4418, then removed it. The server is stopped, and nothing is running on 4417.\u003c/li>\u003cli>\u003cstrong>Screenshots:\u003c/strong> I inspected the app at 1440 and 390 px in light and dark, and the served reader page at both widths in light. They showed a job labelled &quot;Starting&quot; when it was already running, which I fixed. The two dark app shots predate that fix.\u003c/li>\u003c/ul>\n\u003ch3>Limits for the Critic\u003c/h3>\n\u003cul>\u003cli>The two sealed videos and the 23-fact test lecture have not been run on this build with \u003ccode>base\u003c/code>.\u003c/li>\u003cli>The full Opus run used the command line. Through the web app I only ran offline jobs.\u003c/li>\u003cli>The app&#39;s buttons have no automated click tests. Firefox, Safari and real phones are untested.\u003c/li>\u003cli>A restart loses waiting and running jobs; finished pages stay.\u003c/li>\u003cli>The frozen build&#39;s code and outputs are unchanged. 21 test screenshots in its \u003ccode>.cache/shots\u003c/code> folder were rewritten at about 18:52 today, before this session and probably by the interrupted pass.\u003c/li>\u003c/ul>\n\u003cp>I rewrote \u003ccode>README.md\u003c/code> with usage, timings and limits. I also corrected the \u003ccode>APP_MAP.md\u003c/code> entry, which still pointed to the old v1 folder. Skill applied: visual-qa-capture.\u003c/p>\n\u003cp>To pick it up again, start Video Processor from the Studio launcher. The most useful next check is one sealed video with \u003ccode>base\u003c/code>, looking for misheard names and numbers in the finished page.\u003c/p>\n\u003cp>IMAGE_OUT: state/artifacts/proj-vp-studio-product/visuals/vp-studio-app-1440.png | Web app on desktop: live job progress and library IMAGE_OUT: state/artifacts/proj-vp-studio-product/visuals/vp-studio-app-390.png | Web app at phone width IMAGE_OUT: state/artifacts/proj-vp-studio-product/visuals/vp-studio-app-1440-dark.png | Web app on desktop, dark (before the &quot;Starting&quot; label fix) IMAGE_OUT: state/artifacts/proj-vp-studio-product/visuals/vp-studio-app-390-dark.png | Web app at phone width, dark (before the &quot;Starting&quot; label fix) IMAGE_OUT: state/artifacts/proj-vp-studio-product/visuals/vp-studio-reader-1440.png | Finished McDonald&#39;s page served by the app, desktop IMAGE_OUT: state/artifacts/proj-vp-studio-product/visuals/vp-studio-reader-390.png | Finished McDonald&#39;s page at phone width\u003c/p>\n\u003cp>Lesson for PLAYBOOK.md: When swapping in a faster model for one stage, compare its raw output with the slower model&#39;s on the same input, then trace the differences into the final result. A later stage can hide errors on easy material that will show on harder material.\u003c/p>"},{"id":"doc-1","label":"Blind Critic audit of Video Processor Studio Product (:4417) & real-video output","labelDe":"Blind Critic audit of Video Processor Studio Product (:4417) & real-video output","branch":"","htmlBody":"\u003ch2>Video Processor Studio Product — Speed Optimization &amp; Web App (:4417) — Blind Critic audit of Video Processor Studio Product (:4417) &amp; real-video output\u003c/h2>\n\u003cul>\u003cli>\u003cstrong>Role:\u003c/strong> Critic (claude-fable-5-2)\u003c/li>\u003cli>\u003cstrong>Outcome:\u003c/strong> DONE\u003c/li>\u003cli>\u003cstrong>Completed:\u003c/strong> 2027-01-01T19:49:45.694Z\u003c/li>\u003c/ul>\n\u003cp>VERDICT: DONE\u003c/p>\n\u003cp>The Video Processor web app passes every check I ran, including a real 75-second cut of the McDonald&#39;s video that I processed cold twice, once by command line and once by upload through the web app. Both runs used the defaults (Opus and the \u003ccode>base\u003c/code> speech model) and produced a readable page in 70.9 s and 76.1 s. The main caveat is that the page&#39;s buttons were checked by eye only, and no second real video has been through this build.\u003c/p>\n\u003cp>Failure case stated before inspection: tests could pass 100% on fixtures while a real video&#39;s page is mis-timed, empty, or overflows on a 390px phone. The real-input runs and screenshots below rule that out for this video.\u003c/p>\n\u003cp>Skill applied: visual-qa-capture (1440px and true 390px emulated, light and dark, PNGs inspected with Read).\u003c/p>\n\u003ch3>1. Frozen builds\u003c/h3>\n\u003cul>\u003cli>\u003cstrong>C0 archive (\u003ccode>Products/video-processor/\u003c/code>):\u003c/strong> untouched; the newest of its 599 files is dated 2026-12-29 13:41.\u003c/li>\u003cli>\u003cstrong>C1+C3 benchmark (\u003ccode>Products/video-processor-c3/\u003c/code>):\u003c/strong> code, tests, README and \u003ccode>out/\u003c/code> are untouched; the newest is dated 2026-12-30 18:02.\u003c/li>\u003cli>\u003cstrong>One disclosure:\u003c/strong> 21 screenshot PNGs in \u003ccode>video-processor-c3/.cache/shots/\u003c/code> were rewritten on 2027-01-01 at 18:52, during the build step and before my audit began. This looks like the frozen build&#39;s own browser test being re-run. Nothing outside the scratch cache changed there, so I do not count it as a modification of the benchmark.\u003c/li>\u003cli>\u003cstrong>Studio vs. frozen code:\u003c/strong> only \u003ccode>cli.py\u003c/code>, \u003ccode>speech.py\u003c/code>, \u003ccode>frames.py\u003c/code>, two test files and the README differ; \u003ccode>progress.py\u003c/code>, \u003ccode>server.py\u003c/code> and \u003ccode>web/\u003c/code> are new. The other ten shared files are byte-identical.\u003c/li>\u003c/ul>\n\u003ch3>2. Tests\u003c/h3>\n\u003cul>\u003cli>\u003cstrong>Python:\u003c/strong> \u003ccode>unittest discover -s tests -v\u003c/code> ran 76 tests in 24.8 s, all OK (76/76). This includes caption refusal, damaged files, markup injection and the server safety cases over real HTTP.\u003c/li>\u003cli>\u003cstrong>Browser:\u003c/strong> \u003ccode>node --test tests/reader.test.mjs\u003c/code> passed 13/13.\u003c/li>\u003c/ul>\n\u003ch3>3. Command line\u003c/h3>\n\u003cul>\u003cli>\u003cstrong>Defaults:\u003c/strong> \u003ccode>--model\u003c/code> defaults to \u003ccode>opus\u003c/code> and \u003ccode>--speech-model\u003c/code> to \u003ccode>base\u003c/code> (choices \u003ccode>base\u003c/code>, \u003ccode>small\u003c/code>, \u003ccode>tiny\u003c/code>).\u003c/li>\u003cli>\u003cstrong>Refusals, all exit 2 with nothing written:\u003c/strong>\u003c/li>\u003cli>\u003ccode>.vtt\u003c/code>, \u003ccode>.srt\u003c/code> and \u003ccode>.mkv\u003c/code> give &quot;Only raw .mp4 video is accepted… Caption files are not used.&quot;\u003c/li>\u003cli>A text file renamed \u003ccode>.mp4\u003c/code> gives &quot;The file has no video track.&quot;\u003c/li>\u003cli>A missing file, \u003ccode>--speech-model large\u003c/code> and an invented \u003ccode>--captions\u003c/code> flag are also rejected.\u003c/li>\u003cli>\u003cstrong>Cold run on the slice (2:00–3:15 of the sample, fresh cache, \u003ccode>--refresh\u003c/code>):\u003c/strong>\u003c/li>\u003c/ul>\n\u003cdiv class=\"doc-table-wrap\">\u003ctable class=\"doc-table\">\u003cthead>\u003ctr>\u003cth>Stage\u003c/th>\u003cth>Time\u003c/th>\u003cth>Peak memory\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Frames (150 sampled, 12 kept)\u003c/td>\u003ctd>9.7 s\u003c/td>\u003ctd>127 MB\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Speech (\u003ccode>base\u003c/code>)\u003c/td>\u003ctd>12.5 s\u003c/td>\u003ctd>516 MB\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Analysis (Opus)\u003c/td>\u003ctd>47.8 s\u003c/td>\u003ctd>405 MB\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Writing\u003c/td>\u003ctd>0.3 s\u003c/td>\u003ctd>278 MB\u003c/td>\u003c/tr>\u003ctr>\u003ctd>\u003cstrong>Total\u003c/strong>\u003c/td>\u003ctd>\u003cstrong>70.9 s, exit 0\u003c/strong>\u003c/td>\u003ctd>\u003cstrong>516 MB\u003c/strong>\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\n\u003cul>\u003cli>\u003cstrong>Output:\u003c/strong> the JSON records \u003ccode>model: opus\u003c/code>, \u003ccode>speech_model: base\u003c/code>, \u003ccode>reused: []\u003c/code>, 18 speech segments, 17 facts and no warnings. The 715 KB page has no external links and no local paths.\u003c/li>\u003cli>\u003cstrong>Speech repair:\u003c/strong> \u003ccode>base\u003c/code> misheard &quot;Maddonaz&quot;, &quot;hallowed&quot; and &quot;At the time of 4 meal&quot;; the page shows McDonald&#39;s, halal and &quot;Full meal&quot;, and lists the first two corrections in its footer.\u003c/li>\u003c/ul>\n\u003ch3>4. Web server (test port 45417, live port 4417 not touched)\u003c/h3>\n\u003cul>\u003cli>\u003cstrong>Served correctly (200):\u003c/strong>\u003c/li>\u003cli>\u003ccode>/\u003c/code>, \u003ccode>/app.js\u003c/code>, \u003ccode>/app.css\u003c/code> and \u003ccode>/api/state\u003c/code>, with a content security policy on the app page.\u003c/li>\u003cli>\u003ccode>/out/dev-mcdonalds.html\u003c/code> (7.77 MB) with a locked-down reader policy, plus its \u003ccode>.json\u003c/code> and a \u003ccode>?download\u003c/code> attachment header.\u003c/li>\u003cli>The poster image, and a byte-range request on the sample video (206).\u003c/li>\u003cli>\u003cstrong>Library:\u003c/strong> \u003ccode>/api/state\u003c/code> lists one page with models \u003ccode>[&quot;opus&quot;,&quot;sonnet&quot;]\u003c/code> and speech models \u003ccode>[&quot;base&quot;,&quot;small&quot;,&quot;tiny&quot;]\u003c/code>.\u003c/li>\u003cli>\u003cstrong>Rejected:\u003c/strong>\u003c/li>\u003cli>Path traversal and other files: 17 of 17 GET attempts returned 404, including \u003ccode>/out/../server.py\u003c/code>, \u003ccode>%2e%2e\u003c/code>, \u003ccode>..%2F\u003c/code>, \u003ccode>/etc/passwd\u003c/code>, \u003ccode>/vp3/cli.py\u003c/code> and \u003ccode>/.cache/\u003c/code>.\u003c/li>\u003cli>A foreign Host header and a cross-origin POST both got 403.\u003c/li>\u003cli>\u003ccode>.vtt\u003c/code> and \u003ccode>.srt\u003c/code> uploads got 415; a \u003ccode>../../evil.mp4\u003c/code> filename and an unknown model or speech model got 400.\u003c/li>\u003cli>A traversal in the sample name and a traversal DELETE got 404.\u003c/li>\u003cli>None of these created a job or a file.\u003c/li>\u003cli>\u003cstrong>Real upload:\u003c/strong> the slice went queued → done in 76.1 s with Opus and \u003ccode>base\u003c/code>, and appeared in the library with a poster.\u003c/li>\u003cli>\u003cstrong>Cleanup:\u003c/strong> I removed my test entry (its page then returned 404, and \u003ccode>out/\u003c/code> and \u003ccode>uploads/\u003c/code> are back to their prior state), stopped the server with SIGTERM (exit 0, port closed), and deleted my temp files.\u003c/li>\u003c/ul>\n\u003ch3>5. Eye check\u003c/h3>\n\u003cul>\u003cli>\u003cstrong>Studio UI:\u003c/strong> clean at 1440px and 390px, in light while running and dark when finished. The four-stage progress bar, Cancel, library cards and controls are legible, with no overflow or collisions.\u003c/li>\u003cli>\u003cstrong>Reader, full 15:17 page:\u003c/strong> readable at both widths; the outline, bars, timeline, timestamps and player dock are laid out correctly.\u003c/li>\u003cli>\u003cstrong>Reader, my slice:\u003c/strong> readable at 1440px light and 390px dark; the bars, cause-and-effect block, folds and image caption all render properly.\u003c/li>\u003c/ul>\n\u003ch3>Limits\u003c/h3>\n\u003cul>\u003cli>One real video (and my slice of it) has been through this build. The two sealed evaluation videos and the 23-fact lecture ran on the frozen build with \u003ccode>small\u003c/code>, not here with \u003ccode>base\u003c/code>.\u003c/li>\u003cli>I did not re-time the full 15-minute run; the 7:46 and 815 MB figures are the build&#39;s own record. My slice peaked at 516 MB.\u003c/li>\u003cli>Buttons (upload picker, Cancel, Remove, theme toggle) were not clicked by machine or by me; I drove the same actions over HTTP. Firefox, Safari and real phones are untested.\u003c/li>\u003cli>The README states \u003ccode>base\u003c/code> gets about 5% of words different from \u003ccode>small\u003c/code>, repaired by Opus mainly where on-screen text exists. My slice agrees with that, but talks and interviews remain unmeasured.\u003c/li>\u003cli>Minor, non-blocking: the progress line shows raw wording (&quot;frames: 150 sampled, 12 kept&quot;), and the library title is the only way to open a page but is not styled as a link.\u003c/li>\u003c/ul>\n\u003cp>IMAGE_OUT: state/artifacts/screenshots/vp-studio-critic-desktop-running.png | Studio UI at 1440px, real slice in the queue with four-stage progress IMAGE_OUT: state/artifacts/screenshots/vp-studio-critic-phone-running.png | Studio UI at 390px while the slice is processing IMAGE_OUT: state/artifacts/screenshots/vp-studio-critic-desktop-done-dark.png | Studio UI at 1440px, dark, slice finished and in the library IMAGE_OUT: state/artifacts/screenshots/vp-studio-critic-reader-desktop.png | Reader page for the full 15-minute video at 1440px IMAGE_OUT: state/artifacts/screenshots/vp-studio-critic-reader-phone.png | Reader page for the full video at 390px IMAGE_OUT: state/artifacts/screenshots/vp-studio-critic-slice-reader-desktop.png | Reader page for the critic&#39;s slice at 1440px IMAGE_OUT: state/artifacts/screenshots/vp-studio-critic-slice-reader-phone-dark.png | Reader page for the critic&#39;s slice at 390px, dark\u003c/p>\n\u003cp>To pick this up again: run the two sealed evaluation videos through this build with \u003ccode>base\u003c/code> and compare fact recall against the frozen build&#39;s \u003ccode>small\u003c/code> results.\u003c/p>"}];
+      const modal = document.getElementById('doc-modal');
+      const modalTitle = document.getElementById('doc-modal-title');
+      const modalBody = document.getElementById('doc-modal-body');
+      document.querySelectorAll('[data-open-doc]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const found = docs.find((d) => d.id === btn.dataset.openDoc);
+          if (!found) return;
+          modalTitle.textContent = (lang === 'de' ? found.labelDe : found.label) || found.label;
+          modalBody.innerHTML = found.htmlBody;
+          modal.classList.add('open');
+        });
+      });
+      document.getElementById('doc-modal-close').onclick = () => modal.classList.remove('open');
+      modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+      const localCv = null;
+      if (localCv) {
+        const copyText = async (btn, txt) => {
+          await navigator.clipboard.writeText(txt);
+          const prev = btn.textContent;
+          btn.textContent = 'Copied ✓';
+          setTimeout(() => { btn.textContent = prev; }, 1600);
+        };
+        const parentBtn = document.getElementById('copy-parent-cv');
+        if (parentBtn) {
+          parentBtn.onclick = () => {
+            const line = (localCv.title[lang] || localCv.title.en) + ' — ' + (localCv.thesis[lang] || localCv.thesis.en) + ' (' + localCv.canonicalUrl + ')';
+            copyText(parentBtn, line);
+          };
+        }
+        document.querySelectorAll('[data-copy-del]').forEach((btn) => {
+          btn.onclick = () => {
+            const d = localCv.deliverables.find((x) => x.id === btn.dataset.copyDel);
+            if (!d) return;
+            const line = (d.title[lang] || d.title.en) + ' — ' + (d.cvClaim[lang] || d.cvClaim.en) + ' (' + localCv.canonicalUrl + ')';
+            copyText(btn, line);
+          };
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

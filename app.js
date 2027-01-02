@@ -680,10 +680,23 @@ function renderBranchWatches(dept) {
 
 function collectPastPurposes(projects, preferred = '') {
   const counts = new Map();
+  const seenLower = new Map();
+  const addPurpose = (raw, weight = 1) => {
+    const val = String(raw || '').trim();
+    if (!val || val.toLowerCase() === 'uncategorized') return;
+    const low = val.toLowerCase();
+    const canonical = seenLower.get(low) || val;
+    seenLower.set(low, canonical);
+    counts.set(canonical, (counts.get(canonical) || 0) + weight);
+  };
+  for (const wp of state.data?.weeks?.currentWeek?.purposes || []) {
+    addPurpose(wp?.text, 3);
+  }
+  for (const aw of state.data?.weeks?.archive || []) {
+    for (const wp of aw?.purposes || []) addPurpose(wp?.text, 1);
+  }
   for (const p of projects || []) {
-    const val = String(p.purpose || '').trim();
-    if (!val || val.toLowerCase() === 'uncategorized') continue;
-    counts.set(val, (counts.get(val) || 0) + 1);
+    addPurpose(p.purpose, 1);
   }
   const list = [...counts.entries()]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
@@ -827,6 +840,7 @@ function hasDirtyDrafts(root) {
     '[data-source-hunch]',
     '[data-url-input-slot]',
     '[data-req-search]',
+    '[data-week-purpose-input]',
   ];
   for (const sel of draftSelectors) {
     for (const el of root.querySelectorAll(sel)) {
@@ -918,6 +932,82 @@ function patchLiveIndicatorsOnly() {
   if (meterFill) meterFill.style.width = `${capPct}%`;
 }
 
+async function fetchWithRetry(url, { signal = null, retries = 2, baseDelayMs = 650, timeoutMs = 20000 } = {}) {
+  let lastErr;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const attemptCtrl = new AbortController();
+    const timer = timeoutMs > 0 ? setTimeout(() => attemptCtrl.abort(new Error('Request timed out')), timeoutMs) : null;
+    const onParentAbort = () => attemptCtrl.abort(signal?.reason);
+    if (signal) {
+      if (signal.aborted) {
+        if (timer) clearTimeout(timer);
+        const abortErr = new Error('Aborted');
+        abortErr.name = 'AbortError';
+        throw abortErr;
+      }
+      signal.addEventListener('abort', onParentAbort, { once: true });
+    }
+    try {
+      const res = await fetch(url, { signal: attemptCtrl.signal, cache: 'no-store' });
+      if (res.ok || (res.status >= 400 && res.status < 500)) return res;
+      lastErr = new Error(`HTTP ${res.status}`);
+    } catch (err) {
+      if (signal?.aborted) throw err;
+      lastErr = err?.name === 'AbortError' ? new Error('Connection timed out') : err;
+    } finally {
+      if (timer) clearTimeout(timer);
+      if (signal) signal.removeEventListener('abort', onParentAbort);
+    }
+    if (attempt < retries) {
+      await new Promise((r) => setTimeout(r, baseDelayMs * (attempt + 1)));
+    }
+  }
+  throw lastErr || new Error('Failed to fetch');
+}
+
+let officeLoadFailed = false;
+
+function ensureHomeContainers() {
+  const vh = document.getElementById('view-home');
+  if (!vh) return null;
+  if (!document.getElementById('return') || !document.getElementById('home-work')) {
+    vh.innerHTML = '<div id="return"></div><div id="home-work"></div>';
+  }
+  return vh;
+}
+
+function renderOfficeConnectionError(err) {
+  officeLoadFailed = true;
+  ensureHomeContainers();
+  const host = location.hostname || 'NE·ONE';
+  const isTailscale = /\.ts\.net$|^100\./.test(host);
+  const hw = document.getElementById('home-work');
+  if (!hw) return;
+  hw.innerHTML = `
+    <div class="panel" style="max-width:560px;margin:24px auto;padding:20px;">
+      <div style="font-weight:700;font-size:1.05rem;margin-bottom:8px;">Cannot reach NE·ONE right now</div>
+      <div class="mono-muted" style="margin-bottom:12px;">${esc(err?.message || 'Network error')} · <code>${esc(host)}</code></div>
+      <p style="margin:0 0 14px;line-height:1.5;">
+        ${isTailscale
+          ? 'On mobile, this almost always means <strong>Tailscale VPN</strong> was paused or put to sleep by Android. Open Tailscale to confirm it is connected, then switch back — NE·ONE will reconnect automatically.'
+          : 'Check your network connection or whether the NE·ONE server is running, then retry.'}
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button type="button" class="mini-action approve" id="btn-retry-office">Retry now ↻</button>
+        <span class="mono-muted" id="retry-office-status">Auto-retrying when connection returns…</span>
+      </div>
+    </div>
+  `;
+  const btn = document.getElementById('btn-retry-office');
+  if (btn) {
+    btn.addEventListener('click', () => {
+      btn.disabled = true;
+      btn.textContent = 'Reconnecting…';
+      bootOffice();
+    });
+  }
+}
+
 async function fetchOffice({ polling = false } = {}) {
   if (polling) {
     if (officePollInFlight || activeMutations > 0) return;
@@ -938,9 +1028,16 @@ async function fetchOffice({ polling = false } = {}) {
       } catch { /* The optional local index can be offline. */ }
     }
     const officeUrl = IS_STATIC ? './data/office.json' : `/api/office?public=${state.publicMode ? '1' : '0'}`;
-    const res = await fetch(officeUrl, signal ? { signal } : undefined);
+    const res = await fetchWithRetry(officeUrl, {
+      signal,
+      retries: polling ? 0 : 2,
+      baseDelayMs: 700,
+      timeoutMs: polling ? 15000 : 22000,
+    });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const nextData = await res.json();
+    officeLoadFailed = false;
+    ensureHomeContainers();
     if (IS_STATIC && state.replays.length === 0) {
       try {
         const rr = await fetch('./data/replays.json');
@@ -959,7 +1056,7 @@ async function fetchOffice({ polling = false } = {}) {
     if (polling && fingerprint === lastOfficeFingerprint) return;
     lastOfficeFingerprint = fingerprint;
 
-    const modalOpen = !document.getElementById('intake-modal')?.hidden || !document.getElementById('focus-modal')?.hidden;
+    const modalOpen = !document.getElementById('intake-modal')?.hidden || !document.getElementById('focus-modal')?.hidden || !document.getElementById('program-modal')?.hidden;
     const activeViewEl = document.getElementById(`view-${state.view}`);
     if (polling && (modalOpen || state.publicConfirmArmed || isUserInteracting(activeViewEl))) {
       patchLiveIndicatorsOnly();
@@ -984,7 +1081,18 @@ function renderMasthead() {
   const d = state.data;
   if (d) {
     document.getElementById('company-name').textContent = d.company?.name || 'NE·ONE';
-    document.getElementById('nav-desk-count').textContent = String(d.desk?.openCount ?? 0);
+    const openDesk = d.desk?.openCount ?? 0;
+    document.getElementById('nav-desk-count').textContent = String(openDesk);
+    const mobDesk = document.getElementById('mobile-desk-count');
+    if (mobDesk) {
+      mobDesk.textContent = String(openDesk);
+      mobDesk.hidden = openDesk === 0;
+    }
+  }
+  const themeMeta = document.getElementById('meta-theme-color');
+  if (themeMeta) {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    themeMeta.setAttribute('content', isDark ? '#151412' : '#f5f2eb');
   }
 
   const pubBtn = document.getElementById('btn-public');
@@ -1230,20 +1338,67 @@ function renderPlateBar(dept) {
   `;
 }
 
-function groupProjectsByPurpose(projects) {
+function fmtPurposeDate(iso) {
+  const s = String(iso || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const dt = new Date(`${s}T12:00:00Z`);
+  if (Number.isNaN(dt.getTime())) return s;
+  return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+}
+
+function todayLocalIso() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function groupProjectsByPurpose(projects, weekPurposes = []) {
   const map = new Map();
-  for (const p of projects) {
+  const keyByLower = new Map();
+  for (const p of projects || []) {
     const key = (p.purpose || 'Uncategorized').trim();
-    if (!map.has(key)) map.set(key, []);
-    map.get(key).push(p);
+    const low = key.toLowerCase();
+    const canonical = keyByLower.get(low) || key;
+    keyByLower.set(low, canonical);
+    if (!map.has(canonical)) {
+      map.set(canonical, { purpose: canonical, items: [], weekPurposeId: null, date: null, done: false });
+    }
+    map.get(canonical).items.push(p);
   }
-  return [...map.entries()]
-    .map(([purpose, items]) => ({
-      purpose,
-      branches: [...new Set(items.map((i) => i.branch))],
-      items,
+  for (const wp of weekPurposes || []) {
+    const key = String(wp?.text || '').trim();
+    if (!key) continue;
+    const low = key.toLowerCase();
+    const canonical = keyByLower.get(low) || key;
+    keyByLower.set(low, canonical);
+    if (!map.has(canonical)) {
+      map.set(canonical, {
+        purpose: canonical,
+        items: [],
+        weekPurposeId: wp.id || null,
+        date: wp.date || null,
+        done: Boolean(wp.done),
+      });
+    } else {
+      const entry = map.get(canonical);
+      if (!entry.weekPurposeId) entry.weekPurposeId = wp.id || null;
+      if (!entry.date && wp.date) entry.date = wp.date;
+      if (entry.items.length === 0) entry.done = Boolean(wp.done);
+    }
+  }
+  return [...map.values()]
+    .map((entry) => ({
+      ...entry,
+      branches: [...new Set(entry.items.map((i) => i.branch))],
+      isActive: entry.items.length > 0 || !entry.done,
     }))
-    .sort((a, b) => b.items.length - a.items.length);
+    .sort((a, b) => {
+      if (a.isActive !== b.isActive) return a.isActive ? -1 : 1;
+      if (b.items.length !== a.items.length) return b.items.length - a.items.length;
+      return String(b.date || '').localeCompare(String(a.date || ''));
+    });
 }
 
 function scatterMeta(activePurposeCount) {
@@ -1253,7 +1408,33 @@ function scatterMeta(activePurposeCount) {
   return { label: `Scattered · ${activePurposeCount} purposes`, cls: 'nogo' };
 }
 
-function renderPurposeClusterList(clusters, allProjects) {
+function renderWeekPurposeForm(scope = 'home') {
+  if (state.publicMode || IS_STATIC) return '';
+  return `
+    <form class="week-purpose-form" data-week-purpose-form="${esc(scope)}">
+      <input
+        type="text"
+        class="idea-input week-purpose-text"
+        data-week-purpose-input="${esc(scope)}"
+        maxlength="140"
+        list="purpose-options"
+        placeholder="Add a purpose for this week…"
+        aria-label="Add a purpose for this week"
+        required
+      >
+      <input
+        type="date"
+        class="idea-select week-purpose-date"
+        data-week-purpose-date="${esc(scope)}"
+        value="${esc(todayLocalIso())}"
+        aria-label="Purpose date"
+        required
+      >
+      <button type="submit" class="btn-secondary week-purpose-add-btn">+ Add</button>
+    </form>`;
+}
+
+function renderPurposeClusterList(clusters, allProjects, { editable = false } = {}) {
   if (!clusters.length) {
     return '<div class="mono-muted">No active purposes this week.</div>';
   }
@@ -1263,27 +1444,44 @@ function renderPurposeClusterList(clusters, allProjects) {
       ${clusters
         .map(
           (c) => `
-        <div class="purpose-cluster">
+        <div class="purpose-cluster ${c.done && !c.items.length ? 'done' : ''}">
           <div class="purpose-head">
-            <strong class="purpose-name">${esc(c.purpose)}</strong>
-            <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+            <div class="purpose-title-wrap">
+              ${
+                editable && c.weekPurposeId
+                  ? `<button type="button" class="purpose-check-btn ${c.done ? 'checked' : ''}" data-week-purpose-toggle="${esc(c.weekPurposeId)}" data-week-purpose-done="${c.done ? '1' : '0'}" title="${c.done ? 'Mark active' : 'Mark done'}">${c.done ? '✓' : '○'}</button>`
+                  : ''
+              }
+              <strong class="purpose-name">${esc(c.purpose)}</strong>
+              ${c.date ? `<span class="chip purpose-date-chip" title="${esc(c.date)}">${esc(fmtPurposeDate(c.date))}</span>` : ''}
+            </div>
+            <div class="purpose-week-actions">
               ${c.branches.map((b) => `<span class="chip">${esc(b)}</span>`).join('')}
-              <span class="mono-muted">${c.items.length}</span>
+              ${c.items.length ? `<span class="mono-muted">${c.items.length}</span>` : ''}
+              ${
+                editable && c.weekPurposeId
+                  ? `<button type="button" class="mini-action" data-week-purpose-delete="${esc(c.weekPurposeId)}" title="Remove purpose from this week">×</button>`
+                  : ''
+              }
             </div>
           </div>
-          <div class="purpose-items">
-            ${c.items
-              .map((p) => {
-                const deps = (p.dependsOn || []).map((id) => byId.get(id)).filter(Boolean);
-                return `
-              <button class="purpose-item-btn" data-open-project="${esc(p.id)}">
-                <span class="purpose-dot ${esc(p.status)}"></span>
-                <span class="purpose-item-title">${esc(p.title)}</span>
-                ${deps.length ? `<span class="mono-muted">↳ after ${esc(deps[0].branch.toUpperCase())}</span>` : ''}
-              </button>`;
-              })
-              .join('')}
-          </div>
+          ${
+            c.items.length
+              ? `<div class="purpose-items">
+                  ${c.items
+                    .map((p) => {
+                      const deps = (p.dependsOn || []).map((id) => byId.get(id)).filter(Boolean);
+                      return `
+                    <button class="purpose-item-btn" data-open-project="${esc(p.id)}">
+                      <span class="purpose-dot ${esc(p.status)}"></span>
+                      <span class="purpose-item-title">${esc(p.title)}</span>
+                      ${deps.length ? `<span class="mono-muted">↳ after ${esc(deps[0].branch.toUpperCase())}</span>` : ''}
+                    </button>`;
+                    })
+                    .join('')}
+                </div>`
+              : ''
+          }
         </div>`,
         )
         .join('')}
@@ -1642,18 +1840,36 @@ function renderShowcaseHero(d, allProjects) {
 
 function renderFeaturedCaseStudies(d) {
   const progs = Array.isArray(d?.programs) ? d.programs : [];
-  if (!progs.length) return '';
+  if (!progs.length && (IS_STATIC || state.publicMode)) return '';
+  const closedCount = progs.filter((p) => p.isClosed).length;
   return `
     <section class="case-strip">
       <div class="widget-head" style="margin-bottom:8px;">
         <div>
-          <h2 class="widget-title">Featured Case Studies (${progs.length})</h2>
+          <h2 class="widget-title">Programs &amp; Featured Case Studies (${progs.length})</h2>
           <div class="mono-muted" style="margin-top:2px;">
-            ${IS_STATIC ? 'Standalone EN / DE recruiter-ready briefs auto-assembled from verified multi-department work' : 'Auto-generated EN / DE Case Study pages (open in Local Full for the CV & Evidence Copy Bar)'}
+            ${IS_STATIC ? 'Standalone EN / DE recruiter-ready briefs auto-assembled from verified multi-department work' : 'Multi-department Programs & auto-generated EN / DE Case Studies (open in Local Full for CV Copy Bar & wave controls)'}
           </div>
         </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          ${
+            !IS_STATIC && !state.publicMode
+              ? `<button type="button" class="mini-action approve" data-open-new-program="1">+ New Program</button>`
+              : ''
+          }
+          ${
+            !IS_STATIC && !state.publicMode && closedCount > 0
+              ? `<button type="button" class="mini-action" data-sync-closed-evidence="1" title="Push formally closed Programs right now to :4335/api/neone-evidence">Sync to :4335 ↻</button>
+                 <a class="mini-action" href="/api/programs/closed-evidence" target="_blank" rel="noopener noreferrer" title="Local-only JSON evidence feed of formally closed Programs for your job app">Closed Evidence Feed (${closedCount}) ↗</a>`
+              : ''
+          }
+        </div>
       </div>
-      <div class="case-grid">
+      ${
+        !progs.length
+          ? `<div class="mono-muted" style="padding:10px 2px;">No Programs staged yet. Click <strong>+ New Program</strong> to launch a coordinated multi-department build &amp; Case Study.</div>`
+          : `<div class="case-grid">`
+      }
         ${progs
           .map((prog) => {
             const href = IS_STATIC
@@ -1666,24 +1882,21 @@ function renderFeaturedCaseStudies(d) {
                 : prog.status === 'in_progress'
                   ? `Active · ${prog.counts?.verified || 0}/${prog.counts?.deliverables || 0} verified`
                   : `Staged · ${prog.counts?.deliverables || 0} deliverables`;
+            const closedBadge =
+              prog.isClosed && prog.closedAt
+                ? `<span class="chip go" title="${esc(prog.closureNote || 'Formally concluded by founder — exported to closed-evidence feed')}">Closed · ${esc(String(prog.closedAt).slice(0, 10))}</span>`
+                : '';
             return `
           <article class="case-card">
-            <div class="card-top">
+            <div class="card-top case-card-head">
               <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
                 <span class="chip ${stCls}">${esc(stLabel)}</span>
+                ${closedBadge}
                 <span class="chip">EN / DE</span>
                 <span class="mono-muted">${prog.counts?.departments || 0} depts</span>
               </div>
-              <div class="idea-actions">
-                ${
-                  !IS_STATIC
-                    ? `<button type="button" class="mini-action go-btn" data-program-run="${esc(prog.slug)}" ${d.runtime?.running ? 'disabled' : ''} title="Activate all waves of this Program (respecting dependencies) and run autonomously across Wave 1 → 2 → 3 until finished or Appetite cap">Run Program (AFK) ▶</button>`
-                    : ''
-                }
-                <a class="mini-action approve" href="${esc(href)}" ${IS_STATIC ? '' : 'target="_blank" rel="noopener noreferrer"'}>Open Case Study ↗</a>
-              </div>
             </div>
-            <div class="proj-title" style="margin-top:6px;">${esc(prog.title?.en || prog.purpose)}</div>
+            <div class="proj-title" style="margin-top:8px;">${esc(prog.title?.en || prog.purpose)}</div>
             <div class="idea-plan" style="margin-top:4px;">${esc(prog.thesis?.en || '')}</div>
             ${
               !IS_STATIC && !state.publicMode && Array.isArray(prog.blockers) && prog.blockers.length
@@ -1708,14 +1921,58 @@ function renderFeaturedCaseStudies(d) {
                 : ''
             }
             ${
+              !IS_STATIC && !state.publicMode && Array.isArray(prog.projects) && prog.projects.length
+                ? `<div class="program-projects-row" aria-label="Program projects">
+                    ${prog.projects
+                      .map((p) => {
+                        const br = String(p.branch || 'project').toUpperCase();
+                        const stepTag = p.stepCount > 0 ? ` ${p.doneSteps}/${p.stepCount}` : '';
+                        const cls = p.status === 'completed' ? 'go' : p.status === 'active' ? 'info' : '';
+                        return `<button type="button" class="program-proj-btn ${cls}" data-open-project="${esc(p.id)}" title="Open Project Drawer: ${esc(p.title || p.id)} (${esc(p.status)})">${esc(br)}${esc(stepTag)} ↗</button>`;
+                      })
+                      .join('')}
+                  </div>`
+                : ''
+            }
+            ${
               prog.stack?.length
                 ? `<div class="req-pill-row" style="margin-top:8px;">${prog.stack.slice(0, 6).map((t) => `<span class="chip">${esc(t)}</span>`).join('')}</div>`
                 : ''
             }
+            <div class="case-card-actions">
+              ${
+                !IS_STATIC
+                  ? `<button type="button" class="mini-action go-btn" data-program-run="${esc(prog.slug)}" ${d.runtime?.running || prog.isClosed ? 'disabled' : ''} title="${prog.isClosed ? 'Program is formally closed — click Reopen to run another wave' : 'Activate all waves of this Program (respecting dependencies) and run autonomously across Wave 1 → 2 → 3 until finished or Appetite cap'}">Run Program (AFK) ▶</button>`
+                  : ''
+              }
+              ${
+                !IS_STATIC && !state.publicMode
+                  ? prog.isClosed
+                    ? `<button type="button" class="mini-action" data-program-reopen="${esc(prog.slug)}" title="Reopen this Program for follow-up waves (removes it from closed-evidence feed until re-closed)">Reopen ↺</button>`
+                    : `<button type="button" class="mini-action" data-program-close="${esc(prog.slug)}" ${(prog.counts?.verified || 0) === 0 ? 'disabled' : ''} title="${(prog.counts?.verified || 0) === 0 ? 'Verify at least 1 deliverable before formally closing' : 'Formally conclude this Program so its verified skills transfer to the closed-evidence feed'}">Close Program ✓</button>`
+                  : ''
+              }
+              ${
+                !IS_STATIC && !state.publicMode
+                  ? `<button type="button" class="mini-action" data-program-extract-skills="${esc(prog.slug)}" ${(prog.counts?.verified || 0) === 0 ? 'disabled' : ''} title="${(prog.counts?.verified || 0) === 0 ? 'Finish and verify deliverables before extracting proven skills' : 'Have Chief of Ops extract proven job-market skills from finished artifacts against the live :4335 catalog'}">Extract Skills</button>`
+                  : ''
+              }
+              ${
+                !IS_STATIC && !state.publicMode
+                  ? `<button type="button" class="mini-action" data-program-to-retwo="${esc(prog.slug)}" title="Link or sync this Program into RE·TWO (/re-two/) to track community posts, external users, and real-world impact">Track in RE·TWO →</button>`
+                  : ''
+              }
+              ${
+                !IS_STATIC
+                  ? `<a class="mini-action" href="/case/${encodeURIComponent(prog.slug)}/pdf" title="Download this Case Study as a clean recruiter-ready PDF">Download PDF ↓</a>`
+                  : ''
+              }
+              <a class="mini-action approve" href="${esc(href)}" ${IS_STATIC ? '' : 'target="_blank" rel="noopener noreferrer"'}>Open Case Study ↗</a>
+            </div>
           </article>`;
           })
           .join('')}
-      </div>
+      ${progs.length ? '</div>' : ''}
     </section>`;
 }
 
@@ -1879,26 +2136,6 @@ function renderHome() {
     ${!isRunning && !pursuingCount ? renderRunPlan(allProjects, d.runPlan || []) : ''}`
     }
     ${renderRequirementsCoverageStrip(d)}
-    ${
-      watchProjects.length
-        ? `<section class="watch-strip">
-            <div class="widget-head">
-              <div>
-                <h2 class="widget-title">Long-Term Watches (${watchProjects.length})</h2>
-                <div class="mono-muted" style="margin-top:2px;">${
-                  IS_STATIC
-                    ? 'Multi-month investigations that sleep at 0 tokens between scheduled check-in dates (e.g., future SEC filings or benchmark replications) instead of burning quota daily'
-                    : 'Ongoing Press, Lab &amp; Room tracks · 0 tokens while sleeping · excluded from weekly scatter'
-                }${dueWatches.length ? ` · <strong>${dueWatches.length} due now</strong>` : ''}</div>
-              </div>
-              <span class="chip ${dueWatches.length ? 'warn' : 'info'}">${dueWatches.length ? `${dueWatches.length} due for check-in` : `${watchProjects.filter((w) => w.status === 'watching').length} sleeping`}</span>
-            </div>
-            <div class="watch-grid">
-              ${watchProjects.map(renderWatchCard).join('')}
-            </div>
-          </section>`
-        : ''
-    }
     <section class="widget-grid">
       <!-- 1. ACTIVE PROJECTS -->
       <article class="widget">
@@ -1935,8 +2172,9 @@ function renderHome() {
         ${(() => {
           const curWeek = d.weeks?.currentWeek || { id: '2026-W50', label: 'Current Week' };
           const openActive = realProjects.filter((p) => p.status === 'active' && !isProjDone(p));
-          const clusters = groupProjectsByPurpose(openActive);
-          const scatter = scatterMeta(clusters.length);
+          const clusters = groupProjectsByPurpose(openActive, curWeek.purposes || []);
+          const activePurposeCount = clusters.filter((c) => c.isActive).length;
+          const scatter = scatterMeta(activePurposeCount);
           const weekStart = curWeek.startDate || curWeek.startIso || (curWeek.id === '2026-W51' ? '2026-12-14' : '');
           const shippedThisWeek = realProjects
             .filter((p) => isProjDone(p) && weekStart && String(p.completedAt || '') >= weekStart)
@@ -1954,11 +2192,12 @@ function renderHome() {
         </div>
         <h1 class="focus-card-title" style="font-size:18px;line-height:1.35;margin-bottom:8px;">${esc(focus.headline || 'Weekly focus')}</h1>
         ${
-          clusters.length >= 4
-            ? `<div class="notice-bar" style="margin:6px 0 10px;"><strong>Scatter alert:</strong> ${clusters.length} distinct purposes are active at once. Group related projects or move extras to On Hold.</div>`
+          activePurposeCount >= 4
+            ? `<div class="notice-bar" style="margin:6px 0 10px;"><strong>Scatter alert:</strong> ${activePurposeCount} distinct purposes are active at once. Group related projects or move extras to On Hold.</div>`
             : ''
         }
-        ${renderPurposeClusterList(clusters, allProjects)}
+        ${renderPurposeClusterList(clusters, allProjects, { editable: !state.publicMode && !IS_STATIC })}
+        ${renderWeekPurposeForm('home')}
         ${
           shippedThisWeek.length
             ? `<div class="week-shipped-box">
@@ -2098,6 +2337,26 @@ function renderHome() {
         </div>
       </article>
     </section>
+    ${
+      watchProjects.length
+        ? `<section class="watch-strip" style="margin-top:22px;">
+            <div class="widget-head">
+              <div>
+                <h2 class="widget-title">Long-Term Watches (${watchProjects.length})</h2>
+                <div class="mono-muted" style="margin-top:2px;">${
+                  IS_STATIC
+                    ? 'Multi-month investigations that sleep at 0 tokens between scheduled check-in dates (e.g., future SEC filings or benchmark replications) instead of burning quota daily'
+                    : 'Ongoing Press, Lab &amp; Room tracks · 0 tokens while sleeping · excluded from weekly scatter'
+                }${dueWatches.length ? ` · <strong>${dueWatches.length} due now</strong>` : ''}</div>
+              </div>
+              <span class="chip ${dueWatches.length ? 'warn' : 'info'}">${dueWatches.length ? `${dueWatches.length} due for check-in` : `${watchProjects.filter((w) => w.status === 'watching').length} sleeping`}</span>
+            </div>
+            <div class="watch-grid">
+              ${watchProjects.map(renderWatchCard).join('')}
+            </div>
+          </section>`
+        : ''
+    }
   `;
 }
 
@@ -2646,8 +2905,6 @@ function renderPress() {
     </div>
 
     ${renderPlateBar(press)}
-    ${renderBranchWatches(press)}
-    ${renderPressSources(sources)}
 
     <div class="section-bar"><h2 class="section-title">Editorial Goals</h2></div>
     <div class="two-col" style="margin-bottom:20px;">
@@ -2684,6 +2941,9 @@ function renderPress() {
         );
       })()}
     </div>
+
+    ${renderPressSources(sources)}
+    ${renderBranchWatches(press)}
 
     <div class="section-bar"><h2 class="section-title">Active Briefs &amp; Claim Checkups</h2></div>
     <div class="two-col">
@@ -2727,6 +2987,13 @@ function renderPress() {
         .join('')}
     </div>
   `;
+}
+
+function studioOpenUrl(appInfo) {
+  if (!appInfo) return '';
+  const isLoopback = ['127.0.0.1', 'localhost', '::1', '[::1]'].includes(window.location.hostname);
+  if (!isLoopback && appInfo.proxyUrl) return appInfo.proxyUrl;
+  return appInfo.url || appInfo.proxyUrl || '';
 }
 
 function renderStudio() {
@@ -2837,12 +3104,15 @@ function renderStudio() {
                   if (isRunning) {
                     statusBadge = `<span class="chip go">● :${esc(appInfo.port)}</span>`;
                     controlsHtml = `
-                      <a class="mini-action approve" href="${safeHref(appInfo.url)}" target="_blank" rel="noopener">Open ↗</a>
+                      <a class="mini-action approve" href="${safeHref(studioOpenUrl(appInfo))}" target="_blank" rel="noopener">Open ↗</a>
                       ${
                         isManaged
                           ? `<button class="mini-action stop-btn" data-studio-stop="${esc(p.id)}" ${isBusy ? 'disabled' : ''}>${isBusy ? 'Stopping…' : 'Stop'}</button>`
                           : `<span class="mono-muted" title="Started outside NE·ONE">External</span>`
                       }`;
+                  } else if (appInfo?.launchable === false) {
+                    statusBadge = `<span class="mono-muted">Unavailable</span>`;
+                    controlsHtml = `<span class="mono-muted">Not installed on this host</span>`;
                   } else {
                     statusBadge = `<span class="mono-muted">Stopped</span>`;
                     controlsHtml = `
@@ -2994,8 +3264,9 @@ function renderWeeks() {
   const isDone = (p) => isProjectDone(p);
   const activeOpen = allProjects.filter((p) => p.kind !== 'fix' && p.status === 'active' && !isDone(p));
   const completedThisWeek = allProjects.filter(isDone);
-  const clusters = groupProjectsByPurpose(activeOpen);
-  const scatter = scatterMeta(clusters.length);
+  const clusters = groupProjectsByPurpose(activeOpen, cur.purposes || []);
+  const activePurposeCount = clusters.filter((c) => c.isActive).length;
+  const scatter = scatterMeta(activePurposeCount);
   const weekTok = d.tokenLedger?.weekTokens || 0;
 
   document.getElementById('view-weeks').innerHTML = `
@@ -3022,7 +3293,8 @@ function renderWeeks() {
       </div>
       <h2 class="focus-card-title" style="font-size:22px;margin-bottom:10px;">${esc(focus.headline || 'Current week focus')}</h2>
 
-      ${renderPurposeClusterList(clusters, allProjects)}
+      ${renderPurposeClusterList(clusters, allProjects, { editable: !state.publicMode && !IS_STATIC })}
+      ${renderWeekPurposeForm('weeks')}
 
       ${
         !state.publicMode
@@ -3069,7 +3341,7 @@ function renderWeeks() {
                         ${w.purposeClusters
                           .map(
                             (pc) => `
-                          <div class="mono-muted"><strong>${esc(pc.purpose)}</strong> (${(pc.branches || []).join(', ')}) — ${(pc.projects || []).length} project(s)</div>`,
+                          <div class="mono-muted">${pc.date ? `<span class="chip purpose-date-chip" style="margin-right:4px;">${esc(fmtPurposeDate(pc.date))}</span>` : ''}<strong>${esc(pc.purpose)}</strong>${(pc.branches || []).length ? ` (${(pc.branches || []).join(', ')})` : ''}${(pc.projects || []).length ? ` — ${(pc.projects || []).length} project(s)` : ''}</div>`,
                           )
                           .join('')}
                       </div>`
@@ -3247,8 +3519,62 @@ function renderLedger() {
   `;
 }
 
+const DEFAULT_MODEL_CATALOG = [
+  { id: 'deepseek/deepseek-flash', label: 'DeepSeek Flash (OpenGateway)', provider: 'opengateway' },
+  { id: 'deepseek/deepseek-v4.1-flash-ultrafast', label: 'DeepSeek v4.1 Flash Ultrafast (OpenGateway)', provider: 'opengateway' },
+  { id: 'moonshotai/kimi-k3-ultrafast', label: 'Kimi K3 Ultrafast (OpenGateway)', provider: 'opengateway' },
+  { id: 'claude-sonnet-5-6', label: 'Claude Sonnet 5.6', provider: 'claude' },
+  { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5', provider: 'claude' },
+  { id: 'claude-opus-5-6', label: 'Claude Opus 5.6', provider: 'claude' },
+  { id: 'claude-fable-5-2', label: 'Claude Fable 5.2', provider: 'claude' },
+  { id: 'gemini-4-neon-xhigh', label: 'Gemini Neon (XHigh)', provider: 'agy' },
+  { id: 'gemini-4-neon-high', label: 'Gemini Neon (High)', provider: 'agy' },
+  { id: 'gemini-4-neon-medium', label: 'Gemini Neon (Medium)', provider: 'agy' },
+  { id: 'gemini-4-neon-low', label: 'Gemini Neon (Low)', provider: 'agy' },
+  { id: 'gemini-4-carbon-high', label: 'Gemini Carbon (High)', provider: 'agy' },
+  { id: 'gemini-4-carbon-medium', label: 'Gemini Carbon (Medium)', provider: 'agy' },
+  { id: 'gemini-helium-low', label: 'Gemini Helium (Low)', provider: 'agy' },
+  { id: 'gemini-4-hydrogen-low', label: 'Gemini Hydrogen (Low)', provider: 'agy' },
+];
+
+function renderModelOptions(selected = '', { allowInherit = false, catalog = null } = {}) {
+  const list = Array.isArray(catalog) && catalog.length ? catalog : DEFAULT_MODEL_CATALOG;
+  const groups = {
+    opengateway: { label: 'OpenGateway (.env key)', items: [] },
+    claude: { label: 'Claude CLI', items: [] },
+    agy: { label: 'Antigravity / Gemini CLI', items: [] },
+  };
+  for (const m of list) {
+    (groups[m.provider] || groups.claude).items.push(m);
+  }
+  const hasSelected = !selected || list.some((m) => m.id === selected);
+  return [
+    allowInherit ? `<option value="" ${!selected ? 'selected' : ''}>Role default</option>` : '',
+    !hasSelected ? `<option value="${esc(selected)}" selected>${esc(selected)} (custom)</option>` : '',
+    ...Object.values(groups)
+      .filter((g) => g.items.length)
+      .map(
+        (g) =>
+          `<optgroup label="${esc(g.label)}">${g.items
+            .map((m) => `<option value="${esc(m.id)}" ${selected === m.id ? 'selected' : ''}>${esc(m.label)}</option>`)
+            .join('')}</optgroup>`,
+      ),
+  ].join('');
+}
+
+function renderEffortOptions(selected = '', { allowInherit = false } = {}) {
+  const levels = ['none', 'low', 'medium', 'high', 'xhigh', 'max'];
+  return [
+    allowInherit ? `<option value="" ${!selected ? 'selected' : ''}>Role default</option>` : '',
+    ...levels.map((lv) => `<option value="${lv}" ${selected === lv ? 'selected' : ''}>${lv}</option>`),
+  ].join('');
+}
+
 function renderOrg() {
   const { org, company } = state.data;
+  const curModels = state.data.models || {};
+  const curEffort = state.data.effort || {};
+  const hasOgKey = Boolean(state.data.providers?.openGatewayKey);
   document.getElementById('view-org').innerHTML = `
     <div class="page-head">
       <div>
@@ -3363,6 +3689,39 @@ function renderOrg() {
           </form>`
         : ''
     }
+    ${
+      !IS_STATIC
+        ? `<div class="section-bar" style="margin-top:24px;">
+            <h2 class="section-title">Model &amp; Effort Defaults</h2>
+            <span class="mono-muted">OpenGateway key: ${hasOgKey ? '<strong style="color:var(--go-ink);">detected in .env</strong>' : '<strong style="color:var(--warn-ink);">not set in .env</strong>'} · overrides can also be set per step in any Project Drawer</span>
+          </div>
+          <form id="model-defaults-form" class="panel">
+            <div class="model-defaults-grid">
+              ${[
+                ['defaultWorker', 'Default Worker', 'worker'],
+                ['largeScale', 'Large Scale / Tidy-up', 'fix'],
+                ['projectLead', 'Project Lead', 'lead'],
+                ['chiefOfOps', 'Chief of Ops', 'chief'],
+                ['chiefEngineer', 'Chief Engineer', 'engineering'],
+                ['critic', 'Critic', 'critic'],
+              ]
+                .map(
+                  ([mKey, label, eKey]) => `
+                <div class="step-settings-field">
+                  <span>${esc(label)}</span>
+                  <select name="model:${esc(mKey)}">${renderModelOptions(curModels[mKey] || '')}</select>
+                  <select name="effort:${esc(eKey)}" aria-label="${esc(label)} effort">${renderEffortOptions(curEffort[eKey] || 'medium')}</select>
+                </div>`,
+                )
+                .join('')}
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <button type="submit" class="btn-primary">Save Defaults</button>
+              <span class="mono-muted" id="model-defaults-status"></span>
+            </div>
+          </form>`
+        : ''
+    }
   `;
 }
 
@@ -3444,6 +3803,26 @@ function openIntakeModal(idea) {
 function closeIntakeModal() {
   document.getElementById('intake-modal-backdrop').hidden = true;
   document.getElementById('intake-modal').hidden = true;
+}
+
+function openProgramModal() {
+  const form = document.getElementById('program-form');
+  if (form) form.reset();
+  const submitBtn = document.getElementById('program-submit-btn');
+  if (submitBtn) {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Stage Program →';
+  }
+  document.getElementById('program-modal-backdrop').hidden = false;
+  document.getElementById('program-modal').hidden = false;
+  setTimeout(() => document.getElementById('program-title-input')?.focus(), 20);
+}
+
+function closeProgramModal() {
+  const bd = document.getElementById('program-modal-backdrop');
+  const m = document.getElementById('program-modal');
+  if (bd) bd.hidden = true;
+  if (m) m.hidden = true;
 }
 
 async function openUsage(day, selected) {
@@ -4113,7 +4492,7 @@ async function openProjectDrawer(projectId, polling = false) {
   const bodyEl = document.getElementById('drawer-body');
   const prevScroll = changed ? 0 : bodyEl.scrollTop;
   if (changed) bodyEl.scrollTop = 0;
-  const { project: rawProject, liveState, projectTokensTotal, thread, media, memory, models } = payload;
+  const { project: rawProject, liveState, projectTokensTotal, thread, media, memory, models, modelCatalog } = payload;
   const mediaInputs = media?.inputs || rawProject?.attachments || [];
   const mediaOutputs = media?.outputs || rawProject?.visualOutputs || [];
   const snapProject = (state.data?.projects || []).find((p) => p.id === projectId);
@@ -4140,6 +4519,14 @@ async function openProjectDrawer(projectId, polling = false) {
   const allMessages = thread?.messages || [];
   const stepReports = allMessages.filter((m) => String(m.text || '').startsWith('[Step:')).slice().reverse();
   const chatMessages = allMessages.filter((m) => !String(m.text || '').startsWith('[Step:'));
+  const matchingProgram = (state.data?.programs || []).find(
+    (pg) => pg && ((project.purpose && pg.purpose === project.purpose) || pg.sourceProjectId === project.id),
+  );
+  const existingDesignPolish = matchingProgram
+    ? (state.data?.projects || []).find(
+        (p) => p && p.status !== 'cancelled' && p.branch === 'design' && p.purpose === matchingProgram.purpose && /case study/i.test(String(p.title || '')),
+      )
+    : null;
 
   document.getElementById('drawer-eyebrow').textContent = `${project.branch.toUpperCase()} · ${goalLabel(project.branch, project.goalId)} · LIVE PROJECT CONTROL`;
   document.getElementById('drawer-title').textContent = project.title;
@@ -4154,13 +4541,26 @@ async function openProjectDrawer(projectId, polling = false) {
       ${
         !IS_STATIC
           ? `<div class="idea-actions">
+              ${!state.publicMode ? `<a class="mini-action" href="/recorder/?project=${encodeURIComponent(project.id)}" target="_blank" rel="noopener">Open Recorder ↗</a>` : ''}
+              ${
+                matchingProgram
+                  ? `<a class="mini-action" href="/case/${encodeURIComponent(matchingProgram.slug)}" target="_blank" rel="noopener">Open Case Study ↗</a>
+                     ${
+                       !existingDesignPolish && project.branch !== 'design'
+                         ? `<button type="button" class="mini-action" data-proj-polish-case="${esc(project.id)}" title="Queue one standalone Design + Critic polish pass for this Case Study">Polish with Design</button>`
+                         : ''
+                     }`
+                  : `<button type="button" class="mini-action" data-proj-create-case="${esc(project.id)}" title="Create a live Case Study page (/case/...) for this project instantly (0 tokens)">Create Case Study</button>`
+              }
               ${
                 isPaused || isBlocked || isNeedsInput || hasOrphanedRunningStep
                   ? `<button class="mini-action approve" data-proj-resume="${esc(project.id)}">${hasOrphanedRunningStep || isNeedsInput ? 'Re-queue Step' : isBlocked ? 'Reset Blocked Step' : 'Resume Project'}</button>`
                   : `<button class="mini-action" data-proj-pause="${esc(project.id)}">Pause Project</button>`
               }
             </div>`
-          : ''
+          : matchingProgram && matchingProgram.publishToPublic
+            ? `<div class="idea-actions"><a class="mini-action" href="./case/${encodeURIComponent(matchingProgram.slug)}/" target="_blank" rel="noopener">Open Case Study ↗</a></div>`
+            : ''
       }
     </div>
 
@@ -4188,13 +4588,91 @@ async function openProjectDrawer(projectId, polling = false) {
             <div>
               <div style="font-weight:600;font-size:13px;">${esc(step.label)}</div>
               <div class="mono-muted">${esc(step.owner)}${step.note ? ` · ${esc(step.note)}` : ''}</div>
+              ${
+                step.model || step.effort || Number(step.parallel) > 1
+                  ? `<div class="step-override-row">
+                      ${step.model ? `<span class="step-override-pill">${esc(step.model)}</span>` : ''}
+                      ${step.effort ? `<span class="step-override-pill">effort ${esc(step.effort)}</span>` : ''}
+                      ${Number(step.parallel) > 1 ? `<span class="step-override-pill">×${esc(step.parallel)} parallel${step.concurrency ? ` (${esc(step.concurrency)} concurrent)` : ''}</span>` : ''}
+                    </div>`
+                  : ''
+              }
               ${step.brief ? `<details><summary>Assignment</summary><p class="project-brief">${esc(step.brief)}</p></details>` : ''}
+              ${
+                !IS_STATIC
+                  ? `<details class="step-settings-details">
+                      <summary>⚙ Step settings (model / effort / parallel)</summary>
+                      <form class="step-settings-form" data-step-settings-form="${esc(project.id)}" data-step-id="${esc(step.id)}">
+                        <div class="step-settings-grid">
+                          <label class="step-settings-field">Model
+                            <select name="model">${renderModelOptions(step.model || '', { allowInherit: true, catalog: modelCatalog })}</select>
+                          </label>
+                          <label class="step-settings-field">Effort
+                            <select name="effort">${renderEffortOptions(step.effort || '', { allowInherit: true })}</select>
+                          </label>
+                          <label class="step-settings-field">Parallel passes (1–20)
+                            <input type="number" name="parallel" min="1" max="20" value="${Number(step.parallel) > 1 ? Number(step.parallel) : 1}">
+                          </label>
+                          <label class="step-settings-field">Max concurrent
+                            <input type="number" name="concurrency" min="1" max="10" value="${Number(step.concurrency) || 5}">
+                          </label>
+                          <label class="step-settings-field">Owner
+                            <input type="text" name="owner" value="${esc(step.owner || '')}" maxlength="60">
+                          </label>
+                        </div>
+                        <label class="step-settings-field">Assignment brief (one bullet per line distributes angles across parallel passes)
+                          <textarea name="brief" rows="3" maxlength="4000">${esc(step.brief || '')}</textarea>
+                        </label>
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                          <div style="display:flex;gap:6px;align-items:center;">
+                            <button type="submit" class="mini-action approve">Save step</button>
+                            ${step.status !== 'done' && step.status !== 'running' && step.status !== 'queued' ? `<button type="button" class="mini-action" data-step-queue="${esc(project.id)}" data-step-id="${esc(step.id)}">Queue next</button>` : ''}
+                          </div>
+                          ${step.status !== 'running' ? `<button type="button" class="mini-action" data-step-delete="${esc(project.id)}" data-step-id="${esc(step.id)}">Remove</button>` : ''}
+                        </div>
+                      </form>
+                    </details>`
+                  : ''
+              }
             </div>
             ${statusChip(step.status)}
           </div>`,
           )
-          .join('') || '<div class="mono-muted">No working loop steps defined yet. Ask the Project Lead below to sketch one.</div>'}
+          .join('') || '<div class="mono-muted">No working loop steps defined yet. Ask the Project Lead below to sketch one or add one directly.</div>'}
       </div>
+      ${
+        !IS_STATIC
+          ? `<details class="step-settings-details" style="margin-top:10px;">
+              <summary>+ Add step to Working Loop</summary>
+              <form class="step-settings-form" data-add-step-form="${esc(project.id)}">
+                <div class="step-settings-grid">
+                  <label class="step-settings-field">Step label
+                    <input type="text" name="label" required maxlength="140" placeholder="e.g. Scour literature / Tidy notes / Synthesize">
+                  </label>
+                  <label class="step-settings-field">Owner
+                    <input type="text" name="owner" maxlength="60" value="${esc((project.branch ? project.branch[0].toUpperCase() + project.branch.slice(1) : 'Project') + ' Worker')}">
+                  </label>
+                  <label class="step-settings-field">Model
+                    <select name="model">${renderModelOptions('', { allowInherit: true, catalog: modelCatalog })}</select>
+                  </label>
+                  <label class="step-settings-field">Effort
+                    <select name="effort">${renderEffortOptions('', { allowInherit: true })}</select>
+                  </label>
+                  <label class="step-settings-field">Parallel passes (1–20)
+                    <input type="number" name="parallel" min="1" max="20" value="1">
+                  </label>
+                  <label class="step-settings-field">Max concurrent
+                    <input type="number" name="concurrency" min="1" max="10" value="5">
+                  </label>
+                </div>
+                <label class="step-settings-field">Assignment brief (optional — bullet lines split across parallel passes)
+                  <textarea name="brief" rows="3" maxlength="4000" placeholder="- Angle 1&#10;- Angle 2"></textarea>
+                </label>
+                <div><button type="submit" class="mini-action approve">+ Add step</button></div>
+              </form>
+            </details>`
+          : ''
+      }
     </div>
 
     <div class="dossier-section">
@@ -4410,13 +4888,38 @@ async function openProjectDrawer(projectId, polling = false) {
     </div>
 
     <details class="tech-toggle">
-      <summary>Compounding Memory · PLAYBOOK.md &amp; HANDOFF.md (${esc(project.branch)})</summary>
+      <summary style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <span>Compounding Memory · PLAYBOOK.md &amp; HANDOFF.md (${esc(project.branch)}${memory?.playbookStats ? ` · ${memory.playbookStats.totalLines}/${memory.playbookStats.ceilingLines} lines` : ''})</span>
+        ${!state.publicMode && memory?.playbookStats?.needsCompaction ? `<span class="badge warn">Needs compaction</span>` : ''}
+      </summary>
+      ${!state.publicMode ? `<div style="display:flex;justify-content:flex-end;margin:8px 0 6px;"><button type="button" class="btn-ghost btn-compact-playbook" data-branch="${esc(project.branch)}">Compact Playbook → Archive</button></div>` : ''}
       <pre class="pre-md">${esc(memory?.handoffMd || '')}\n\n${esc(memory?.playbookMd || '')}</pre>
     </details>
   `;
 
   document.getElementById('drawer-backdrop').hidden = false;
   document.getElementById('evidence-drawer').hidden = false;
+  const compactPbBtn = document.querySelector('#evidence-drawer .btn-compact-playbook');
+  if (compactPbBtn) {
+    compactPbBtn.onclick = async () => {
+      const br = compactPbBtn.dataset.branch;
+      compactPbBtn.disabled = true;
+      compactPbBtn.textContent = 'Compacting…';
+      try {
+        const res = await fetch(`/api/playbooks/${encodeURIComponent(br)}/compact`, { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Compact failed');
+        toast(data.archivedCount > 0
+          ? `Compacted ${br} playbook (${data.archivedCount} retired to PLAYBOOK_ARCHIVE.md)`
+          : `${br} playbook is already clean (${data.after.totalLines}/${data.after.ceilingLines} lines)`);
+        await openProjectDrawer(projectId);
+      } catch (err) {
+        toast(`Compact failed: ${err.message}`, true);
+        compactPbBtn.disabled = false;
+        compactPbBtn.textContent = 'Compact Playbook → Archive';
+      }
+    };
+  }
   const form = document.getElementById('lead-chat-form');
   if (form) {
     const savedForm = leadForms.get(projectId);
@@ -4462,12 +4965,27 @@ function closeFocusModal() {
   document.getElementById('focus-modal').hidden = true;
 }
 
+function closeMobileBranchSheet() {
+  const sh = document.getElementById('mobile-branch-sheet');
+  const bd = document.getElementById('mobile-branch-sheet-backdrop');
+  if (sh) sh.hidden = true;
+  if (bd) bd.hidden = true;
+}
+
 function setView(viewName) {
   state.view = viewName;
+  closeMobileBranchSheet();
   for (const btn of document.querySelectorAll('.nav-tab')) {
     const on = btn.dataset.view === viewName;
     btn.classList.toggle('active', on);
     btn.setAttribute('aria-selected', on ? 'true' : 'false');
+  }
+  for (const btn of document.querySelectorAll('[data-mobile-view]')) {
+    btn.classList.toggle('active', btn.dataset.mobileView === viewName);
+  }
+  const secBtn = document.getElementById('mobile-branches-btn');
+  if (secBtn) {
+    secBtn.classList.toggle('active', !['home', 'desk'].includes(viewName));
   }
   const views = ['home', 'desk', 'lab', 'press', 'studio', 'room', 'design', 'weeks', 'ledger', 'org'];
   for (const v of views) {
@@ -4498,6 +5016,23 @@ function renderAll() {
 document.addEventListener('click', async (ev) => {
   const tabBtn = ev.target.closest('.nav-tab');
   if (tabBtn) return setView(tabBtn.dataset.view);
+
+  const mobViewBtn = ev.target.closest('[data-mobile-view]');
+  if (mobViewBtn) return setView(mobViewBtn.dataset.mobileView);
+
+  if (ev.target.closest('#mobile-branches-btn')) {
+    const sh = document.getElementById('mobile-branch-sheet');
+    const bd = document.getElementById('mobile-branch-sheet-backdrop');
+    if (sh && bd) {
+      const open = sh.hidden;
+      sh.hidden = !open;
+      bd.hidden = !open;
+    }
+    return;
+  }
+  if (ev.target.closest('#mobile-sheet-close') || ev.target.id === 'mobile-branch-sheet-backdrop') {
+    return closeMobileBranchSheet();
+  }
 
   const gotoBtn = ev.target.closest('[data-goto-view]');
   if (gotoBtn) return setView(gotoBtn.dataset.gotoView);
@@ -4761,6 +5296,82 @@ document.addEventListener('click', async (ev) => {
     return;
   }
 
+  const createCaseBtn = ev.target.closest('[data-proj-create-case]');
+  if (createCaseBtn) {
+    const id = createCaseBtn.dataset.projCreateCase;
+    createCaseBtn.disabled = true;
+    createCaseBtn.textContent = 'Creating…';
+    try {
+      const res = await fetch(`/api/projects/${encodeURIComponent(id)}/case-study`, { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      await fetchOffice();
+      if (state.openProjectId === id) await openProjectDrawer(id);
+      showToast(`Case Study ready at ${data.url}`, { kind: 'go', title: 'Case Study Created' });
+      if (data.url) window.open(data.url, '_blank', 'noopener');
+    } catch (err) {
+      createCaseBtn.disabled = false;
+      createCaseBtn.textContent = 'Create Case Study';
+      showToast(err.message || 'Could not create Case Study.', { kind: 'nogo', title: 'Error' });
+    }
+    return;
+  }
+
+  const polishCaseBtn = ev.target.closest('[data-proj-polish-case]');
+  if (polishCaseBtn) {
+    const id = polishCaseBtn.dataset.projPolishCase;
+    polishCaseBtn.disabled = true;
+    polishCaseBtn.textContent = 'Queueing Design…';
+    try {
+      const res = await fetch(`/api/projects/${encodeURIComponent(id)}/case-study/polish`, { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      await fetchOffice();
+      if (state.openProjectId === id) await openProjectDrawer(id);
+      showToast(
+        data.existed ? 'Design polish project already exists.' : `Queued "${data.project?.title}" — hit GO to run Design + Critic.`,
+        { kind: 'go', title: 'Design Polish Queued' },
+      );
+    } catch (err) {
+      polishCaseBtn.disabled = false;
+      polishCaseBtn.textContent = 'Polish with Design';
+      showToast(err.message || 'Could not queue Design polish.', { kind: 'nogo', title: 'Error' });
+    }
+    return;
+  }
+
+  const stepQueueBtn = ev.target.closest('[data-step-queue]');
+  if (stepQueueBtn) {
+    const id = stepQueueBtn.dataset.stepQueue;
+    const stepId = stepQueueBtn.dataset.stepId;
+    const res = await fetch(`/api/projects/${encodeURIComponent(id)}/steps/${encodeURIComponent(stepId)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'queued' }),
+    });
+    if (res.ok) {
+      await fetchOffice();
+      if (state.openProjectId === id) await openProjectDrawer(id);
+      showToast('Step queued next.', { kind: 'go', title: 'Step Updated' });
+    }
+    return;
+  }
+
+  const stepDelBtn = ev.target.closest('[data-step-delete]');
+  if (stepDelBtn) {
+    const id = stepDelBtn.dataset.stepDelete;
+    const stepId = stepDelBtn.dataset.stepId;
+    const res = await fetch(`/api/projects/${encodeURIComponent(id)}/steps/${encodeURIComponent(stepId)}`, {
+      method: 'DELETE',
+    });
+    if (res.ok) {
+      await fetchOffice();
+      if (state.openProjectId === id) await openProjectDrawer(id);
+      showToast('Step removed.', { kind: 'info', title: 'Working Loop' });
+    }
+    return;
+  }
+
   const openProjBtn = ev.target.closest('[data-open-project]');
   if (openProjBtn) {
     return openProjectDrawer(openProjBtn.dataset.openProject);
@@ -4792,11 +5403,12 @@ document.addEventListener('click', async (ev) => {
       const res = await fetch(`/api/studio/apps/${encodeURIComponent(id)}/start`, { method: 'POST' });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-      if (!isNative && data.app?.url) {
+      const targetUrl = studioOpenUrl(data.app);
+      if (!isNative && targetUrl) {
         if (win && !win.closed) {
-          win.location.href = data.app.url;
+          win.location.href = targetUrl;
         } else {
-          window.open(data.app.url, '_blank', 'noopener');
+          window.open(targetUrl, '_blank', 'noopener');
         }
       }
     } catch (err) {
@@ -5210,6 +5822,133 @@ document.addEventListener('click', async (ev) => {
   if (ev.target.id === 'lightbox-close' || ev.target.id === 'image-lightbox') {
     return closeImageLightbox();
   }
+  const openNewProg = ev.target.closest('[data-open-new-program]');
+  if (openNewProg) {
+    openProgramModal();
+    return;
+  }
+
+  const syncEvidenceBtn = ev.target.closest('[data-sync-closed-evidence]');
+  if (syncEvidenceBtn) {
+    syncEvidenceBtn.disabled = true;
+    syncEvidenceBtn.textContent = 'Syncing…';
+    try {
+      const res = await fetch('/api/programs/sync-evidence', { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.synced) throw new Error(data.error || `HTTP ${data.status || res.status}`);
+      showToast(`Synced ${data.closedPrograms} closed Program(s) to :4335/api/neone-evidence ✓`, { kind: 'go', title: 'Evidence Synced' });
+    } catch (err) {
+      showToast(`Sync to :4335 failed: ${err.message}`, { kind: 'error', title: 'Sync Failed' });
+    } finally {
+      syncEvidenceBtn.disabled = false;
+      syncEvidenceBtn.textContent = 'Sync to :4335 ↻';
+    }
+    return;
+  }
+
+  const extractSkillsBtn = ev.target.closest('[data-program-extract-skills]');
+  if (extractSkillsBtn) {
+    const slug = extractSkillsBtn.dataset.programExtractSkills;
+    extractSkillsBtn.disabled = true;
+    extractSkillsBtn.textContent = 'Extracting…';
+    beginUserAction();
+    try {
+      const res = await fetch(`/api/programs/${encodeURIComponent(slug)}/extract-skills`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ syncToJobApp: true }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) throw new Error(data.reason || data.error || `HTTP ${res.status}`);
+      await fetchOffice();
+      const syncMsg = data.sync?.synced ? ' Re-synced to :4335.' : '';
+      showToast(`Extracted ${data.uniqueSkillsCount} proven skill(s) across ${data.deliverablesUpdated} deliverable(s).${syncMsg}`, { kind: 'go', title: 'Skills Extracted' });
+    } catch (err) {
+      showToast(`Skill extraction failed: ${err.message}`, { kind: 'error', title: 'Extract Skills' });
+    } finally {
+      extractSkillsBtn.disabled = false;
+      extractSkillsBtn.textContent = 'Extract Skills';
+      endUserAction();
+    }
+    return;
+  }
+
+  const trackRetwoBtn = ev.target.closest('[data-program-to-retwo]');
+  if (trackRetwoBtn) {
+    const slug = trackRetwoBtn.dataset.programToRetwo;
+    trackRetwoBtn.disabled = true;
+    try {
+      const res = await fetch('/api/civic/work/from-program', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      showToast(data.created
+        ? `Added "${data.item.name}" to RE·TWO (/re-two/#impact) for distribution & user tracking.`
+        : `Synced "${data.item.name}" in RE·TWO (/re-two/#impact).`, { kind: 'go', title: 'RE·TWO' });
+    } catch (err) {
+      showToast(`Could not send to RE·TWO: ${err.message}`, { kind: 'error', title: 'RE·TWO' });
+    } finally {
+      trackRetwoBtn.disabled = false;
+    }
+    return;
+  }
+
+  const closeProgBtn = ev.target.closest('[data-program-close]');
+  if (closeProgBtn) {
+    const slug = closeProgBtn.dataset.programClose;
+    const note = window.prompt('Optional closure note for this Program (leave blank to close immediately):', '');
+    if (note === null) return;
+    closeProgBtn.disabled = true;
+    beginUserAction();
+    try {
+      const res = await fetch(`/api/programs/${encodeURIComponent(slug)}/close`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ note: note.trim(), syncToJobApp: true }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      await fetchOffice();
+      const syncMsg = data.sync?.synced
+        ? 'Synced verified skills to job app.'
+        : 'Ready in /api/programs/closed-evidence for your job app to pull.';
+      showToast(`Program "${slug}" formally closed. ${syncMsg}`, { kind: 'go', title: 'Program Closed' });
+    } catch (err) {
+      showToast(err.message || 'Could not close Program', { kind: 'error', title: 'Close Program' });
+    } finally {
+      closeProgBtn.disabled = false;
+      endUserAction();
+    }
+    return;
+  }
+
+  const reopenProgBtn = ev.target.closest('[data-program-reopen]');
+  if (reopenProgBtn) {
+    const slug = reopenProgBtn.dataset.programReopen;
+    reopenProgBtn.disabled = true;
+    beginUserAction();
+    try {
+      const res = await fetch(`/api/programs/${encodeURIComponent(slug)}/reopen`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      await fetchOffice();
+      showToast(`Program "${slug}" reopened and removed from the closed-evidence feed until re-closed.`, { kind: 'info', title: 'Program Reopened' });
+    } catch (err) {
+      showToast(err.message || 'Could not reopen Program', { kind: 'error', title: 'Reopen Program' });
+    } finally {
+      reopenProgBtn.disabled = false;
+      endUserAction();
+    }
+    return;
+  }
+
   const runProgBtn = ev.target.closest('[data-program-run]');
   if (runProgBtn) {
     const slug = runProgBtn.dataset.programRun;
@@ -5483,6 +6222,37 @@ document.addEventListener('click', async (ev) => {
     return;
   }
 
+  const wpToggle = ev.target.closest('[data-week-purpose-toggle]');
+  if (wpToggle) {
+    const id = wpToggle.dataset.weekPurposeToggle;
+    const nextDone = wpToggle.dataset.weekPurposeDone !== '1';
+    beginUserAction();
+    try {
+      const res = await fetch(`/api/weeks/purposes/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ done: nextDone }),
+      });
+      if (res.ok) await fetchOffice();
+    } finally {
+      endUserAction();
+    }
+    return;
+  }
+
+  const wpDelete = ev.target.closest('[data-week-purpose-delete]');
+  if (wpDelete) {
+    const id = wpDelete.dataset.weekPurposeDelete;
+    beginUserAction();
+    try {
+      const res = await fetch(`/api/weeks/purposes/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      if (res.ok) await fetchOffice();
+    } finally {
+      endUserAction();
+    }
+    return;
+  }
+
   if (ev.target.closest('#btn-edit-focus')) return openFocusModal();
 
   const openEl = ev.target.closest('[data-open-type]');
@@ -5490,6 +6260,33 @@ document.addEventListener('click', async (ev) => {
 });
 
 document.addEventListener('submit', async (ev) => {
+  if (ev.target.matches('[data-week-purpose-form]')) {
+    ev.preventDefault();
+    const textEl = ev.target.querySelector('[data-week-purpose-input]');
+    const dateEl = ev.target.querySelector('[data-week-purpose-date]');
+    const text = textEl?.value.trim() || '';
+    const date = dateEl?.value.trim() || todayLocalIso();
+    if (!text) return;
+    beginUserAction();
+    try {
+      const res = await fetch('/api/weeks/purposes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, date }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      if (textEl) textEl.value = '';
+      await fetchOffice();
+      showToast(`Added purpose (${fmtPurposeDate(date)}).`, { kind: 'go', duration: 2500 });
+    } catch (err) {
+      showToast(err.message || 'Could not add purpose.', { kind: 'error', title: 'This Week' });
+    } finally {
+      endUserAction();
+    }
+    return;
+  }
+
   if (ev.target.id === 'add-source-form') {
     ev.preventDefault();
     const urlVal = document.getElementById('source-url-input')?.value.trim() || '';
@@ -5826,6 +6623,93 @@ document.addEventListener('submit', async (ev) => {
     return;
   }
 
+  if (ev.target.matches('[data-step-settings-form]')) {
+    ev.preventDefault();
+    const form = ev.target;
+    const id = form.dataset.stepSettingsForm;
+    const stepId = form.dataset.stepId;
+    const fd = new FormData(form);
+    const payload = {
+      model: String(fd.get('model') || ''),
+      effort: String(fd.get('effort') || ''),
+      parallel: Number(fd.get('parallel') || 1),
+      concurrency: Number(fd.get('concurrency') || 5),
+      owner: String(fd.get('owner') || '').trim(),
+      brief: String(fd.get('brief') || ''),
+    };
+    const res = await fetch(`/api/projects/${encodeURIComponent(id)}/steps/${encodeURIComponent(stepId)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      await fetchOffice();
+      if (state.openProjectId === id) await openProjectDrawer(id);
+      showToast('Step settings saved.', { kind: 'go', title: 'Step Updated' });
+    } else {
+      const err = await res.json().catch(() => ({}));
+      showToast(err.error || 'Could not save step settings.', { kind: 'nogo', title: 'Save Failed' });
+    }
+    return;
+  }
+
+  if (ev.target.matches('[data-add-step-form]')) {
+    ev.preventDefault();
+    const form = ev.target;
+    const id = form.dataset.addStepForm;
+    const fd = new FormData(form);
+    const payload = {
+      label: String(fd.get('label') || '').trim(),
+      owner: String(fd.get('owner') || '').trim(),
+      model: String(fd.get('model') || ''),
+      effort: String(fd.get('effort') || ''),
+      parallel: Number(fd.get('parallel') || 1),
+      concurrency: Number(fd.get('concurrency') || 5),
+      brief: String(fd.get('brief') || ''),
+    };
+    if (!payload.label) return;
+    const res = await fetch(`/api/projects/${encodeURIComponent(id)}/steps`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      await fetchOffice();
+      if (state.openProjectId === id) await openProjectDrawer(id);
+      showToast(`Added step "${payload.label}".`, { kind: 'go', title: 'Working Loop' });
+    } else {
+      const err = await res.json().catch(() => ({}));
+      showToast(err.error || 'Could not add step.', { kind: 'nogo', title: 'Add Step Failed' });
+    }
+    return;
+  }
+
+  if (ev.target.id === 'model-defaults-form') {
+    ev.preventDefault();
+    const fd = new FormData(ev.target);
+    const models = {};
+    const effort = {};
+    for (const [k, v] of fd.entries()) {
+      if (k.startsWith('model:')) models[k.slice(6)] = String(v || '');
+      else if (k.startsWith('effort:')) effort[k.slice(7)] = String(v || '');
+    }
+    const statusEl = document.getElementById('model-defaults-status');
+    const res = await fetch('/api/settings/models', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ models, effort }),
+    });
+    if (res.ok) {
+      await fetchOffice();
+      if (statusEl) statusEl.textContent = 'Saved.';
+      showToast('Company model & effort defaults saved.', { kind: 'go', title: 'Settings Saved' });
+    } else {
+      const err = await res.json().catch(() => ({}));
+      if (statusEl) statusEl.textContent = err.error || 'Save failed';
+    }
+    return;
+  }
+
   if (ev.target.id === 'ghost-form') {
     ev.preventDefault();
     const nameEl = document.getElementById('ghost-name-input');
@@ -5949,6 +6833,65 @@ document.getElementById('focus-modal-backdrop').addEventListener('click', closeF
 document.getElementById('intake-modal-close').addEventListener('click', closeIntakeModal);
 document.getElementById('intake-cancel').addEventListener('click', closeIntakeModal);
 document.getElementById('intake-modal-backdrop').addEventListener('click', closeIntakeModal);
+document.getElementById('program-modal-close')?.addEventListener('click', closeProgramModal);
+document.getElementById('program-cancel')?.addEventListener('click', closeProgramModal);
+document.getElementById('program-modal-backdrop')?.addEventListener('click', closeProgramModal);
+
+document.getElementById('program-form')?.addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const title = document.getElementById('program-title-input')?.value.trim() || '';
+  if (!title) return;
+  const branches = [...document.querySelectorAll('input[name="program-branch"]:checked')].map((el) => el.value);
+  if (!branches.length) {
+    toast('Select at least one department for the Program.', true);
+    return;
+  }
+  const departmentNotes = {};
+  for (const b of ['press', 'lab', 'room', 'studio', 'design']) {
+    const v = document.getElementById(`program-note-${b}`)?.value.trim();
+    if (v) departmentNotes[b] = v;
+  }
+  const useChiefOfOps = Boolean(document.getElementById('program-use-chief')?.checked);
+  const submitBtn = document.getElementById('program-submit-btn');
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = useChiefOfOps ? 'Chief of Ops planning waves…' : 'Staging Program…';
+  }
+  try {
+    const res = await fetch('/api/programs', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title,
+        description: document.getElementById('program-desc-input')?.value.trim() || '',
+        outcome: document.getElementById('program-outcome-input')?.value.trim() || '',
+        constraints: document.getElementById('program-constraints-input')?.value.trim() || '',
+        stack: document.getElementById('program-stack-input')?.value.trim() || '',
+        requirements: document.getElementById('program-reqs-input')?.value.trim() || '',
+        branches,
+        departmentNotes,
+        useChiefOfOps,
+        publishToPublic: Boolean(document.getElementById('program-publish-public')?.checked),
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to create program');
+    closeProgramModal();
+    const how = data.plannedBy === 'chief-of-ops'
+      ? `Chief of Ops planned ${data.projects.length} tracks`
+      : data.plannedBy === 'scaffold-fallback'
+        ? `staged ${data.projects.length} tracks (scaffold fallback)`
+        : `staged ${data.projects.length} tracks`;
+    toast(`Program "${data.program.title?.en || title}" created — ${how}. Click Run Program (AFK) ▶ when ready.`);
+    await fetchOffice();
+  } catch (err) {
+    toast(`Could not create Program: ${err.message}`, true);
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Stage Program →';
+    }
+  }
+});
 
 document.addEventListener('input', (ev) => {
   if (ev.target.classList?.contains('smart-textarea')) {
@@ -5981,6 +6924,8 @@ document.addEventListener('keydown', (ev) => {
     closeDrawer();
     closeFocusModal();
     closeIntakeModal();
+    closeProgramModal();
+    closeMobileBranchSheet();
   }
 });
 
@@ -6175,12 +7120,70 @@ document.addEventListener('change', (ev) => {
   if (ev.target.id === 'dial-minutes') state.appetiteMinutes = ev.target.value;
 });
 
-fetchOffice().then(() => {
-  const projectId = new URLSearchParams(location.search).get('project');
-  if (state.data.projects.some(p => p.id === projectId)) return openProjectDrawer(projectId);
-}).catch((err) => {
-  document.getElementById('view-home').innerHTML = `<div class="panel"><strong>Failed to load NE·ONE:</strong> ${esc(err.message)}</div>`;
-});
+let bootInFlight = false;
+async function bootOffice() {
+  if (bootInFlight) return;
+  bootInFlight = true;
+  try {
+    await fetchOffice();
+    const hashView = String(location.hash || '').replace(/^#/, '').toLowerCase();
+    if (['home', 'desk', 'lab', 'press', 'studio', 'room', 'design', 'weeks', 'ledger', 'org'].includes(hashView)) {
+      setView(hashView);
+    }
+    const projectId = new URLSearchParams(location.search).get('project');
+    if (state.data?.projects?.some((p) => p.id === projectId)) return openProjectDrawer(projectId);
+  } catch (err) {
+    renderOfficeConnectionError(err);
+  } finally {
+    bootInFlight = false;
+  }
+}
+
+bootOffice();
+
+// Auto-recover automatically when mobile network or Tailscale VPN wakes back up
+if (!IS_STATIC) {
+  window.addEventListener('online', () => {
+    if (officeLoadFailed || !state.data) bootOffice();
+    else fetchOffice({ polling: true }).catch(() => {});
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (officeLoadFailed || !state.data) {
+      bootOffice();
+    } else {
+      fetchOffice({ polling: true }).catch(() => {});
+    }
+  });
+}
+
+// Android / Desktop PWA install prompt & service worker (live mode only)
+if (!IS_STATIC) {
+  let deferredInstallPrompt = null;
+  const installBtn = document.getElementById('btn-install-pwa');
+  window.addEventListener('beforeinstallprompt', (ev) => {
+    ev.preventDefault();
+    deferredInstallPrompt = ev;
+    if (installBtn) installBtn.hidden = false;
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    if (installBtn) installBtn.hidden = true;
+    showToast('NE·ONE installed on your device.', { kind: 'go', title: 'Installed' });
+  });
+  if (installBtn) {
+    installBtn.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice.catch(() => {});
+      deferredInstallPrompt = null;
+      installBtn.hidden = true;
+    });
+  }
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+}
 
 // Gentle 3s poll only when a run is active in local mode, sequence-guarded and paused while editing
 if (!IS_STATIC) {

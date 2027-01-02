@@ -77,6 +77,11 @@ details ul { padding-left: 20px; font-size: 16px; }
     .neone-top-nav { font-size: 13px; }
     .neone-top-nav .neone-pill { font-size: 10.5px; padding: 2px 7px; }
   }
+  @media print {
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    .neone-top-nav, .neone-local-cv, .langs { display: none !important; }
+    figure, .pair, .about, table tr { break-inside: avoid; }
+  }
   .neone-local-cv { margin-top: 44px; padding: 18px 20px; border-radius: 12px; border: 1px dashed var(--accent, #1c6650); background: var(--panel, #fff); }
   .neone-local-cv-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
   .neone-local-cv-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--line, #dcdad2); }
@@ -90,10 +95,10 @@ details ul { padding-left: 20px; font-size: 16px; }
 <main>
 
 <nav class="neone-top-nav" aria-label="NE·ONE navigation">
-  <a href="../../">← NE·ONE Showcase</a>
+  <a href="../../" data-neone-en="← NE·ONE Showcase" data-neone-de="← NE·ONE Übersicht">← NE·ONE Showcase</a>
   <div class="neone-top-right">
     <a class="neone-link-pill" href="https://german-ticket-triage-deniz.fly.dev/" target="_blank" rel="noopener noreferrer" data-neone-en="Live Demo ↗" data-neone-de="Live-Demo ↗">Live Demo ↗</a><a class="neone-link-pill" href="https://github.com/belim6/german-ticket-triage" target="_blank" rel="noopener noreferrer" data-neone-en="Source Code (GitHub) ↗" data-neone-de="Quellcode (GitHub) ↗">Source Code (GitHub) ↗</a>
-    <span class="neone-pill">VIEWING-ONLY CASE STUDY</span>
+    <span class="neone-pill" data-neone-en="VIEWING-ONLY CASE STUDY" data-neone-de="ANSICHTSMODUS · FALLSTUDIE">VIEWING-ONLY CASE STUDY</span>
   </div>
 </nav>
 <div class="langs" role="group" aria-label="Language / Sprache">
@@ -237,6 +242,6 @@ for (const b of buttons) b.addEventListener("click", () => { setLanguage(b.datas
 // A link ending in #de opens the German version.
 if (location.hash === "#de") setLanguage("de");
 </script>
-<script>(function(){const s=()=>{const l=document.documentElement.lang==='de'?'de':'en';document.querySelectorAll('[data-neone-en]').forEach((el)=>{const v=l==='de'?el.getAttribute('data-neone-de'):el.getAttribute('data-neone-en');if(v!==null)el.textContent=v;});};new MutationObserver(s).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});s();})();</script>
+<script>(function(){const s=()=>{const l=document.documentElement.lang==='de'?'de':'en';document.querySelectorAll('[data-neone-en]').forEach((el)=>{const v=l==='de'?el.getAttribute('data-neone-de'):el.getAttribute('data-neone-en');if(v!==null)el.textContent=v;});const p=document.getElementById('neone-download-pdf');if(p){const b=p.getAttribute('href').split('?')[0];p.setAttribute('href',l==='de'?b+'?lang=de':b);}};new MutationObserver(s).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});s();})();</script>
 </body>
 </html>

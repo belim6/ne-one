@@ -2,9 +2,14 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#151412" id="meta-theme-color">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>NE·ONE — AI R&D Workbench & Agent Operating System (Deniz Yüksel)</title>
   <meta name="description" content="Read-only interactive showcase of NE·ONE: Deniz Yüksel's solo-built AI R&D workbench with 5 autonomous departments, preregistered benchmarks, independent Critic verification, and real run replays.">
+
   <script>
     // Theme: a stored toggle choice wins; otherwise follow the browser's light/dark setting.
     (function () {
@@ -42,6 +47,7 @@
       </nav>
 
       <div class="header-actions">
+        <button id="btn-install-pwa" class="pill-btn" hidden title="Install NE·ONE on your phone home screen">Install App</button>
         <button id="btn-public" class="pill-btn public-on" title="Toggle Public Safe / Local Full mode">
           <span class="shield-dot"></span>
           <span id="public-label">Public Safe</span>
@@ -204,6 +210,77 @@
     </form>
   </div>
 
+  <div id="program-modal-backdrop" class="drawer-backdrop" hidden></div>
+  <div id="program-modal" class="modal modal-wide" hidden role="dialog" aria-modal="true" aria-labelledby="program-modal-title">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-eyebrow">NEW MULTI-DEPARTMENT PROGRAM · AUTO CASE STUDY</div>
+        <h2 id="program-modal-title">Start a new Program</h2>
+      </div>
+      <button type="button" id="program-modal-close" class="icon-btn" aria-label="Close">✕</button>
+    </div>
+    <form id="program-form" class="modal-form">
+      <label class="field-label">
+        1. Program title
+        <input id="program-title-input" class="field-input" type="text" maxlength="140" placeholder="e.g., Audited German Invoice-Exception Triage Pipeline" required>
+      </label>
+      <label class="field-label">
+        2. Brief &amp; goal (what problem this solves and what you want proven)
+        <textarea id="program-desc-input" class="field-input smart-textarea" rows="3" maxlength="1600" placeholder="Real dataset, core engineering/research question, and why it matters…"></textarea>
+      </label>
+      <label class="field-label">
+        3. Concrete target outcome / headline deliverable
+        <textarea id="program-outcome-input" class="field-input smart-textarea" rows="3" maxlength="1600" placeholder="e.g., Live API + benchmark vs. simple baseline + held-out stress test + EN/DE Case Study (bullets &amp; blank lines preserved)"></textarea>
+      </label>
+      <div class="field-label">
+        <span>4. Departments to include (auto-staged in dependency waves: Press/Lab/Room → Studio → Design)</span>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
+          <label class="mono-muted" style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" name="program-branch" value="press"> Press</label>
+          <label class="mono-muted" style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" name="program-branch" value="lab" checked> Lab</label>
+          <label class="mono-muted" style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" name="program-branch" value="room"> Room</label>
+          <label class="mono-muted" style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" name="program-branch" value="studio" checked> Studio</label>
+          <label class="mono-muted" style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" name="program-branch" value="design" checked> Design</label>
+        </div>
+      </div>
+      <details class="tech-toggle">
+        <summary>Optional per-department focus notes</summary>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+          <input id="program-note-press" class="field-input" type="text" maxlength="300" placeholder="Press focus (e.g., DSGVO / EU AI Act brief &amp; SOP)">
+          <input id="program-note-lab" class="field-input" type="text" maxlength="300" placeholder="Lab focus (e.g., non-LLM baseline vs. LLM benchmark on real data)">
+          <input id="program-note-room" class="field-input" type="text" maxlength="300" placeholder="Room focus (e.g., adversarial &amp; held-out failure suite)">
+          <input id="program-note-studio" class="field-input" type="text" maxlength="300" placeholder="Studio focus (e.g., FastAPI + SQL + Docker + tests)">
+          <input id="program-note-design" class="field-input" type="text" maxlength="300" placeholder="Design focus (e.g., dashboard polish + EN/DE Case Study)">
+        </div>
+      </details>
+      <div class="field-row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <label class="field-label">
+          5. Tech / skill stack tags (comma-separated)
+          <input id="program-stack-input" class="field-input" type="text" maxlength="200" placeholder="Python, SQL, Docker, LLM Evaluation">
+        </label>
+        <label class="field-label">
+          6. Link :4335 requirement IDs (optional — leave blank for Chief of Ops)
+          <input id="program-reqs-input" class="field-input" type="text" maxlength="200" placeholder="Blank = Chief of Ops picks, or e.g. c015, c026">
+        </label>
+      </div>
+      <label class="field-label">
+        7. Constraints / caps (optional)
+        <input id="program-constraints-input" class="field-input" type="text" maxlength="300" placeholder="e.g., Real data only, no mock shortcuts, Critic audit required">
+      </label>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <label class="mono-muted" style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="program-use-chief" checked> Let Chief of Ops plan tailored waves, steps &amp; EN/DE deliverables (uncheck for instant 0-token scaffold)
+        </label>
+        <label class="mono-muted" style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="program-publish-public"> Include in Public Safe showcase immediately (leave unchecked to keep private until verified)
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="program-cancel" class="btn-secondary">Cancel</button>
+        <button type="submit" id="program-submit-btn" class="btn-primary">Stage Program →</button>
+      </div>
+    </form>
+  </div>
+
   <div id="image-lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="File preview">
     <div class="lightbox-inner">
       <div class="lightbox-bar">
@@ -237,6 +314,40 @@
       <span class="mono-muted">Privacy-audited static build · zero live keys or private records included</span>
     </div>
   </footer>
+
+  <div id="mobile-branch-sheet-backdrop" class="drawer-backdrop" hidden></div>
+  <div id="mobile-branch-sheet" class="mobile-sheet" hidden role="dialog" aria-label="Switch workspace section">
+    <div class="mobile-sheet-head">
+      <strong>Workspaces &amp; Logs</strong>
+      <button type="button" id="mobile-sheet-close" class="icon-btn" aria-label="Close">✕</button>
+    </div>
+    <div class="mobile-sheet-grid">
+      <button type="button" class="mobile-sheet-btn" data-mobile-view="lab">Lab</button>
+      <button type="button" class="mobile-sheet-btn" data-mobile-view="press">Press</button>
+      <button type="button" class="mobile-sheet-btn" data-mobile-view="studio">Studio</button>
+      <button type="button" class="mobile-sheet-btn" data-mobile-view="room">Room</button>
+      <button type="button" class="mobile-sheet-btn" data-mobile-view="design">Design</button>
+      <button type="button" class="mobile-sheet-btn" data-mobile-view="weeks">Weeks</button>
+      <button type="button" class="mobile-sheet-btn" data-mobile-view="ledger">Ledger</button>
+      <button type="button" class="mobile-sheet-btn" data-mobile-view="org">Org</button>
+    </div>
+  </div>
+
+  <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+    <button type="button" class="mob-tab active" data-mobile-view="home">
+      <span class="mob-ic" aria-hidden="true">⌂</span>
+      <span>Home</span>
+    </button>
+    <button type="button" class="mob-tab" data-mobile-view="desk">
+      <span class="mob-ic" aria-hidden="true">✓</span>
+      <span>Desk <span class="mob-badge" id="mobile-desk-count" hidden>0</span></span>
+    </button>
+    <button type="button" class="mob-tab" id="mobile-branches-btn">
+      <span class="mob-ic" aria-hidden="true">☰</span>
+      <span>Sections</span>
+    </button>
+    <button type="button" class="mob-tab" data-mobile-view="ledger"><span class="mob-ic" aria-hidden="true">▤</span><span>Ledger</span></button>
+  </nav>
 
   <script>window.__NEONE_STATIC__ = true;</script>
   <script type="module" src="./app.js"></script>

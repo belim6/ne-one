@@ -1,0 +1,787 @@
+{
+  "project": {
+    "id": "proj-videoprocessor-studio",
+    "seriesRootId": "proj-videoprocessor-press",
+    "branch": "studio",
+    "title": "Multimodal Semantic Extraction Pipeline & Adaptive Format Engine",
+    "purpose": "Video Processor — Semantic Extraction & Representation",
+    "status": "completed",
+    "cadence": "sprint",
+    "createdAt": "2026-12-27",
+    "updatedAt": "2026-12-29",
+    "description": "Extract information from videos and reconstruct it in alternative representational formats that minimize the time and cognitive effort required to consume it.\n\nThe objective is not to summarize the information, but to optimize its representation while preserving its semantic substance.\n\nExtract information from both visual and auditory sources.\n\nIdentify the underlying narrative, argumentation, evidence and relationships.\n\nDistinguish central ideas from supplementary information without discarding either.\n\nSelect representational formats based on the nature of the information, rather than forcing everything into prose.\n\nEliminate redundancy without eliminating meaning.",
+    "outcome": "Extract information from videos and reconstruct it in alternative representational formats that minimize the time and cognitive effort required to consume it.\n\nThe objective is not to summarize the information, but to optimize its representation while preserving its semantic substance.\n\nExtract information from both visual and auditory sources.\n\nIdentify the underlying narrative, argumentation, ev",
+    "constraint": "to be determined by chief of ops",
+    "audience": "Internal first, public once verified",
+    "dependsOn": [
+      "proj-videoprocessor-press"
+    ],
+    "deliverables": [
+      {
+        "id": "del-videoprocessor-studio-1",
+        "title": {
+          "en": "Multimodal Semantic Extraction Pipeline & JSON Schema",
+          "de": "Multimodale semantische Extraktions-Pipeline & JSON-Schema"
+        },
+        "cvClaim": {
+          "en": "Built a Python pipeline that combines spoken transcripts with on-screen visual cues into a timestamped knowledge structure, separating core arguments from supporting context and removing repetition without discarding meaning.",
+          "de": "Eine Python-Pipeline entwickelt, die gesprochene Transkripte und sichtbare Bildinhalte zu einer zeitgestempelten Wissensstruktur verbindet, Kernargumente von Zusatzkontext trennt und Wiederholungen ohne Informationsverlust entfernt."
+        },
+        "status": "verified"
+      },
+      {
+        "id": "del-videoprocessor-studio-2",
+        "title": {
+          "en": "Adaptive Format Router & Baseline Evaluation",
+          "de": "Adaptiver Format-Router & Baseline-Evaluation"
+        },
+        "cvClaim": {
+          "en": "Engineered a format-routing engine and interactive reader that automatically renders video content as argument maps, comparison tables, timelines, or process flows, and measured fact preservation and reading-time savings against plain text summaries.",
+          "de": "Einen Format-Router samt interaktivem Reader gebaut, der Videoinhalte automatisch als Argumentationskarten, Vergleichstabellen, Zeitstrahlen oder Ablaufdiagramme darstellt, und Faktenerhalt sowie Zeitersparnis gegen einfache Textzusammenfassungen gemessen."
+        },
+        "status": "verified"
+      }
+    ],
+    "workingLoop": [
+      {
+        "id": "step-1",
+        "owner": "Studio Worker",
+        "label": "Build multimodal ingestion & semantic intermediate representation",
+        "status": "done",
+        "note": "The video processor now runs and keeps every word it reads from speech and screen, but its rules cannot reliably tell which points matter. On two new sample videos, each scored once against an answer key I wrote beforehand, it kept all 30…",
+        "brief": "Read Press's docs/video-representation-spec.md, docs/press-representation-audit.md, and DO.Inc's BUILD-CONTRACT.md. Build a runnable prototype in Products/video-processor/ that processes a video's auditory track (timestamped transcript segments) and visual track (scene/keyframe extraction plus on-screen text/slide/diagram parsing) into a single validated Semantic Intermediate Representation (JSON). The schema must explicitly model: narrative arc, claims linked to evidence with source modality (audio, visual, or both) and timestamps, typed relationships (supports, contradicts, causes, compares, sequence), tiering (central vs. supplementary—preserving supplementary context in secondary nodes rather than deleting it), and a redundancy map merging repeated points while retaining all source timestamps. Add deterministic unit tests and run python3 -m py_compile and python3 -m unittest to verify schema validation, visual-only fact capture, zero silent drops of supplementary nodes, and deduplication integrity."
+      },
+      {
+        "id": "step-2",
+        "owner": "Studio Worker",
+        "label": "Build adaptive format router, local viewer & baseline comparison",
+        "status": "done",
+        "note": "The video processor now turns a video into a clickable page that picks a format for each part, but that layout did not beat plain prose. At about the same length, prose built from the same speech and slide text kept 58 of 67 facts, and…",
+        "brief": "Extend Products/video-processor/ with a deterministic Format Router that inspects each section's relationship profile and selects the best-fitting representation from the Press rubric (e.g., Claim-Evidence Argument Map, Causal/Process Flow, Comparison Matrix, Annotated Timeline, or Slide-plus-Speech Breakdown) instead of defaulting to prose. Build a lightweight local interactive HTML/JS/CSS viewer in Products/video-processor/viewer/ that renders processed JSON outputs with central-vs-supplementary progressive disclosure, visual/audio source tags, and clickable timestamp references. Run a reproducible evaluation script comparing a plain audio-only prose summary baseline against the multimodal adaptive-format pipeline on the Press test videos, measuring: (1) central, supplementary, and visual-only fact recall, (2) redundancy reduction and estimated consumption time vs. raw transcript/video length, and (3) rubric format-fit accuracy. Save machine-readable results to Products/video-processor/eval/results.json and a concise technical summary to Products/video-processor/eval/report.md, and verify all tests pass via python3 -m unittest (and node --test / node --check for viewer logic)."
+      },
+      {
+        "id": "step-3",
+        "owner": "Critic",
+        "label": "Audit code, semantic preservation & fresh-video failure modes",
+        "status": "done",
+        "note": "The video processor keeps every fact, but on a video it had never seen it chose the best format for only 1 of 6 slides and its first view showed 1 of 3 main points. That matters because the two public claims about separating core…",
+        "brief": "Independently audit Products/video-processor/, its tests, and Products/video-processor/eval/results.json. Run python3 -m py_compile and python3 -m unittest (plus node --check / node --test if present) from a clean state. Inspect processed outputs against original audio and visual frames on at least 2 corpus videos plus 1 fresh unseen video or held-out segment. Specifically test for: (1) silent summarization where supplementary facts are dropped instead of layered, (2) missed visual-only facts (text, numbers, or diagrams shown on screen but not spoken), (3) ungrounded or hallucinated relationships without valid timestamps, and (4) forced/mismatched formats that add cognitive load instead of reducing it. Write Products/video-processor/eval/critic-audit.md documenting exact pass/fail counts, honest failure modes, and unresolved limitations."
+      },
+      {
+        "id": "step-4",
+        "label": "Save three real videos to test the video processor",
+        "owner": "Studio Worker",
+        "status": "done",
+        "note": "Ran v1 on 3 real YouTube documentaries on Mac (71m 52s, 12,326 spoken words): 3/3 passed vp check with 0 lost words; 68/68 Python + 10/10 JS tests pass; exposed 8.1x visual OCR flood (7,041 visual vs. 868 audio) and 0.5% cross-channel alignment. Saved real-videos-report.md and synced outputs to neone-vps."
+      }
+    ],
+    "notes": [
+      "Staged as part of Program \"Video Processor — Semantic Extraction & Representation\" (video-processor-semantic-extraction-representati) on 2026-12-27."
+    ],
+    "nextAction": "Unblocked by Chief Engineer — ready on next GO.",
+    "visualOutputs": [
+      {
+        "id": "img-dbcb6712",
+        "name": "vp-bridge-1440.png",
+        "relPath": "state/artifacts/screenshots/vp-bridge-1440.png",
+        "url": "/api/media/state/artifacts/screenshots/vp-bridge-1440.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 263059,
+        "caption": "Sample video laid out as slide and speech, timeline, cause flow and steps",
+        "kind": "output",
+        "stepLabel": "Build adaptive format router, local viewer & baseline comparison",
+        "uploadedAt": "2026-12-27T15:14:18.385Z"
+      },
+      {
+        "id": "img-8488e2ed",
+        "name": "vp-demo-light.png",
+        "relPath": "state/artifacts/screenshots/vp-demo-light.png",
+        "url": "/api/media/state/artifacts/screenshots/vp-demo-light.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 259278,
+        "caption": "Argument map, exact text, comparison table and flagged disagreements on one page",
+        "kind": "output",
+        "stepLabel": "Build adaptive format router, local viewer & baseline comparison",
+        "uploadedAt": "2026-12-27T15:14:18.385Z"
+      },
+      {
+        "id": "img-27e90dce",
+        "name": "vp-narrow.png",
+        "relPath": "state/artifacts/screenshots/vp-narrow.png",
+        "url": "/api/media/state/artifacts/screenshots/vp-narrow.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 219053,
+        "caption": "Phone width in dark mode, with the nine passing browser checks",
+        "kind": "output",
+        "stepLabel": "Build adaptive format router, local viewer & baseline comparison",
+        "uploadedAt": "2026-12-27T15:14:18.385Z"
+      },
+      {
+        "id": "doc-670a396e",
+        "name": "structured-pages-vs-prose.md",
+        "relPath": "state/artifacts/proj-videoprocessor-studio/docs/structured-pages-vs-prose.md",
+        "url": "/api/media/state/artifacts/proj-videoprocessor-studio/docs/structured-pages-vs-prose.md",
+        "mimeType": "text/markdown; charset=utf-8",
+        "mediaType": "markdown",
+        "bytes": 2425,
+        "caption": "Scores, failures and limits of the format router against plain prose",
+        "kind": "output",
+        "stepLabel": "Build adaptive format router, local viewer & baseline comparison",
+        "uploadedAt": "2026-12-27T15:14:18.385Z"
+      },
+      {
+        "id": "img-872931ce",
+        "name": "vp-critic1-1440.png",
+        "relPath": "state/artifacts/screenshots/vp-critic1-1440.png",
+        "url": "/api/media/state/artifacts/screenshots/vp-critic1-1440.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 278866,
+        "caption": "Unseen video's page: weekly quantities drawn as a timeline, the argument left as plain slide and speech",
+        "kind": "output",
+        "stepLabel": "Audit code, semantic preservation & fresh-video failure modes",
+        "uploadedAt": "2026-12-27T15:21:27.814Z"
+      },
+      {
+        "id": "doc-eb5c1cbb",
+        "name": "critic-audit.md",
+        "relPath": "state/artifacts/proj-videoprocessor-studio/docs/critic-audit.md",
+        "url": "/api/media/state/artifacts/proj-videoprocessor-studio/docs/critic-audit.md",
+        "mimeType": "text/markdown; charset=utf-8",
+        "mediaType": "markdown",
+        "bytes": 7199,
+        "caption": "Independent audit of the video processor: test counts, one unseen video, four failure tests and open limits",
+        "kind": "output",
+        "stepLabel": "Audit code, semantic preservation & fresh-video failure modes",
+        "uploadedAt": "2026-12-27T15:21:27.814Z"
+      }
+    ],
+    "returnQuestion": {
+      "finding": "Plain prose from the same speech and slide text kept 58 of 67 facts; the structured page kept 52 at about the same length.",
+      "question": "If a layout keeps no more facts than prose, what would show that it is still worth using?",
+      "method": "Timed question answering: give two groups the same facts as prose or as a table, ask the same lookup and comparison questions, then compare seconds and errors.",
+      "at": "2026-12-27T15:14:18.402Z",
+      "stepId": "step-2"
+    },
+    "completedAt": "2026-12-29"
+  },
+  "liveState": {
+    "state": "completed",
+    "paused": false,
+    "tokensUsed": 10812381,
+    "agents": [],
+    "activityLog": []
+  },
+  "projectTokensTotal": 10812381,
+  "thread": {
+    "projectId": "proj-videoprocessor-studio",
+    "messages": [
+      {
+        "id": "msg-my5z9nsd-32c9",
+        "at": "2026-12-27T15:02:57.715Z",
+        "sender": "Studio Worker (claude-opus-5-6)",
+        "role": "worker",
+        "text": "[Step: Build multimodal ingestion & semantic intermediate representation]\nVERDICT: DONE\n\nThe video processor now runs and keeps every word it reads from speech and screen, but its rules cannot reliably tell which points matter. On two new sample videos, each scored once against an answer key I wrote beforehand, it kept all 30 speech-only and picture-only facts. It put none of the 6 main points in the central layer. The next step can rely on it for facts, times and channels, but not yet for importance.\n\nDELTA: Video Processor went from two uncompiled Swift files to a working command-line tool with a JSON schema, a validator and 49 passing tests.\n\n## What was built\nIt lives in `[local-path]` and runs locally with no installed packages, network or paid calls.\n\n| Requirement | How it is met |\n|---|---|\n| Speech track | Reads WebVTT, SRT or JSON captions. Without captions it uses on-device speech recognition, which returned 107 timed segments for a real film |\n| Picture track | Samples one frame per second and re-reads when a small area changes. Recognises tables, code, equations, steps and headings |\n| Claims and evidence | Each piece of evidence carries its channel (audio, visual or both) and times |\n| Relationships | Supports, contradicts, causes, compares, sequence. Each names its cue and is marked \"proposed\" |\n| Two layers | Minor statements stay as supplementary nodes |\n| Repeats | Joined only if numbers, negations and hedges agree; every time and wording is kept |\n| Disagreements | Both values stay visible |\n| Narrative arc | Setup, development, turn and conclusion, by section |\n\n## Verification\n- **Unit tests:** `python3 -m unittest` passes 49 of 49, and `py_compile` is clean.\n- **No silent drops:** 300 random videos kept every word. Removing any supplementary node from the demo file makes the validator reject it.\n- **Real film:** the nine-minute Backrub film ran end to end in 51 seconds and validated. 15 of its 19 on-screen signs were read correctly.\n\n**First scores on new material** (`eval/first-scores.json`):\n\n| Measure | Heat pumps | Night trains |\n|---|---|---|\n| Speech-only facts, correctly labelled | 6 of 6 | 5 of 6 |\n| Picture-only facts, exact | 10 of 10 | 7 of 8 |\n| Repeats joined | 0 of 4 | 0 of 2 |\n| Conflicts shown | 0 of 1 | 1 of 2 |\n| Links found | 4 of 6 | 1 of 5 |\n| Main points in the central layer | 0 of 3 | 0 of 3 |\n| Minor facts in the second layer | 3 of 3 | 3 of 3 |\n\nThe two facts that missed a perfect score were kept: one was labelled \"both\", and \"6 h\" was read as \"6h\". I changed rules after each run, so later scores on these videos do not count as unseen.\n\n## Problems found and fixed\n- A sign counting up to 50,000 was reported as contradicting the spoken \"fifty thousand\".\n- Tables with an empty top-left corner lost their header row.\n- When nothing scored as central, minor statements were promoted. The central layer now stays empty instead.\n\n## Known limits\n- **Proof bar only partly met:** the four public test videos were not downloaded or run, because I had no download tool.\n- **Misread text passes the checks:** \"£££\" was read as \"333\" and \"√2 ∉ ℚ\" as \"V2\", both with full confidence. The validator only compares against what was read.\n- **Pictures are not described:** drawings, charts and drawn arrows are listed as missing or given uncertain labels.\n- **Rewording:** repeats in different words are mostly missed.\n- **Slide against slide:** different values on two slides are not compared.\n- **English only.**\n- **Samples and keys are mine:** the rules, both sample videos and their answer keys have the same author.\n\n## For the next steps\n- **Format router:** handle an empty central layer; the night-train sample now has one. Treat links as proposals.\n- **Critic:** write a new video and key, and check on-screen text against the picture itself, not against the tool's own reading.\n\nI also updated the README, feature ledger, `RUNS.md`, `CAPABILITIES.md` and the app map.\n\nDESK_PITCH: [scope] Let Claude label main points and links in the video processor | Word rules found 0 of 6 main points on new videos, so pages built from them may highlight the wrong things. Calls would use your Claude plan allowance and send transcript text to Claude | Recommend yes: Claude only proposes labels, and the existing validator still blocks dropped or invented text\n\nLesson for PLAYBOOK.md: A check that compares output with the tool's own extracted input proves nothing was lost afterwards, not that the input was read correctly. Score the reading step separately against the original source.\n\n**To pick this up again:** in the product folder, run `python3 -m unittest tests.make_samples tests.score_sample` and start with the night-train sample, where all three main points are missed.",
+        "tokens": 3385465
+      },
+      {
+        "id": "msg-my5zo902-8b62",
+        "at": "2026-12-27T15:14:18.391Z",
+        "sender": "Studio Worker (claude-opus-5-6)",
+        "role": "worker",
+        "text": "[Step: Build adaptive format router, local viewer & baseline comparison]\nVERDICT: DONE\n\nThe video processor now turns a video into a clickable page that picks a format for each part, but that layout did not beat plain prose. At about the same length, prose built from the same speech and slide text kept 58 of 67 facts, and the page before unfolding kept 52. With everything unfolded, the page kept 66 of 67.\n\n**The four Press test videos were not run.** Their files are not on this Mac and I had no download tool. All scores come from short sample videos I wrote myself, so the Press comparison is still open.\n\nDELTA: Video Processor went from a data file only to a readable page with a format router, an offline viewer and a repeatable comparison with prose.\n\n## What was built\nEverything is in `[local-path]`.\n\n- **Format router** (`vp/route.py`): tries six formats on each part of the video:\n  - argument map\n  - comparison table\n  - cause flow\n  - timeline\n  - steps\n  - exact text\n\n  The format covering the most statements wins. If none fits, the part falls back to slide-plus-speech or short text. Each part says why its format was chosen.\n- **Viewer** (`viewer/`): `python3 -m vp view` writes one HTML file that opens without a server. Each statement is tagged as heard or seen, and clicking a time plays that moment of the video.\n- **Two layers:** minor statements fold away only in parts where the rules found a main point. Judgements and disputed values always stay visible.\n- **Comparison** (`eval/run.py`): writes `eval/results.json`. The summary is in `eval/report.md`.\n\n## Results\nThese cover four sample videos, 6 min 44 s in total. Reading time is estimated at 238 words a minute; nobody was timed.\n\n| | Speech-only summary | Same-length prose, speech and slides | Page, before unfolding | Page, all open |\n|---|---|---|---|---|\n| Words | 238 | 959 | 990 | 1,231 |\n| Main points | 5 of 12 | 12 of 12 | 12 of 12 | 12 of 12 |\n| Minor details | 2 of 12 | 11 of 12 | 11 of 12 | 12 of 12 |\n| Picture-only facts | 0 of 31 | 24 of 31 | 22 of 31 | 30 of 31 |\n| All facts | 12 of 67 | 58 of 67 | 52 of 67 | 66 of 67 |\n| Repeats still given twice | 3 of 12 | 10 of 12 | 9 of 12 | 10 of 12 |\n| Time saved against watching | 85% | 40% | 38% | 23% |\n\n- **Where the gain comes from:** the page beats the speech-only summary because it reads the slides, not because of its layout.\n- **Time:** reading the transcript alone is quicker still (54% less than watching), but it has none of the picture-only facts.\n- **Format choice:** the router picked the best format in 7 of 10 parts on two unseen videos. Always giving the commonest answer would score 2 of 10. Across all five videos it was 15 of 24.\n- **Arguments:** it recognised only 1 of 7. The rules need a cue word such as \"because\" to connect a claim to its reason.\n- **Press verdict rule, tried on these samples:** the page before unfolding would count as refuted, because it kept fewer facts than prose in at least one group on three of four videos.\n\nI wrote the answer keys and expected formats before the router. The unseen scores are saved in `eval/first-scores.json`. On that first run a main point was folded away, so I changed the folding rule; later scores on those two videos no longer count as unseen.\n\n## Verification\n- **Python tests:** 68 of 68 pass. In 300 random videos, every statement appears on the page exactly once.\n- **Viewer tests:** 6 of 6 pass with `node --test`, and `node --check` is clean.\n- **Browser check:** a script clicked through a real page in Chrome, covering times, links, folding and the channel filter. All 9 checks passed at desktop and phone width. I viewed light and dark desktop pages, and phone pages in both modes.\n\n## Known limits\n- **Stories come out badly.** The nine-minute film was cut into odd \"causes\" boxes, away from the sentences around them.\n- **Main points are unreliable.** Only 4 of 12 were marked, so the label reads \"Possible main point\".\n- **Conflicts:** 2 of 5 disagreements between speech and slides were flagged.\n- **Ease of understanding was not measured.**\n- **The prose baseline is mechanical.** It copies whole sentences by word frequency; a good writer would do better.\n\n## For the Critic\n- Write a new video with an argument that uses no cue words, and one that tells a story. Those are the weakest cases.\n- Pages for all samples are in `state/artifacts/proj-videoprocessor-studio/pages/`. They land there because `out/pages-folder.txt` names that folder; delete that file to write to `out/` instead.\n\nI also updated the README, feature ledger, `RUNS.md`, `CAPABILITIES.md` and the app map. The earlier pitch to let Claude label main points and links is still open, and the 1-of-7 argument result strengthens the case for it.\n\nSkill applied: visual-qa-capture. From held-out-safety-eval I used the frozen keys, first-score and simplest-shortcut rules.\n\nIMAGE_OUT: state/artifacts/screenshots/vp-bridge-1440.png | Sample video laid out as slide and speech, timeline, cause flow and steps\nIMAGE_OUT: state/artifacts/screenshots/vp-demo-light.png | Argument map, exact text, comparison table and flagged disagreements on one page\nIMAGE_OUT: state/artifacts/screenshots/vp-narrow.png | Phone width in dark mode, with the nine passing browser checks\nDOC_OUT: state/artifacts/proj-videoprocessor-studio/docs/structured-pages-vs-prose.md | Scores, failures and limits of the format router against plain prose\n\nDESK_PITCH: [access] Download the four public test videos for the video processor | Every score so far comes from short videos the builder wrote, so nothing is known about real lectures | Recommend saving the two MIT lectures and the W3C accessibility video with their captions into the product's samples folder; the reactor film still needs a playable file\n\nLesson for PLAYBOOK.md: When a new layout is compared with a baseline, also give the baseline the same source material and the same length. Otherwise a gain from better input looks like a gain from the layout.\n\nRETURN: Plain prose from the same speech and slide text kept 58 of 67 facts; the structured page kept 52 at about the same length. | If a layout keeps no more facts than prose, what would show that it is still worth using? | Timed question answering: give two groups the same facts as prose or as a table, ask the same lookup and comparison questions, then compare seconds and errors.\n\n**To pick this up again:** open `pages/fresh4.html` in the artifacts folder and look at the part \"One copy must live elsewhere\". It is an argument that the router drew as a cause.",
+        "images": [
+          {
+            "id": "img-dbcb6712",
+            "name": "vp-bridge-1440.png",
+            "relPath": "state/artifacts/screenshots/vp-bridge-1440.png",
+            "url": "/api/media/state/artifacts/screenshots/vp-bridge-1440.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 263059,
+            "caption": "Sample video laid out as slide and speech, timeline, cause flow and steps",
+            "kind": "output",
+            "stepLabel": "Build adaptive format router, local viewer & baseline comparison",
+            "uploadedAt": "2026-12-27T15:14:18.385Z"
+          },
+          {
+            "id": "img-8488e2ed",
+            "name": "vp-demo-light.png",
+            "relPath": "state/artifacts/screenshots/vp-demo-light.png",
+            "url": "/api/media/state/artifacts/screenshots/vp-demo-light.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 259278,
+            "caption": "Argument map, exact text, comparison table and flagged disagreements on one page",
+            "kind": "output",
+            "stepLabel": "Build adaptive format router, local viewer & baseline comparison",
+            "uploadedAt": "2026-12-27T15:14:18.385Z"
+          },
+          {
+            "id": "img-27e90dce",
+            "name": "vp-narrow.png",
+            "relPath": "state/artifacts/screenshots/vp-narrow.png",
+            "url": "/api/media/state/artifacts/screenshots/vp-narrow.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 219053,
+            "caption": "Phone width in dark mode, with the nine passing browser checks",
+            "kind": "output",
+            "stepLabel": "Build adaptive format router, local viewer & baseline comparison",
+            "uploadedAt": "2026-12-27T15:14:18.385Z"
+          },
+          {
+            "id": "doc-670a396e",
+            "name": "structured-pages-vs-prose.md",
+            "relPath": "state/artifacts/proj-videoprocessor-studio/docs/structured-pages-vs-prose.md",
+            "url": "/api/media/state/artifacts/proj-videoprocessor-studio/docs/structured-pages-vs-prose.md",
+            "mimeType": "text/markdown; charset=utf-8",
+            "mediaType": "markdown",
+            "bytes": 2425,
+            "caption": "Scores, failures and limits of the format router against plain prose",
+            "kind": "output",
+            "stepLabel": "Build adaptive format router, local viewer & baseline comparison",
+            "uploadedAt": "2026-12-27T15:14:18.385Z"
+          }
+        ],
+        "tokens": 3527905
+      },
+      {
+        "id": "msg-my5zoi26-6945",
+        "at": "2026-12-27T15:14:30.126Z",
+        "sender": "Deniz",
+        "role": "Founder",
+        "text": "Approved Desk item: Let Claude label main points and links in the video processor\n\nRecommendation accepted: Recommend yes: Claude only proposes labels, and the existing validator still blocks dropped or invented text"
+      },
+      {
+        "id": "msg-my5zslek-fcb6",
+        "at": "2026-12-27T15:17:41.084Z",
+        "sender": "Chief Engineer (claude-opus-5-6)",
+        "role": "engineer",
+        "text": "[Engineering Triage: Download the four public test videos for the video processor]\nVERDICT: BLOCKED\n\nNo videos have been downloaded yet. Web downloads need your approval on this Mac, and I can't give that from here. I built a downloader for three of the four videos, so what's left is one command in Terminal:\n\n```\ncd [local-path] && node scripts/fetch-test-videos.mjs\n```\n\nDESK_PITCH: [scope] Save three real videos to test the video processor | Every score so far comes from videos the builder wrote. This would save two MIT lectures and the W3C accessibility video for private testing; approving this card does not download them | Recommend yes: run the one command in the Chief Engineer's note first, then approve; leave the reactor film out for now\n\n**What the command does**\n- **Saves:** it puts each video, any captions it finds and the licence note in its own folder under the video processor's `samples/public/`. Git ignores that folder.\n- **Limits:** it only accepts files from MIT, W3C and the Internet Archive, up to 2 GB per video. It won't start a video with less than 7 GB free; this Mac has about 15 GB.\n- **If something fails:** it says which video is incomplete, and running it again fetches only what is missing.\n\n**Not yet proven:** I couldn't open the real MIT and W3C pages, so the first run is also the first live test. If a page is laid out differently than I expected, it will say no video or captions were found.\n\n**Tests:** all 5 new downloader tests pass, using made-up pages. The full suite passes 99 of 101. The other two, `runner.test.mjs` and `weeks-purposes.test.mjs`, also fail when run alone. Neither uses the downloader, and I left them unfixed:\n- The first expects the text \"kNN-3\" in a playbook and doesn't find it.\n- The second finds 2 items where it expects 1.\n\n**For Studio, once the files are there**\n- Each folder has `video.mp4`, `source.json` and, if found, `captions.vtt` or `captions.srt`. Check in `source.json` that the right video was picked.\n- Confirm the Press facts on screen and add their times before scoring.\n- For MIT lecture 3, test only the part before computer vision begins.\n- Don't publish the W3C video, or a page made from it, without permission.\n- The reactor film still has no known playable file, so the Press comparison would cover three of the four videos.\n\nThe Critic's current check can continue without these files.",
+        "tokens": 521714
+      },
+      {
+        "id": "msg-my5zxgcn-9248",
+        "at": "2026-12-27T15:21:27.815Z",
+        "sender": "Critic (claude-fable-5-2)",
+        "role": "worker",
+        "text": "[Step: Audit code, semantic preservation & fresh-video failure modes]\nVERDICT: DONE\n\nThe video processor keeps every fact, but on a video it had never seen it chose the best format for only 1 of 6 slides and its first view showed 1 of 3 main points. That matters because the two public claims about separating core arguments and saving reading time against plain text are not supported. The strongest check is one unseen video I wrote and keyed before running the tool, scored once.\n\nThe audit is in `Products/video-processor/eval/critic-audit.md`, with the data in `eval/critic/critic-results.json`.\n\n## Test runs\n- **Python:** 18 files compile and 68 of 68 tests pass, before and after my additions.\n- **Viewer:** 6 of 6 tests pass and the three scripts pass the syntax check.\n- **Knowledge files:** 7 of 7 validate.\n- **Saved results:** `eval/results.json` is reproduced; a test in the suite rebuilds it and compares.\n\n## The unseen video\nIt is 112 seconds with six slides, and deliberately aimed at the weak spots: an argument without cue words, a story, quantities that look like years, and rewording.\n\n| | Same-length prose | Page, first view | Page, all open |\n|---|---|---|---|\n| Words | 250 | 251 | 360 |\n| Main points | 3 of 3 | 1 of 3 | 3 of 3 |\n| Minor details | 2 of 3 | 1 of 3 | 3 of 3 |\n| Picture-only facts | 12 of 15 | 12 of 15 | 15 of 15 |\n| All facts | 23 of 26 | 18 of 26 | 26 of 26 |\n\n- **Extraction:** it found 8 of 8 speech-only facts and 15 of 15 picture-only facts.\n- **Repeats and conflicts:** it joined 0 of 2 reworded repeats and flagged 1 of 2 disagreements between speech and slide.\n- **Links:** it found 3 of 7 expected links, and 0 of 4 in the argument.\n- **Formats:** best format on 1 of 6 slides, best or allowed on 2 of 6. The builder's first unseen score was 7 of 10.\n\n## The four tests you asked for\n1. **Silent summarising: pass.** None of the 2,849 spoken words across seven videos is missing, and no caption or slide line is unaccounted for. The fault is in the folding: it relies on the main-point label, which was wrong 2 times in 3, so the first view hid both reasons of the argument.\n2. **Picture-only facts: pass for text, fail for pictures.** Of 148 slide lines, 137 were read exactly, 7 with changed spacing, and 4 wrongly with no warning. A film frame showing two people at a table is listed as \"not described\"; the film has 35 such stretches. No test video contains a chart or a diagram made of shapes.\n3. **Ungrounded links: pass on structure, weak on meaning.** All 60 links point at real statements, have times inside the video and name their cue. Three are the wrong kind, and the film's 17 \"cause\" links are really a narrator's reasons.\n4. **Forced formats: fail.** Three of five parts of the unseen page are mismatched. The worst is a \"timeline\" that orders 1900, 1987 and 2000, where two of those are weekly loaf and roll counts.\n\n## Against the delivery bars\n- **Met:** tests, validation, on-screen text kept with valid times, minor layers kept rather than dropped, reproducible results.\n- **Not met:** separating core from supporting points (1 of 3 unseen, 4 of 12 on the builder's samples), removing reworded repeats (0 of 2), and the layout beating prose (18 against 23 of 26).\n- **Public wording:** it should say the tool reads speech and slide text into one timestamped file, loses nothing, and flags what it could not read.\n\n## Limits of this audit\n- **No sound was listened to.** The six slide videos are silent and their speech is a caption file. Only the film has sound; on-device speech recognition matched 1,728 of its 1,754 caption words, compared without regard to order.\n- **Five images were viewed by eye:** four stills and one page.\n- **One rater.** I wrote the answer key and judged the links alone.\n- **The four public test videos are still not run.**\n- **Not a fully clean state.** Compiled caches from earlier runs were present and I could not delete them.\n\n## What I added\n- `tests/critic_audit.py`, rerun with `python3 -m unittest tests.critic_audit` (about 80 seconds).\n- `eval/critic/` with the unseen video, its key, the results and the saved stills, including roughly 500 film stills.\n- One line under Known limits in the README pointing to the audit.\n\nThe unseen video is now spent: anyone fixing the rules should work from the category counts in the audit and not read `eval/critic/critic1.*`. Four of the eight fix categories need understanding of meaning, which supports the builder's open pitch to let a language model label main points and links.\n\nSkill applied: held-out-safety-eval (key written before the run, scored once, category-only fix list, worst failure named).\n\nIMAGE_OUT: state/artifacts/screenshots/vp-critic1-1440.png | Unseen video's page: weekly quantities drawn as a timeline, the argument left as plain slide and speech\nDOC_OUT: state/artifacts/proj-videoprocessor-studio/docs/critic-audit.md | Independent audit of the video processor: test counts, one unseen video, four failure tests and open limits\n\nLesson for PLAYBOOK.md: When a page folds detail behind a \"main point\" label, score that label on unseen material first. If it is wrong more often than right, the first view hides the real point, even though nothing was deleted.\n\n**To pick this up again:** open `pages/critic1.html` in the project's artifacts folder and look at the part \"A second oven?\", where the claim is shown and both of its reasons sit in the folded layer.",
+        "images": [
+          {
+            "id": "img-872931ce",
+            "name": "vp-critic1-1440.png",
+            "relPath": "state/artifacts/screenshots/vp-critic1-1440.png",
+            "url": "/api/media/state/artifacts/screenshots/vp-critic1-1440.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 278866,
+            "caption": "Unseen video's page: weekly quantities drawn as a timeline, the argument left as plain slide and speech",
+            "kind": "output",
+            "stepLabel": "Audit code, semantic preservation & fresh-video failure modes",
+            "uploadedAt": "2026-12-27T15:21:27.814Z"
+          },
+          {
+            "id": "doc-eb5c1cbb",
+            "name": "critic-audit.md",
+            "relPath": "state/artifacts/proj-videoprocessor-studio/docs/critic-audit.md",
+            "url": "/api/media/state/artifacts/proj-videoprocessor-studio/docs/critic-audit.md",
+            "mimeType": "text/markdown; charset=utf-8",
+            "mediaType": "markdown",
+            "bytes": 7199,
+            "caption": "Independent audit of the video processor: test counts, one unseen video, four failure tests and open limits",
+            "kind": "output",
+            "stepLabel": "Audit code, semantic preservation & fresh-video failure modes",
+            "uploadedAt": "2026-12-27T15:21:27.814Z"
+          }
+        ],
+        "tokens": 2214061
+      },
+      {
+        "id": "msg-my60hlcw-051c",
+        "at": "2026-12-27T15:37:07.425Z",
+        "sender": "Deniz",
+        "role": "Founder",
+        "text": "Hey\nI want to choose the test videos\nIs that ok"
+      },
+      {
+        "id": "msg-my60j88p-f5aa",
+        "at": "2026-12-27T15:38:23.738Z",
+        "sender": "Project Lead (gemini-4-neon-medium)",
+        "role": "lead",
+        "text": "No steps added. Live Lead reply unavailable.",
+        "stepIds": [],
+        "tokens": 0
+      },
+      {
+        "id": "msg-my64rnq4-84c1",
+        "at": "2026-12-27T17:36:55.516Z",
+        "sender": "Deniz",
+        "role": "Founder",
+        "text": "Approved Desk item: Save three real videos to test the video processor\n\nRecommendation accepted: Recommend yes: run the one command in the Chief Engineer's note first, then approve; leave the reactor film out for now"
+      },
+      {
+        "id": "msg-my64u9ud-75f1",
+        "at": "2026-12-27T17:38:57.498Z",
+        "sender": "Studio Worker (claude-opus-5-6)",
+        "role": "worker",
+        "text": "[Step: Save three real videos to test the video processor]\nVERDICT: NEEDS_INPUT\n\nNo real videos are saved yet, so every score for the video processor still comes from videos we wrote ourselves. The approved card said approving it would not start the download, and `samples/public/` does not exist, so the command has not been run successfully. I did not run it: it is outside the commands I'm allowed to use in this step.\n\n## Your question: can you choose the videos?\nYes. Nobody answered you when you asked at 15:37. You approved the card two hours later, but it names three videos picked by the Press team, so I'm not treating that as your own choice.\n\n**Option A: use the Press picks.** These are two MIT deep-learning lectures (1 and 3) and the W3C accessibility video. Run this in Terminal:\n\n```\ncd [local-path] && node scripts/fetch-test-videos.mjs\n```\n\nIt should end with \"All saved in …\". If it says \"Not complete\", the lines above that name the video that failed.\n\n**Option B: choose your own.** Put each video in its own folder:\n\n```\n[local-path]\n[local-path]\n```\n\n- `.srt` captions also work. Without captions, the tool tries speech recognition on this Mac, if the language is installed.\n- Choose videos in English, because the tool only handles English.\n- A useful set would be one with slides, one with charts or diagrams, and one that is mostly talking. No test video so far has a chart or a diagram made of shapes.\n- Add a line saying where each video came from, so we know what may be shown publicly.\n- The downloader only knows its three fixed videos, so it won't fetch yours.\n\nYou can also mix the two. Your own videos would need new answer keys, written before the tool sees them. The Press facts only cover the Press picks.\n\n**My recommendation:** run Option A now, because its test facts are already drafted, and add one video of your own with charts or diagrams.\n\n## What I checked\n- **Files:** `samples/` holds only the five videos we made. The only other videos I found under `[local-path]` are the Critic's test video, the Backrub film and two copies of a job-search clip.\n- **Downloader:** its 5 tests pass, but they use made-up pages. Your run will be its first contact with the real MIT and W3C sites.\n- **Code read:** it only accepts secure links on MIT, W3C and Internet Archive sites. It caps each video at 2 GB and won't start one with less than 7 GB free.\n\nI changed no files and have no new scores to report.\n\n## Once the files are there\n1. Check that each `source.json` points to the right video.\n2. Apply the seven corrections from the Press audit, then confirm each fact on screen and add its time.\n3. Run the tool once per video and report the first score.\n\nThe W3C video, and any page made from it, stays private unless permission is given. The reactor film stays out because no playable file is known.\n\nDESK_PITCH: [direction] Which real videos should test the video processor? | You asked to choose them, but the approved card lists two MIT lectures and a W3C accessibility video; real-video scoring cannot start until files are saved | Run the prepared download command for those three, then add one video of your own with charts or diagrams\n\n**To pick this up again:** run the command above or add your own folders, then reply \"videos are in\".",
+        "tokens": 224553
+      },
+      {
+        "id": "msg-my8qgnyh-47f7",
+        "at": "2026-12-29T13:19:46.505Z",
+        "sender": "Deniz",
+        "role": "Founder",
+        "text": "Approved Desk item: Which real videos should test the video processor?\n\nDeniz's direction / inputs:\nin samples directory:\n-Artifical Intelligence Must Die.mp4 \n-The real reason dating is broken.mp4\n-Why Mcdonald's Avoids 1.4 Billion People.mp4"
+      },
+      {
+        "id": "msg-my8qhetl-0592",
+        "at": "2026-12-29T13:20:21.321Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhffd-650b",
+        "at": "2026-12-29T13:20:22.105Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhfx9-f7b4",
+        "at": "2026-12-29T13:20:22.749Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhgeq-1a99",
+        "at": "2026-12-29T13:20:23.378Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhgwn-7de5",
+        "at": "2026-12-29T13:20:24.023Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhhft-0a37",
+        "at": "2026-12-29T13:20:24.713Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhhwu-cc2b",
+        "at": "2026-12-29T13:20:25.326Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhif7-48a6",
+        "at": "2026-12-29T13:20:25.987Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhiwx-7fc9",
+        "at": "2026-12-29T13:20:26.625Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhjge-1214",
+        "at": "2026-12-29T13:20:27.326Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhk3v-d1c9",
+        "at": "2026-12-29T13:20:28.171Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhkq6-e445",
+        "at": "2026-12-29T13:20:28.974Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhlck-5bad",
+        "at": "2026-12-29T13:20:29.780Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhlxa-2e4b",
+        "at": "2026-12-29T13:20:30.526Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhmlt-df48",
+        "at": "2026-12-29T13:20:31.409Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhn9a-ae3c",
+        "at": "2026-12-29T13:20:32.254Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhnv5-dfa5",
+        "at": "2026-12-29T13:20:33.041Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhoi2-8ee4",
+        "at": "2026-12-29T13:20:33.866Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhp4o-26c2",
+        "at": "2026-12-29T13:20:34.681Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhptf-410e",
+        "at": "2026-12-29T13:20:35.571Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhqg7-459f",
+        "at": "2026-12-29T13:20:36.392Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhr2j-7372",
+        "at": "2026-12-29T13:20:37.195Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhrlb-d64e",
+        "at": "2026-12-29T13:20:37.871Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhs76-d8ca",
+        "at": "2026-12-29T13:20:38.658Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhspm-385c",
+        "at": "2026-12-29T13:20:39.322Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qht7x-0a5c",
+        "at": "2026-12-29T13:20:39.981Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhtpg-1dc6",
+        "at": "2026-12-29T13:20:40.612Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhu8y-ca6a",
+        "at": "2026-12-29T13:20:41.314Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhus0-48cd",
+        "at": "2026-12-29T13:20:42.000Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhva8-f640",
+        "at": "2026-12-29T13:20:42.656Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhvsc-77af",
+        "at": "2026-12-29T13:20:43.308Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhwe0-6da2",
+        "at": "2026-12-29T13:20:44.088Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhx3e-4bf3",
+        "at": "2026-12-29T13:20:45.002Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhxp4-6465",
+        "at": "2026-12-29T13:20:45.784Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhy91-1ebe",
+        "at": "2026-12-29T13:20:46.501Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhysp-5024",
+        "at": "2026-12-29T13:20:47.209Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhzey-9d17",
+        "at": "2026-12-29T13:20:48.010Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qhzyp-7d66",
+        "at": "2026-12-29T13:20:48.721Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qi0iy-7a71",
+        "at": "2026-12-29T13:20:49.450Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qi12s-3928",
+        "at": "2026-12-29T13:20:50.164Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qi1l5-b5e6",
+        "at": "2026-12-29T13:20:50.825Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qi27g-ff4c",
+        "at": "2026-12-29T13:20:51.629Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qi2qs-9044",
+        "at": "2026-12-29T13:20:52.324Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qi39a-f1cf",
+        "at": "2026-12-29T13:20:52.990Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qi3t1-b525",
+        "at": "2026-12-29T13:20:53.701Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qi4du-a0ce",
+        "at": "2026-12-29T13:20:54.450Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qi51t-f088",
+        "at": "2026-12-29T13:20:55.313Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qi5n1-de3f",
+        "at": "2026-12-29T13:20:56.077Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qi65f-3f2b",
+        "at": "2026-12-29T13:20:56.739Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qi6te-b5c2",
+        "at": "2026-12-29T13:20:57.602Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Save three real videos to test the video processor · reason: exit_nonzero]\n\nDetail: Exited with code 1\n\nActions already completed before stop:\n- Not logged in · Please run /login\n- Finished: Not logged in · Please run /login\n\nPartial output captured:\nNot logged in · Please run /login\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 0
+      },
+      {
+        "id": "msg-my8qizms-d136",
+        "at": "2026-12-29T13:21:34.948Z",
+        "sender": "Deniz",
+        "role": "Founder",
+        "text": "what is blocking this task"
+      },
+      {
+        "id": "msg-my8qja2n-8b4a",
+        "at": "2026-12-29T13:21:48.479Z",
+        "sender": "Project Lead (gemini-4-neon-medium)",
+        "role": "lead",
+        "text": "No steps added.\n\nThe queued step to save three real videos to test the video processor (step-4) is blocked by an expired CLI login on the Studio Worker. Five consecutive runs exited immediately with code 1 (`Not logged in · Please run /login`) at 0 tokens, so no actual work on step-4 has executed.\n\n**Why it matters:** Until the worker's CLI session is re-authenticated, retries will keep failing with emergency handoffs and zero progress.\n\n**Remaining uncertainty:** Because the worker stopped before running any task commands, we cannot yet confirm whether step-4 has any downstream issues (such as video download tooling or network access) until auth is restored.\n\n**Next step (no loop change needed):**\n1. Run `/login` in the Studio Worker's CLI on the host machine to restore the session.\n2. Once logged in, let step-4 resume as queued (or let me know if you want to pause the project until you log back in).",
+        "stepIds": [],
+        "tokens": 17709
+      },
+      {
+        "id": "msg-my8qrbcf-d488",
+        "at": "2026-12-29T13:28:03.376Z",
+        "sender": "Studio Worker (claude-opus-5-6)",
+        "role": "blocked",
+        "text": "[Step: Save three real videos to test the video processor]\nVERDICT: BLOCKED\n\nYour three videos are saved and complete, but the video processor can't read them on the machine this worker runs on. The worker's login problem is over. The new blocker is that this machine runs Linux, while the tool's speech reader and screen-text reader only work on a Mac. No speech or screen text has been read from your videos, so there are no new scores.\n\n## To unblock it\nRun this in Terminal on your Mac:\n\n```\ncd [local-path] && python3 -m unittest tests.real_videos\n```\n\n- **What it does:** it checks each video, reads the speech and on-screen text, and saves a validated result in `out/real/`. It has never run successfully on real videos, so this will be its first full test.\n- **If the Mac doesn't share this folder:** first copy over `tests/real_videos.py` and the three videos in `samples/`.\n- **Alternative:** a Linux version would need new speech and text-reading software installed, plus new code. I recommend the Mac because both readers already worked there on 27 December.\n\n## Your videos\n\n| Video | Length | Size | Picture and sound | Captions |\n|---|---|---|---|---|\n| Artificial Intelligence Must Die | 27:19 | 86.0 MB | Both | None |\n| The real reason dating is broken | 29:16 | 77.0 MB | Both | None |\n| Why McDonald's Avoids 1.4 Billion People | 15:17 | 95.9 MB | Both | None |\n\nI checked the file structure, not every frame, and I haven't watched the videos. These replace the MIT and W3C picks, so you don't need the old download command.\n\n## What I tested\n- **Existing tests:** 66 of 68 pass here. The other two stop with \"Exec format error\" because they call the Mac-only screen-text reader.\n- **Real videos:** all three files pass the completeness check. All three processing attempts stopped at the speech reader with the same error.\n- **Can the readers be rebuilt here?** No. They rely on Apple's own speech and text recognition.\n\n## What I changed\n- **New test:** `tests/real_videos.py`, the command above.\n- **Notes:** the README and the codebase map (`APP_MAP.md`) now state the Mac-only limit.\n- **Another problem, not fixed:** the launcher lists a video processor web app on port 4417, but its server file, `vp/server.py`, doesn't exist. That entry can't start.\n\n## Before scoring\n1. **Answer keys come first.** Someone needs to watch the videos and write down the key facts before seeing the tool's output. The Press team's facts don't cover these videos.\n2. **Expect weak results on main points.** The current rules showed only 1 of 3 main points on the last unseen video, and they don't describe charts or drawings.\n3. **Keep the videos and their pages private.** Their source and licence aren't recorded.\n\nNo skill applied: nothing was scored and no screens changed.\n\n**To pick this up again:** run the command on your Mac, then reply \"real videos ran\" and paste the last lines it prints.",
+        "tokens": 578445
+      },
+      {
+        "id": "msg-my8ytrfm-5456",
+        "at": "2026-12-29T17:13:54.467Z",
+        "sender": "Chief Engineer (claude-opus-5-6)",
+        "role": "engineer",
+        "text": "[Engineering Triage: Blocked: Multimodal Semantic Extraction Pipeline & Adaptive Format Engine]\nVERDICT: RESOLVED\n\nThis block is out of date: the three videos have since been processed on the Mac, and the results are on this machine. The step and project are both marked done, so nothing needs to be rerun and Deniz has nothing to decide.\n\n**What I checked**\n- **Outputs:** the data file and web page for each of the three videos are here, along with the results file and report. The report's main counts match the results file.\n- **Tests:** all 10 page-viewer tests pass here. I couldn't rerun the Python tests or the validity check on the three outputs, because those commands need approval in this session. The 68/68 passes and 3/3 valid outputs are the Mac run's own figures.\n\n**What I changed**\n- The Studio handoff note (`memory/studio/HANDOFF.md`) still told the next worker to resume this step. It now says the step is done and where the results are. I changed no code.\n\n**What the result does not show**\n- **Speech reading wasn't tested on these videos.** All three outputs used supplied captions. \"0 of 12,326 words lost\" means no caption words were dropped, not that the tool heard the audio correctly.\n- **Accuracy is still unscored.** I found no answer keys for these videos in the results.\n\n**Follow-ups, not blocking**\n1. **Case study (Design):** the limits section says \"Only the film has sound\", which is outdated now that three videos with sound are included. It should also say beside the word-loss figure that these three used supplied captions.\n2. **Report (Studio):** the McDonald's video has two temperature conflicts, 34°C spoken against 9°C and 33°C on screen. The report describes both as 9°C, and the case study repeats that.\n3. **Video Processor v2 (Studio):** v1 still can't read videos on Linux, and its web app can't start because `vp/server.py` doesn't exist. Both are already in the v2 project's scope, which is on hold.\n\nNo skill applied.",
+        "tokens": 342529
+      }
+    ]
+  },
+  "memory": {
+    "playbookMd": "# Playbook — Studio (≤ 35 lines · Archive: PLAYBOOK_ARCHIVE.md)\n\nDistilled lessons only.\n\n- **2026-11-23 · Never keep SQLite databases or active caches under iCloud Desktop:** macOS storage optimization evicts idle files and stalls local servers. Put runtime data in `Application Support/[product]` or `[local-path]`.\n- **2026-11-25 · Strip `ANTHROPIC_API_KEY` for subscription CLI calls:** Pass minimal env (`PATH`, `HOME`, `USER`, `LOGNAME`, `TMPDIR`, `LANG`) and `--setting-sources \"\" --strict-mcp-config --no-session-persistence` so `claude -p` stays lean and on Max subscription.\n- **2026-12-08 · Always enforce `[hidden] { display: none !important; }` in CSS:** Flex/grid layouts override UA `[hidden]` otherwise.\n- **2026-12-08 · Filter public data before building feeds or stats:** Running public redaction after wire generation leaks phantom items.\n- **2026-12-14 · Read `memory/studio/APP_MAP.md` first & use real live paths:** Check `memory/studio/APP_MAP.md` for the specific app before scanning files. Live `Living Worldview` is `Living Worldview/` (not `living-worldview`); live `Room` is `Room/` (never touch `[private-data]` or `[private-keys]`); `Middle` is always hands-off.\n- **2026-12-25 ·** Whoever studies a benchmark's failures must not write the design spec for the fix: cue words and typos leak into the rules. Give builders only category counts, report the first score, and re-score with any hinted words switched off.\n- **2026-12-25 ·** A perfect over-masking score proves nothing if the design notes quoted the benchmark's harmless controls. The checker must write fresh everyday sentences, including ordinary words that double as first names, and score them once.\n- **2026-12-27 ·** A check that compares output with the tool's own extracted input proves nothing was lost afterwards, not that the input was read correctly. Score the reading step separately against the original source.\n- **2026-12-27 ·** When a new layout is compared with a baseline, also give the baseline the same source material and the same length. Otherwise a gain from better input looks like a gain from the layout.\n- **2026-12-27 ·** When a page folds detail behind a \"main point\" label, score that label on unseen material first. If it is wrong more often than right, the first view hides the real point, even though nothing was deleted.\n- **2027-01-01 ·** When swapping in a faster model for one stage, compare its raw output with the slower model's on the same input, then trace the differences into the final result. A later stage can hide errors on easy material that will show on harder material.\n- **2027-01-02 ·** When a reported test failure passes on your machine, don't count the green run as a fix. Write a test that forces the suspected timing, see it fail on the old code, then fix the cause and check every variant that shares that code.\n",
+    "handoffMd": "# Handoff — studio\n\n- **Last updated:** 2027-01-02\n- **Last project:** Three-Style Implementation for Cousin & What's Going On\n- **Step completed:** Audit Feature Parity, Originality & Code Cleanliness\n- **Artifacts:** state/artifacts/proj-beyondtheclaud-studio/\n- **Result:** The What's Going On sample-data preview (port 7520) has now shut down normally too, so nothing from this audit is still running. The result is unchanged: all three restyles (Japanese quiet, Old computer, Hand-drawn) pass in both apps.…\n\n"
+  },
+  "models": {
+    "defaultWorker": "claude-opus-5-6",
+    "projectLead": "gemini-4-neon-medium",
+    "chiefOfOps": "gemini-4-neon-medium",
+    "chiefEngineer": "claude-opus-5-6",
+    "critic": "claude-fable-5-2",
+    "largeScale": "claude-sonnet-5-5"
+  }
+}

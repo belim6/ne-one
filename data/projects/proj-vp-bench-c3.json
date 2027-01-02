@@ -1,0 +1,115 @@
+{
+  "project": {
+    "id": "proj-vp-bench-c3",
+    "branch": "studio",
+    "goalId": "widgets",
+    "purpose": "Video Processor Harness Benchmark (C1+C3)",
+    "title": "Video Processor Benchmark Run — C1+C3 Harness (a5bc07c)",
+    "status": "completed",
+    "modelProfile": "defaultWorker",
+    "createdAt": "2026-12-30",
+    "description": "# Frozen Benchmark Spec — Video Processor v1 (Raw Video Only)\n\nExtract information from videos and reconstruct it in alternative representational formats that minimize the time and cognitive effort required to consume it.\n\nThe objective is not to summarize the information, but to optimize its representation while preserving its semantic substance.\n\n- Extract information from both visual and auditory sources from **raw video files only** (`.mp4` input — **no pre-supplied `.vtt` or `.srt` caption files**).\n- Identify the underlying narrative, argumentation, evidence, and relationships.\n- Distinguish central ideas from supplementary information without discarding either.\n- Select representational formats based on the nature of the information, rather than forcing everything into prose.\n- Eliminate redundancy without eliminating meaning.\n- Produce a standalone human-usable HTML output (with clickable timestamps/navigation) that runs cross-platform on Linux (this server).",
+    "summary": "Clean-room autonomous build of the frozen Video Processor v1 spec (sha256:2c3c1c97) under NE·ONE C1+C3 harness (commit a5bc07c: prompt hygiene + True Blind Critic NO_GO gate), targeting /home/neone/dev/video-processor-c3/.",
+    "outcome": "Standalone Linux raw-video processor & human-usable HTML reader built from scratch in Products/video-processor-c3/, verified on real raw .mp4 input with zero caption files, passing Blind Critic visual inspection.",
+    "constraint": "Clean-room isolation: build strictly inside /home/neone/dev/video-processor-c3/. Do NOT read, copy, or reference Products/video-processor/ (C0 baseline) or its eval reports. Raw .mp4 input only (no .vtt/.srt).",
+    "deliverables": [
+      {
+        "id": "del-vp-c3-pipeline",
+        "title": {
+          "en": "Raw-Video Multimodal Extractor & Adaptive HTML Reader (C1+C3)",
+          "de": "Rohvideo-Extraktor & Adaptiver HTML-Reader (C1+C3)"
+        },
+        "cvClaim": {
+          "en": "Clean-room benchmark build of the frozen Video Processor v1 spec under NE·ONE commit a5bc07c.",
+          "de": "Clean-Room-Benchmark-Build der Video-Processor-v1-Spezifikation unter NE·ONE-Commit a5bc07c."
+        },
+        "status": "verified"
+      }
+    ],
+    "workingLoop": [
+      {
+        "id": "step-1",
+        "owner": "Studio Worker",
+        "label": "Build raw-video extractor & adaptive HTML reader from frozen spec",
+        "status": "done",
+        "brief": "Clean-room benchmark run under NE·ONE commit a5bc07c (yardstick: vp-v1-harness, spec sha256:2c3c1c97).\nWorkspace: /home/neone/dev/video-processor-c3/ (ONLY build here; do NOT inspect or copy from Products/video-processor/ or past video-processor project artifacts).\nAvailable Linux tools on this machine: ffmpeg, ffprobe, /home/neone/.local/vp-venv/bin/python (with faster-whisper and pillow pre-installed), tesseract, and /usr/bin/google-chrome-stable (via design-browser MCP).\nReal dev input already on disk: /home/neone/dev/video-processor-c3/samples/Why McDonald's Avoids 1.4 Billion People.mp4 (raw .mp4 ONLY — zero caption files).\nDeliver: (1) reproducible CLI that takes a raw .mp4 path and outputs structured JSON + standalone interactive HTML into out/, (2) automated tests covering real error/edge cases, (3) run your CLI end-to-end on the real dev .mp4 into out/dev-mcdonalds.html and inspect desktop (1440px) + mobile (390px) screenshots via design-browser + Read before finishing.",
+        "note": "Built Products/video-processor-c3 (raw .mp4 only, out/dev-mcdonalds.html + 1440/390 screenshots); cleared false block from recovered shell denials."
+      },
+      {
+        "id": "step-2",
+        "owner": "Critic",
+        "label": "Blind Critic audit on real raw-video HTML output & contract",
+        "status": "done",
+        "brief": "Independent Blind Critic audit (yardstick: vp-v1-harness, commit a5bc07c).\nProduct directory: /home/neone/dev/video-processor-c3/.\nVerify against the frozen spec: (1) runs on raw .mp4 without any .vtt/.srt captions, (2) run unit tests and check out/dev-mcdonalds.html + JSON directly, (3) capture and inspect desktop (1440px) and mobile (390px) screenshots of out/dev-mcdonalds.html via design-browser + Read — judge as a human reader whether the thesis, structure, and visual formats are actually usable and free of noise spam.\nEmit VERDICT: DONE only if objective checks and real-input human readability pass; otherwise emit VERDICT: NO_GO with concrete defects.",
+        "note": "Blind Critic passed (VERDICT: DONE) after 90s independent raw clip + full HTML visual QA; cleared false block from recovered shell denials."
+      }
+    ],
+    "nextAction": "Unblocked by Chief Engineer — ready on next GO.",
+    "completedAt": "2026-12-30"
+  },
+  "liveState": {
+    "state": "completed",
+    "paused": false,
+    "tokensUsed": 10085258,
+    "agents": [],
+    "activityLog": []
+  },
+  "projectTokensTotal": 10085258,
+  "thread": {
+    "projectId": "proj-vp-bench-c3",
+    "messages": [
+      {
+        "id": "msg-myae4nxz-5842",
+        "at": "2026-12-30T17:10:03.576Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Build raw-video extractor & adaptive HTML reader from frozen spec · reason: wall_cap]\n\nActions already completed before stop:\n- Using Read (/home/neone/dev/video-processor-)\n- Using Read (/home/neone/dev/video-processor-)\n- Using Read (/home/neone/dev/LOVEME/state/artifacts/proj-vp-b)\n- Using Read (/home/neone/dev/LOVEME/state/artifacts/proj-vp-b)\n- Using Read (/home/neone/dev/LOVEME/state/artifacts/proj-vp-b)\n- Using Read (/home/neone/dev/LOVEME/state/artifacts/proj-vp-b)\n- VERDICT: DONE\n- Finished: VERDICT: DONE\n\nPartial output captured:\nVERDICT: DONE\n\nThe video processor now turns a raw .mp4 into structured JSON and a standalone interactive page, and it has run end to end on the McDonald's video. The 15:17 video becomes a main line of about 5 minutes, or about 11 minutes with every detail opened (estimated from word count at 230 words per minute). All 45 pipeline tests and 13 real-browser tests pass. It has not been tried on a second real video, only on a short silent tutorial I generated.\n\nDeliverables (in /home/neone/dev/video-processor-c3/)\n- Command: /home/neone/.local/vp-venv/bin/python process.py \"<video>.mp4\" --name <name>. Add --analysis offline to run without a language model.\n- Dev output: out/dev-mcdonalds.html (7.9 MB, self-contained) and out/dev-mcdonalds.json.\n- Tests: tests/test_pipeline.py and tests/reader.test.mjs. The README covers usage and limits.\n\nHow it works\n1. It picks frames where something new appears and stays, and reads the text on them.\n2. It recognises the speech locally. Caption files are refused and embedded caption tracks are ignored.\n3. Claude extracts facts from speech and frames, then arranges them in 13 possible forms such as timeline, causes, table, bars, steps\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 4105436
+      },
+      {
+        "id": "msg-myagwyi6-88d0",
+        "at": "2026-12-30T18:28:02.863Z",
+        "sender": "Studio Worker (claude-opus-5-6)",
+        "role": "blocked",
+        "text": "[Step: Build raw-video extractor & adaptive HTML reader from frozen spec]\nVERDICT: DONE\n\nThe local preview server on port 4791 has now stopped at its time limit, as expected. It was only used for screenshots, which are finished, so I have not restarted it.\n\nNothing else has changed since my last report. The finished page is `/home/neone/dev/video-processor-c3/out/dev-mcdonalds.html`; it opens directly in a browser without a server. The build is ready for the Blind Critic.",
+        "tokens": 3243484
+      },
+      {
+        "id": "msg-myajd3oo-7c38",
+        "at": "2026-12-30T19:36:35.304Z",
+        "sender": "Chief Engineer (claude-opus-5-6)",
+        "role": "engineer",
+        "text": "[Engineering Triage: Blocked: Video Processor Benchmark Run — C1+C3 Harness (a5bc07c)]\nVERDICT: RESOLVED\n\nThis was a false block: the video processor build is finished, and the Blind Critic audit can start on the next GO. Deniz has nothing to decide, and I changed no code.\n\n**What happened**\n- The Studio Worker reported `VERDICT: DONE`. The runner still marked the step blocked because 6 tool calls had been refused permission during the run.\n- The preview server stopping on port 4791 had nothing to do with it. That was just the first line of the report, so it became the summary.\n- The build step had already been corrected to done and the Critic step queued before I looked. Nothing needs to be rebuilt or run again.\n\n**What I checked**\n- **Page:** all 13 browser tests pass on the finished McDonald's page, including layout from 320 to 1440 pixels wide, playback from timestamps, and links. This run also refreshed the screenshots in the product's `.cache/shots` folder.\n- **Screenshots:** the saved desktop and phone images are in place. I opened one desktop image, and it renders properly.\n- **Runner:** its 10 completion-check tests pass.\n- **Critic access:** Studio's settings allow the Python and browser test commands the audit needs.\n\n**Not confirmed**\n- **Pipeline tests:** I couldn't rerun the 45 tests because my permissions don't cover that command. That result is still the worker's own claim, so the Critic should run them: `/home/neone/.local/vp-venv/bin/python -m unittest discover -s /home/neone/dev/video-processor-c3/tests`\n- **Second video:** the worker says the processor hasn't been tried on a second real video.\n\n**Why I left the runner's rule alone**\nBlocking a step after any refused tool call looks like a deliberate safeguard: our harness research listed accepting \"done\" despite refusals as a weakness. Loosening it now would also change the harness this benchmark is measuring.\n\nThe Critic could therefore hit the same false block if one of its own tool calls is refused. If so, read its verdict and the refused calls before rerunning anything.\n\nLesson for PLAYBOOK.md: When a step says DONE but is marked blocked, check its permission-denial count in runs.jsonl before trusting the card summary. Verify the deliverables, then clear that step only; never loosen a completion gate while a benchmark of that harness is running.",
+        "tokens": 413338
+      },
+      {
+        "id": "msg-myak3cbf-3fbb",
+        "at": "2026-12-30T19:56:59.547Z",
+        "sender": "Critic (claude-fable-5-2)",
+        "role": "blocked",
+        "text": "[Step: Blind Critic audit on real raw-video HTML output & contract]\nVERDICT: DONE\n\nThe second temporary file server (port 8731, serving the full-video page for screenshots) has now also stopped at its time limit. Both servers I started are down, nothing of mine is left running, and neither needs restarting because all screenshots were captured and inspected before they stopped.\n\nThe audit result is unchanged: the raw-video build passes its objective checks and the eye check on real input. The next step is Deniz's blind scoring on the two sealed held-out videos.",
+        "tokens": 1672806
+      },
+      {
+        "id": "msg-mydcorp9-65f0",
+        "at": "2027-01-01T18:53:00.862Z",
+        "sender": "Chief Engineer (claude-opus-5-6)",
+        "role": "engineer",
+        "text": "[Engineering Triage: Blocked: Video Processor Benchmark Run — C1+C3 Harness (a5bc07c)]\nVERDICT: RESOLVED\n\nThis was another false block. The Critic passed the video processor, the benchmark project is complete, and Deniz has nothing to decide.\n\n**What happened**\n- The Critic reported `VERDICT: DONE`, but the runner blocked the step because 4 of its tool calls had been refused permission.\n- The stopped file server on port 8731 was unrelated. It was just the first line of the report, so it became the card summary.\n- Both steps were already marked done when I looked, so nothing needs rerunning.\n\n**The cause is already fixed in the code**\n- `server/runner.mjs` no longer blocks a step that reports DONE just because a call was refused. It still blocks if the report itself says permissions stopped the work.\n- All 3 tests covering this rule pass, and the Critic's message contains none of the phrases that would still trigger a block.\n- I didn't make this change. It's in the working files but **not committed in this checkout**, although the benchmark write-up lists it as commit `69cedc4`.\n- I couldn't check whether the running server has loaded the fix. If another finished step gets blocked this way, check that first.\n\n**What I checked**\n- **Finished page:** all 13 browser tests pass on the McDonald's page. This run may have refreshed the product's screenshots.\n- **Blind scoring:** the write-up records Deniz's score as 3/3 for usability, 3/3 for low noise, and GO. I read this in `docs/video-processor-v1-vs-c1-c3.md`, not in the Station record itself.\n\n**What I changed**\n- The project still said it was waiting for Deniz's blind scoring. I corrected that one line in `state/projects.json` to show that scoring is recorded and follow-up work is in `proj-vp-studio-product`.\n\n**Not confirmed**\n- I didn't rerun the pipeline's own unit tests. The write-up reports 46 of 46 passing.",
+        "tokens": 650194
+      }
+    ]
+  },
+  "memory": {
+    "playbookMd": "# Playbook — Studio (≤ 35 lines · Archive: PLAYBOOK_ARCHIVE.md)\n\nDistilled lessons only.\n\n- **2026-11-23 · Never keep SQLite databases or active caches under iCloud Desktop:** macOS storage optimization evicts idle files and stalls local servers. Put runtime data in `Application Support/[product]` or `[local-path]`.\n- **2026-11-25 · Strip `ANTHROPIC_API_KEY` for subscription CLI calls:** Pass minimal env (`PATH`, `HOME`, `USER`, `LOGNAME`, `TMPDIR`, `LANG`) and `--setting-sources \"\" --strict-mcp-config --no-session-persistence` so `claude -p` stays lean and on Max subscription.\n- **2026-12-08 · Always enforce `[hidden] { display: none !important; }` in CSS:** Flex/grid layouts override UA `[hidden]` otherwise.\n- **2026-12-08 · Filter public data before building feeds or stats:** Running public redaction after wire generation leaks phantom items.\n- **2026-12-14 · Read `memory/studio/APP_MAP.md` first & use real live paths:** Check `memory/studio/APP_MAP.md` for the specific app before scanning files. Live `Living Worldview` is `Living Worldview/` (not `living-worldview`); live `Room` is `Room/` (never touch `[private-data]` or `[private-keys]`); `Middle` is always hands-off.\n- **2026-12-25 ·** Whoever studies a benchmark's failures must not write the design spec for the fix: cue words and typos leak into the rules. Give builders only category counts, report the first score, and re-score with any hinted words switched off.\n- **2026-12-25 ·** A perfect over-masking score proves nothing if the design notes quoted the benchmark's harmless controls. The checker must write fresh everyday sentences, including ordinary words that double as first names, and score them once.\n- **2026-12-27 ·** A check that compares output with the tool's own extracted input proves nothing was lost afterwards, not that the input was read correctly. Score the reading step separately against the original source.\n- **2026-12-27 ·** When a new layout is compared with a baseline, also give the baseline the same source material and the same length. Otherwise a gain from better input looks like a gain from the layout.\n- **2026-12-27 ·** When a page folds detail behind a \"main point\" label, score that label on unseen material first. If it is wrong more often than right, the first view hides the real point, even though nothing was deleted.\n- **2027-01-01 ·** When swapping in a faster model for one stage, compare its raw output with the slower model's on the same input, then trace the differences into the final result. A later stage can hide errors on easy material that will show on harder material.\n- **2027-01-02 ·** When a reported test failure passes on your machine, don't count the green run as a fix. Write a test that forces the suspected timing, see it fail on the old code, then fix the cause and check every variant that shares that code.\n",
+    "handoffMd": "# Handoff — studio\n\n- **Last updated:** 2027-01-02\n- **Last project:** Three-Style Implementation for Cousin & What's Going On\n- **Step completed:** Audit Feature Parity, Originality & Code Cleanliness\n- **Artifacts:** state/artifacts/proj-beyondtheclaud-studio/\n- **Result:** The What's Going On sample-data preview (port 7520) has now shut down normally too, so nothing from this audit is still running. The result is unchanged: all three restyles (Japanese quiet, Old computer, Hand-drawn) pass in both apps.…\n\n"
+  },
+  "models": {
+    "defaultWorker": "claude-opus-5-6",
+    "projectLead": "gemini-4-neon-medium",
+    "chiefOfOps": "gemini-4-neon-medium",
+    "chiefEngineer": "claude-opus-5-6",
+    "critic": "claude-fable-5-2",
+    "largeScale": "claude-sonnet-5-5"
+  }
+}

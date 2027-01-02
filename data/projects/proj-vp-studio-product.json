@@ -1,0 +1,456 @@
+{
+  "project": {
+    "id": "proj-vp-studio-product",
+    "title": "Video Processor Studio Product — Speed Optimization & Web App (:4417)",
+    "branch": "studio",
+    "goalId": "goal-studio-products",
+    "status": "completed",
+    "createdAt": "2027-01-01",
+    "purpose": "Turn the proven C1+C3 raw-video engine (vp3) into a fast, shippable Studio web product (:4417) grounded in Study 18, while serving as Field Guide Observatory first live end-to-end recorded trace.",
+    "summary": "Optimize vp3 speed (keep Opus, switch CPU Whisper default to base + faster OCR) and wrap it in a clean Studio Web UI (server.py on :4417) with live stage progress, library, and standalone interactive HTML reader export, audited by Blind Critic.",
+    "description": "Seeded cleanly in /home/neone/dev/video-processor-studio/ from the proven C1+C3 build (vp3). DO NOT modify Products/video-processor/ (C0 archive) or Products/video-processor-c3/ (frozen C1+C3 benchmark artifact). Grounded in Study 18 (LOVEME/docs/video-processor-v1-vs-c1-c3.md): keep --model opus as default LLM; switch default CPU Whisper to base (2.6-2.74x faster) and optimize OCR/frames within 2 vCPU / 3.7 GiB RAM (0 swap); build stdlib server.py on :4417 matching server/studio-launcher.mjs.",
+    "nextAction": "Blind Critic audit of Video Processor Studio Product (:4417) & real-video output",
+    "workingLoop": [
+      {
+        "id": "step-1",
+        "label": "Optimize vp3 speed & build Studio Web App (:4417) in video-processor-studio",
+        "owner": "Studio Worker",
+        "model": "claude-opus-5-6",
+        "effort": "medium",
+        "status": "done",
+        "brief": "Target workspace: /home/neone/dev/video-processor-studio/ (seeded from vp3). HARD BOUNDARY: Do NOT modify /home/neone/dev/video-processor/ (C0) or /home/neone/dev/video-processor-c3/ (frozen C1+C3 benchmark). Background: Read /home/neone/dev/LOVEME/docs/video-processor-v1-vs-c1-c3.md (Study 18 findings) and /home/neone/dev/LOVEME/data/benchmarks/video-processor-spec-v1.md.\n\nDeliverables inside /home/neone/dev/video-processor-studio/:\n1. Speed optimization grounded in Study 18 (keep raw .mp4 only contract — no caption shortcuts, keep --model opus as default LLM):\n   - Change default --speech-model from auto/small to base on CPU (preserve --speech-model small|base|tiny override).\n   - Optimize vp3/frames.py OCR/keyframe latency safely for this 2-vCPU, 3.7 GiB RAM / 0-swap VPS (never stack multiple Whisper models in RAM; keep peak RAM < 1.2 GiB).\n   - Add structured progress callback support to vp3/cli.py so both CLI and server.py report stage-by-stage progress (1/4 frames, 2/4 speech, 3/4 analysis, 4/4 writing, elapsed seconds).\n2. Studio Web App (server.py on PORT/VP_PORT default 4417, launched by LOVEME/server/studio-launcher.mjs via /home/neone/.local/vp-venv/bin/python server.py):\n   - Pure Python stdlib HTTP server binding 127.0.0.1:<port> and printing \"Video Processor running at http://127.0.0.1:<port>\" on startup (flushed stdout).\n   - Clean, responsive light/dark Studio UI (desktop 1440px + mobile 390px): upload raw .mp4 (multipart) OR select a sample in samples/; pick title, model (opus default), speech model (base default / small / tiny), or offline mode; start job in a single-worker background queue (1 active job at a time to protect 3.7 GiB RAM); live stage progress & error/cancel status; Library grid of processed videos with direct view of the interactive reader HTML + download standalone .html/.json.\n   - Strict path-safety & validation: reject non-.mp4 uploads, reject path traversal, never expose filesystem paths in API responses.\n3. Verification before VERDICT: DONE:\n   - Run /home/neone/.local/vp-venv/bin/python -m unittest discover -s tests -v (include unit tests for default base speech, progress callbacks, and server.py API/security/job lifecycle).\n   - Run the optimized pipeline end-to-end on samples/Why McDonald's Avoids 1.4 Billion People.mp4 into out/dev-mcdonalds.{html,json} and record exact per-stage wall times (frames, speech base, analysis opus, writing, total).\n   - Run node --test tests/reader.test.mjs against out/dev-mcdonalds.html.\n   - Start server.py briefly on a test port, capture desktop (1440px) and phone (390px) screenshots of BOTH the :4417 Studio Web App UI (showing Library + dev-mcdonalds) and the served reader page via mcp__design-browser__capture_screenshot, inspect every screenshot with Read, and STOP the temporary server cleanly BEFORE emitting your final report.\n   - Update README.md with usage, measured timings, and honest limits.",
+        "note": "The Video Processor is now a working web app for port 4417, and it turned the 15-minute McDonald's video into a finished page in 7 min 46 s. Opus is still the default, and peak memory was 815 MB against the 1.2 GiB limit. The main…"
+      },
+      {
+        "id": "step-2",
+        "label": "Blind Critic audit of Video Processor Studio Product (:4417) & real-video output",
+        "owner": "Critic",
+        "model": "claude-fable-5-2",
+        "effort": "medium",
+        "status": "done",
+        "brief": "Independently audit /home/neone/dev/video-processor-studio/ against the frozen spec (/home/neone/dev/LOVEME/data/benchmarks/video-processor-spec-v1.md) and Studio Web App (:4417) requirements.\n1. Confirm /home/neone/dev/video-processor/ (C0) and /home/neone/dev/video-processor-c3/ (C1+C3) were NOT modified.\n2. Run /home/neone/.local/vp-venv/bin/python -m unittest discover -s tests -v and node --test tests/reader.test.mjs.\n3. Verify CLI defaults (--model opus, --speech-model base, refuses captions, raw .mp4 only) and run a short cold check on a 60-90s slice of samples/Why McDonald's Avoids 1.4 Billion People.mp4.\n4. Start server.py on an ephemeral port, test GET /, library endpoint, bad-input/path-traversal rejection, and rendered HTML serving; capture desktop (1440px) and phone (390px) screenshots of the Studio UI and reader via mcp__design-browser__capture_screenshot, inspect by eye with Read, and stop the server cleanly BEFORE writing your final report.\n5. Rule VERDICT: DONE only if all objective checks and eye checks pass; otherwise VERDICT: NO_GO with concrete defect list.",
+        "note": "The Video Processor web app passes every check I ran, including a real 75-second cut of the McDonald's video that I processed cold twice, once by command line and once by upload through the web app. Both runs used the defaults (Opus and…"
+      }
+    ],
+    "visualOutputs": [
+      {
+        "id": "img-8e49f947",
+        "name": "vp-studio-app-1440.png",
+        "relPath": "state/artifacts/proj-vp-studio-product/visuals/vp-studio-app-1440.png",
+        "url": "/api/media/state/artifacts/proj-vp-studio-product/visuals/vp-studio-app-1440.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 168778,
+        "caption": "Web app on desktop: live job progress and library",
+        "kind": "output",
+        "stepLabel": "Optimize vp3 speed & build Studio Web App (:4417) in video-processor-studio",
+        "uploadedAt": "2027-01-01T19:41:14.702Z"
+      },
+      {
+        "id": "img-d794fa34",
+        "name": "vp-studio-app-390.png",
+        "relPath": "state/artifacts/proj-vp-studio-product/visuals/vp-studio-app-390.png",
+        "url": "/api/media/state/artifacts/proj-vp-studio-product/visuals/vp-studio-app-390.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 185267,
+        "caption": "Web app at phone width",
+        "kind": "output",
+        "stepLabel": "Optimize vp3 speed & build Studio Web App (:4417) in video-processor-studio",
+        "uploadedAt": "2027-01-01T19:41:14.702Z"
+      },
+      {
+        "id": "img-041c1ed1",
+        "name": "vp-studio-app-1440-dark.png",
+        "relPath": "state/artifacts/proj-vp-studio-product/visuals/vp-studio-app-1440-dark.png",
+        "url": "/api/media/state/artifacts/proj-vp-studio-product/visuals/vp-studio-app-1440-dark.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 168718,
+        "caption": "Web app on desktop, dark (before the \"Starting\" label fix)",
+        "kind": "output",
+        "stepLabel": "Optimize vp3 speed & build Studio Web App (:4417) in video-processor-studio",
+        "uploadedAt": "2027-01-01T19:41:14.703Z"
+      },
+      {
+        "id": "img-c150dc39",
+        "name": "vp-studio-app-390-dark.png",
+        "relPath": "state/artifacts/proj-vp-studio-product/visuals/vp-studio-app-390-dark.png",
+        "url": "/api/media/state/artifacts/proj-vp-studio-product/visuals/vp-studio-app-390-dark.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 185606,
+        "caption": "Web app at phone width, dark (before the \"Starting\" label fix)",
+        "kind": "output",
+        "stepLabel": "Optimize vp3 speed & build Studio Web App (:4417) in video-processor-studio",
+        "uploadedAt": "2027-01-01T19:41:14.706Z"
+      },
+      {
+        "id": "img-5aef3839",
+        "name": "vp-studio-reader-1440.png",
+        "relPath": "state/artifacts/proj-vp-studio-product/visuals/vp-studio-reader-1440.png",
+        "url": "/api/media/state/artifacts/proj-vp-studio-product/visuals/vp-studio-reader-1440.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 266006,
+        "caption": "Finished McDonald's page served by the app, desktop",
+        "kind": "output",
+        "stepLabel": "Optimize vp3 speed & build Studio Web App (:4417) in video-processor-studio",
+        "uploadedAt": "2027-01-01T19:41:14.709Z"
+      },
+      {
+        "id": "img-e87c3086",
+        "name": "vp-studio-reader-390.png",
+        "relPath": "state/artifacts/proj-vp-studio-product/visuals/vp-studio-reader-390.png",
+        "url": "/api/media/state/artifacts/proj-vp-studio-product/visuals/vp-studio-reader-390.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 176584,
+        "caption": "Finished McDonald's page at phone width",
+        "kind": "output",
+        "stepLabel": "Optimize vp3 speed & build Studio Web App (:4417) in video-processor-studio",
+        "uploadedAt": "2027-01-01T19:41:14.713Z"
+      },
+      {
+        "id": "img-c6841122",
+        "name": "vp-studio-critic-desktop-running.png",
+        "relPath": "state/artifacts/screenshots/vp-studio-critic-desktop-running.png",
+        "url": "/api/media/state/artifacts/screenshots/vp-studio-critic-desktop-running.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 167159,
+        "caption": "Studio UI at 1440px, real slice in the queue with four-stage progress",
+        "kind": "output",
+        "stepLabel": "Blind Critic audit of Video Processor Studio Product (:4417) & real-video output",
+        "uploadedAt": "2027-01-01T19:49:45.673Z"
+      },
+      {
+        "id": "img-babd58c9",
+        "name": "vp-studio-critic-phone-running.png",
+        "relPath": "state/artifacts/screenshots/vp-studio-critic-phone-running.png",
+        "url": "/api/media/state/artifacts/screenshots/vp-studio-critic-phone-running.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 164243,
+        "caption": "Studio UI at 390px while the slice is processing",
+        "kind": "output",
+        "stepLabel": "Blind Critic audit of Video Processor Studio Product (:4417) & real-video output",
+        "uploadedAt": "2027-01-01T19:49:45.674Z"
+      },
+      {
+        "id": "img-fe7f9bf0",
+        "name": "vp-studio-critic-desktop-done-dark.png",
+        "relPath": "state/artifacts/screenshots/vp-studio-critic-desktop-done-dark.png",
+        "url": "/api/media/state/artifacts/screenshots/vp-studio-critic-desktop-done-dark.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 254926,
+        "caption": "Studio UI at 1440px, dark, slice finished and in the library",
+        "kind": "output",
+        "stepLabel": "Blind Critic audit of Video Processor Studio Product (:4417) & real-video output",
+        "uploadedAt": "2027-01-01T19:49:45.674Z"
+      },
+      {
+        "id": "img-918a1377",
+        "name": "vp-studio-critic-reader-desktop.png",
+        "relPath": "state/artifacts/screenshots/vp-studio-critic-reader-desktop.png",
+        "url": "/api/media/state/artifacts/screenshots/vp-studio-critic-reader-desktop.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 420600,
+        "caption": "Reader page for the full 15-minute video at 1440px",
+        "kind": "output",
+        "stepLabel": "Blind Critic audit of Video Processor Studio Product (:4417) & real-video output",
+        "uploadedAt": "2027-01-01T19:49:45.674Z"
+      },
+      {
+        "id": "img-8a74e9d5",
+        "name": "vp-studio-critic-reader-phone.png",
+        "relPath": "state/artifacts/screenshots/vp-studio-critic-reader-phone.png",
+        "url": "/api/media/state/artifacts/screenshots/vp-studio-critic-reader-phone.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 235761,
+        "caption": "Reader page for the full video at 390px",
+        "kind": "output",
+        "stepLabel": "Blind Critic audit of Video Processor Studio Product (:4417) & real-video output",
+        "uploadedAt": "2027-01-01T19:49:45.675Z"
+      },
+      {
+        "id": "img-87289f3a",
+        "name": "vp-studio-critic-slice-reader-desktop.png",
+        "relPath": "state/artifacts/screenshots/vp-studio-critic-slice-reader-desktop.png",
+        "url": "/api/media/state/artifacts/screenshots/vp-studio-critic-slice-reader-desktop.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 508166,
+        "caption": "Reader page for the critic's slice at 1440px",
+        "kind": "output",
+        "stepLabel": "Blind Critic audit of Video Processor Studio Product (:4417) & real-video output",
+        "uploadedAt": "2027-01-01T19:49:45.675Z"
+      },
+      {
+        "id": "img-d6f738a1",
+        "name": "vp-studio-critic-slice-reader-phone-dark.png",
+        "relPath": "state/artifacts/screenshots/vp-studio-critic-slice-reader-phone-dark.png",
+        "url": "/api/media/state/artifacts/screenshots/vp-studio-critic-slice-reader-phone-dark.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 252116,
+        "caption": "Reader page for the critic's slice at 390px, dark",
+        "kind": "output",
+        "stepLabel": "Blind Critic audit of Video Processor Studio Product (:4417) & real-video output",
+        "uploadedAt": "2027-01-01T19:49:45.676Z"
+      }
+    ],
+    "completedAt": "2027-01-01",
+    "skillsExtractedAt": "2027-01-01T19:50:16.531Z",
+    "skillsExtractionNote": "Claimed Python backend/pipeline work, responsive HTML/CSS UI and reader verification, end-to-end LLM/Whisper/OCR app delivery, and explicit evidence-plus-exclusions reporting; excluded production-rollout, cloud/CI-CD, and full scientific-evaluation skills because the app is localhost-only without auth, UI buttons were not click-tested, and the sealed evaluation videos have not yet been run on…",
+    "deliverables": [
+      {
+        "id": "del-video-processor-stud-1",
+        "title": {
+          "en": "Video Processor Studio Product — Speed Optimization & Web App (:4417)",
+          "de": "Video Processor Studio Product — Speed Optimization & Web App (:4417)"
+        },
+        "cvClaim": {
+          "en": "Optimize vp3 speed (keep Opus, switch CPU Whisper default to base + faster OCR) and wrap it in a clean Studio Web UI (server.py on :4417) with live stage progress, library, and standalone interactive HTML reader export, audited by Blind Critic.",
+          "de": "Optimize vp3 speed (keep Opus, switch CPU Whisper default to base + faster OCR) and wrap it in a clean Studio Web UI (server.py on :4417) with live stage progress, library, and standalone interactive HTML reader export, audited by Blind Critic."
+        },
+        "status": "in_progress",
+        "artifacts": [
+          {
+            "relPath": "state/artifacts/proj-vp-studio-product/step-1.md",
+            "label": "Optimize vp3 speed & build Studio Web App (:4417) in video-processor-studio"
+          },
+          {
+            "relPath": "state/artifacts/proj-vp-studio-product/step-2.md",
+            "label": "Blind Critic audit of Video Processor Studio Product (:4417) & real-video output"
+          }
+        ]
+      }
+    ]
+  },
+  "liveState": {
+    "state": "completed",
+    "paused": false,
+    "tokensUsed": 4994506,
+    "agents": [],
+    "activityLog": []
+  },
+  "projectTokensTotal": 4994506,
+  "thread": {
+    "projectId": "proj-vp-studio-product",
+    "messages": [
+      {
+        "id": "msg-myddn2m9-90d5",
+        "at": "2027-01-01T19:19:41.313Z",
+        "sender": "Runner Emergency Handoff (Studio Worker)",
+        "role": "interrupted",
+        "text": "[INTERRUPTED Step: Optimize vp3 speed & build Studio Web App (:4417) in video-processor-studio · reason: paused]\n\nActions already completed before stop:\n- Using Bash (cat /tmp/claude-1000/-home-neone-dev-DO-Inc/e9e7)\n- All 76 tests pass, and the first run gives a real reading: 468 s total, 827 MB peak. Next I'll close the leake\n- Using Bash (/home/neone/.local/vp-venv/bin/python - <<'E'\nfr)\n- Using Write (/home/neone/dev/video-processor-)\n- Using Bash (/home/neone/.local/vp-venv/bin/python tests/meas)\n- Using Read (/home/neone/dev/LOVEME/memory/studio/APP_MAP.md)\n- Using Bash (sleep 420)\n- Using Bash (cat /tmp/claude-1000/-home-neone-dev-DO-Inc/e9e7)\n\nPartial output captured:\nAll 76 tests pass, and the first run gives a real reading: 468 s total, 827 MB peak. Next I'll close the leaked pipe, then do the final cold run with batched OCR, with nothing else running.\n\nNext resumed pass: pick up from here and do not repeat finished actions.",
+        "tokens": 1870472
+      },
+      {
+        "id": "msg-mydeesny-b4a2",
+        "at": "2027-01-01T19:41:14.782Z",
+        "sender": "Studio Worker (claude-opus-5-6)",
+        "role": "worker",
+        "text": "[Step: Optimize vp3 speed & build Studio Web App (:4417) in video-processor-studio]\nVERDICT: DONE\n\nThe Video Processor is now a working web app for port 4417, and it turned the 15-minute McDonald's video into a finished page in 7 min 46 s. Opus is still the default, and peak memory was 815 MB against the 1.2 GiB limit. The main remaining risk is the faster speech model: it mishears more, and this build has only processed this one real video.\n\n## Timings\nFull run from raw `.mp4`, nothing reused, on the 2-CPU server:\n\n| Stage | Time | Peak memory |\n|---|---:|---:|\n| Frames | 103.2 s | 183 MB |\n| Speech (`base`) | 129.7 s | 815 MB |\n| Analysis (Opus) | 229.3 s | 450 MB |\n| Writing | 3.1 s | 311 MB |\n| **Total** | **465.9 s** | **815 MB** |\n\n- **Repeat run:** an earlier full run today took 467.1 s. Memory was sampled twice a second, so short peaks could be missed.\n- **Frames:** 136.5 s in the frozen C1+C3 build, 98.1 s here, measured back to back. 142 of 152 chosen frames are the same, with identical text on all 142; the other 10 moved to a different moment.\n- **Speech:** `small` took 313.7 s, so `base` is 2.4 times as fast on this video. `small` ran once, while I was taking screenshots, so its time may be slightly high.\n- **Not measured:** the frozen build's total time on this video, and any half-hour video on this build.\n\n## What the faster speech model costs\n- **Error rate:** `base` and `small` differ on about 122 of 2,453 words (5%). Neither is a checked reference, but most differences look like `base` mistakes.\n- **Examples:** \"Kentucky Fried\" became \"you can talk if I\". `base` also added a sentence `small` did not hear, \"And I make a video for you guys to see how it looks like.\"\n- **Effect on the page:** Opus corrected the errors I looked up, using on-screen text and context, and the invented sentence did not get in. The raw transcript at the bottom of the page still contains the mistakes.\n- **Where to be careful:** I expect less repair in talks or interviews with little on screen. `small` can be chosen per video.\n\n## The web app\n- **Input:** upload an `.mp4` or pick a sample, then set the title, Opus, Sonnet or offline, and the speech model.\n- **Processing:** one video runs at a time, with live progress for each stage and a cancel button.\n- **Library:** open a finished page, download it as HTML or JSON, or remove it.\n- **Safety:** tests cover non-`.mp4` files, path traversal, requests from other websites and leaked local paths. It listens on this machine only and has no login.\n- **Progress:** the command line and the app share the same progress events.\n\n## Checks\n- **Unit tests:** 76/76 pass, rerun after the last edits.\n- **Reader page in Chrome:** 13/13 tests pass on the new `dev-mcdonalds.html`.\n- **Real server:** I submitted one offline job on the sample through a temporary server on port 4418, then removed it. The server is stopped, and nothing is running on 4417.\n- **Screenshots:** I inspected the app at 1440 and 390 px in light and dark, and the served reader page at both widths in light. They showed a job labelled \"Starting\" when it was already running, which I fixed. The two dark app shots predate that fix.\n\n## Limits for the Critic\n- The two sealed videos and the 23-fact test lecture have not been run on this build with `base`.\n- The full Opus run used the command line. Through the web app I only ran offline jobs.\n- The app's buttons have no automated click tests. Firefox, Safari and real phones are untested.\n- A restart loses waiting and running jobs; finished pages stay.\n- The frozen build's code and outputs are unchanged. 21 test screenshots in its `.cache/shots` folder were rewritten at about 18:52 today, before this session and probably by the interrupted pass.\n\nI rewrote `README.md` with usage, timings and limits. I also corrected the `APP_MAP.md` entry, which still pointed to the old v1 folder. Skill applied: visual-qa-capture.\n\nTo pick it up again, start Video Processor from the Studio launcher. The most useful next check is one sealed video with `base`, looking for misheard names and numbers in the finished page.\n\nIMAGE_OUT: state/artifacts/proj-vp-studio-product/visuals/vp-studio-app-1440.png | Web app on desktop: live job progress and library\nIMAGE_OUT: state/artifacts/proj-vp-studio-product/visuals/vp-studio-app-390.png | Web app at phone width\nIMAGE_OUT: state/artifacts/proj-vp-studio-product/visuals/vp-studio-app-1440-dark.png | Web app on desktop, dark (before the \"Starting\" label fix)\nIMAGE_OUT: state/artifacts/proj-vp-studio-product/visuals/vp-studio-app-390-dark.png | Web app at phone width, dark (before the \"Starting\" label fix)\nIMAGE_OUT: state/artifacts/proj-vp-studio-product/visuals/vp-studio-reader-1440.png | Finished McDonald's page served by the app, desktop\nIMAGE_OUT: state/artifacts/proj-vp-studio-product/visuals/vp-studio-reader-390.png | Finished McDonald's page at phone width\n\nLesson for PLAYBOOK.md: When swapping in a faster model for one stage, compare its raw output with the slower model's on the same input, then trace the differences into the final result. A later stage can hide errors on easy material that will show on harder material.",
+        "images": [
+          {
+            "id": "img-8e49f947",
+            "name": "vp-studio-app-1440.png",
+            "relPath": "state/artifacts/proj-vp-studio-product/visuals/vp-studio-app-1440.png",
+            "url": "/api/media/state/artifacts/proj-vp-studio-product/visuals/vp-studio-app-1440.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 168778,
+            "caption": "Web app on desktop: live job progress and library",
+            "kind": "output",
+            "stepLabel": "Optimize vp3 speed & build Studio Web App (:4417) in video-processor-studio",
+            "uploadedAt": "2027-01-01T19:41:14.702Z"
+          },
+          {
+            "id": "img-d794fa34",
+            "name": "vp-studio-app-390.png",
+            "relPath": "state/artifacts/proj-vp-studio-product/visuals/vp-studio-app-390.png",
+            "url": "/api/media/state/artifacts/proj-vp-studio-product/visuals/vp-studio-app-390.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 185267,
+            "caption": "Web app at phone width",
+            "kind": "output",
+            "stepLabel": "Optimize vp3 speed & build Studio Web App (:4417) in video-processor-studio",
+            "uploadedAt": "2027-01-01T19:41:14.702Z"
+          },
+          {
+            "id": "img-041c1ed1",
+            "name": "vp-studio-app-1440-dark.png",
+            "relPath": "state/artifacts/proj-vp-studio-product/visuals/vp-studio-app-1440-dark.png",
+            "url": "/api/media/state/artifacts/proj-vp-studio-product/visuals/vp-studio-app-1440-dark.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 168718,
+            "caption": "Web app on desktop, dark (before the \"Starting\" label fix)",
+            "kind": "output",
+            "stepLabel": "Optimize vp3 speed & build Studio Web App (:4417) in video-processor-studio",
+            "uploadedAt": "2027-01-01T19:41:14.703Z"
+          },
+          {
+            "id": "img-c150dc39",
+            "name": "vp-studio-app-390-dark.png",
+            "relPath": "state/artifacts/proj-vp-studio-product/visuals/vp-studio-app-390-dark.png",
+            "url": "/api/media/state/artifacts/proj-vp-studio-product/visuals/vp-studio-app-390-dark.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 185606,
+            "caption": "Web app at phone width, dark (before the \"Starting\" label fix)",
+            "kind": "output",
+            "stepLabel": "Optimize vp3 speed & build Studio Web App (:4417) in video-processor-studio",
+            "uploadedAt": "2027-01-01T19:41:14.706Z"
+          },
+          {
+            "id": "img-5aef3839",
+            "name": "vp-studio-reader-1440.png",
+            "relPath": "state/artifacts/proj-vp-studio-product/visuals/vp-studio-reader-1440.png",
+            "url": "/api/media/state/artifacts/proj-vp-studio-product/visuals/vp-studio-reader-1440.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 266006,
+            "caption": "Finished McDonald's page served by the app, desktop",
+            "kind": "output",
+            "stepLabel": "Optimize vp3 speed & build Studio Web App (:4417) in video-processor-studio",
+            "uploadedAt": "2027-01-01T19:41:14.709Z"
+          },
+          {
+            "id": "img-e87c3086",
+            "name": "vp-studio-reader-390.png",
+            "relPath": "state/artifacts/proj-vp-studio-product/visuals/vp-studio-reader-390.png",
+            "url": "/api/media/state/artifacts/proj-vp-studio-product/visuals/vp-studio-reader-390.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 176584,
+            "caption": "Finished McDonald's page at phone width",
+            "kind": "output",
+            "stepLabel": "Optimize vp3 speed & build Studio Web App (:4417) in video-processor-studio",
+            "uploadedAt": "2027-01-01T19:41:14.713Z"
+          }
+        ],
+        "tokens": 1781575
+      },
+      {
+        "id": "msg-mydepqvh-a00d",
+        "at": "2027-01-01T19:49:45.678Z",
+        "sender": "Critic (claude-fable-5-2)",
+        "role": "worker",
+        "text": "[Step: Blind Critic audit of Video Processor Studio Product (:4417) & real-video output]\nVERDICT: DONE\n\nThe Video Processor web app passes every check I ran, including a real 75-second cut of the McDonald's video that I processed cold twice, once by command line and once by upload through the web app. Both runs used the defaults (Opus and the `base` speech model) and produced a readable page in 70.9 s and 76.1 s. The main caveat is that the page's buttons were checked by eye only, and no second real video has been through this build.\n\nFailure case stated before inspection: tests could pass 100% on fixtures while a real video's page is mis-timed, empty, or overflows on a 390px phone. The real-input runs and screenshots below rule that out for this video.\n\nSkill applied: visual-qa-capture (1440px and true 390px emulated, light and dark, PNGs inspected with Read).\n\n## 1. Frozen builds\n- **C0 archive (`Products/video-processor/`):** untouched; the newest of its 599 files is dated 2026-12-29 13:41.\n- **C1+C3 benchmark (`Products/video-processor-c3/`):** code, tests, README and `out/` are untouched; the newest is dated 2026-12-30 18:02.\n- **One disclosure:** 21 screenshot PNGs in `video-processor-c3/.cache/shots/` were rewritten on 2027-01-01 at 18:52, during the build step and before my audit began. This looks like the frozen build's own browser test being re-run. Nothing outside the scratch cache changed there, so I do not count it as a modification of the benchmark.\n- **Studio vs. frozen code:** only `cli.py`, `speech.py`, `frames.py`, two test files and the README differ; `progress.py`, `server.py` and `web/` are new. The other ten shared files are byte-identical.\n\n## 2. Tests\n- **Python:** `unittest discover -s tests -v` ran 76 tests in 24.8 s, all OK (76/76). This includes caption refusal, damaged files, markup injection and the server safety cases over real HTTP.\n- **Browser:** `node --test tests/reader.test.mjs` passed 13/13.\n\n## 3. Command line\n- **Defaults:** `--model` defaults to `opus` and `--speech-model` to `base` (choices `base`, `small`, `tiny`).\n- **Refusals, all exit 2 with nothing written:**\n  - `.vtt`, `.srt` and `.mkv` give \"Only raw .mp4 video is accepted… Caption files are not used.\"\n  - A text file renamed `.mp4` gives \"The file has no video track.\"\n  - A missing file, `--speech-model large` and an invented `--captions` flag are also rejected.\n- **Cold run on the slice (2:00–3:15 of the sample, fresh cache, `--refresh`):**\n\n| Stage | Time | Peak memory |\n|---|---:|---:|\n| Frames (150 sampled, 12 kept) | 9.7 s | 127 MB |\n| Speech (`base`) | 12.5 s | 516 MB |\n| Analysis (Opus) | 47.8 s | 405 MB |\n| Writing | 0.3 s | 278 MB |\n| **Total** | **70.9 s, exit 0** | **516 MB** |\n\n- **Output:** the JSON records `model: opus`, `speech_model: base`, `reused: []`, 18 speech segments, 17 facts and no warnings. The 715 KB page has no external links and no local paths.\n- **Speech repair:** `base` misheard \"Maddonaz\", \"hallowed\" and \"At the time of 4 meal\"; the page shows McDonald's, halal and \"Full meal\", and lists the first two corrections in its footer.\n\n## 4. Web server (test port 45417, live port 4417 not touched)\n- **Served correctly (200):**\n  - `/`, `/app.js`, `/app.css` and `/api/state`, with a content security policy on the app page.\n  - `/out/dev-mcdonalds.html` (7.77 MB) with a locked-down reader policy, plus its `.json` and a `?download` attachment header.\n  - The poster image, and a byte-range request on the sample video (206).\n- **Library:** `/api/state` lists one page with models `[\"opus\",\"sonnet\"]` and speech models `[\"base\",\"small\",\"tiny\"]`.\n- **Rejected:**\n  - Path traversal and other files: 17 of 17 GET attempts returned 404, including `/out/../server.py`, `%2e%2e`, `..%2F`, `/etc/passwd`, `/vp3/cli.py` and `/.cache/`.\n  - A foreign Host header and a cross-origin POST both got 403.\n  - `.vtt` and `.srt` uploads got 415; a `../../evil.mp4` filename and an unknown model or speech model got 400.\n  - A traversal in the sample name and a traversal DELETE got 404.\n  - None of these created a job or a file.\n- **Real upload:** the slice went queued → done in 76.1 s with Opus and `base`, and appeared in the library with a poster.\n- **Cleanup:** I removed my test entry (its page then returned 404, and `out/` and `uploads/` are back to their prior state), stopped the server with SIGTERM (exit 0, port closed), and deleted my temp files.\n\n## 5. Eye check\n- **Studio UI:** clean at 1440px and 390px, in light while running and dark when finished. The four-stage progress bar, Cancel, library cards and controls are legible, with no overflow or collisions.\n- **Reader, full 15:17 page:** readable at both widths; the outline, bars, timeline, timestamps and player dock are laid out correctly.\n- **Reader, my slice:** readable at 1440px light and 390px dark; the bars, cause-and-effect block, folds and image caption all render properly.\n\n## Limits\n- One real video (and my slice of it) has been through this build. The two sealed evaluation videos and the 23-fact lecture ran on the frozen build with `small`, not here with `base`.\n- I did not re-time the full 15-minute run; the 7:46 and 815 MB figures are the build's own record. My slice peaked at 516 MB.\n- Buttons (upload picker, Cancel, Remove, theme toggle) were not clicked by machine or by me; I drove the same actions over HTTP. Firefox, Safari and real phones are untested.\n- The README states `base` gets about 5% of words different from `small`, repaired by Opus mainly where on-screen text exists. My slice agrees with that, but talks and interviews remain unmeasured.\n- Minor, non-blocking: the progress line shows raw wording (\"frames: 150 sampled, 12 kept\"), and the library title is the only way to open a page but is not styled as a link.\n\nIMAGE_OUT: state/artifacts/screenshots/vp-studio-critic-desktop-running.png | Studio UI at 1440px, real slice in the queue with four-stage progress\nIMAGE_OUT: state/artifacts/screenshots/vp-studio-critic-phone-running.png | Studio UI at 390px while the slice is processing\nIMAGE_OUT: state/artifacts/screenshots/vp-studio-critic-desktop-done-dark.png | Studio UI at 1440px, dark, slice finished and in the library\nIMAGE_OUT: state/artifacts/screenshots/vp-studio-critic-reader-desktop.png | Reader page for the full 15-minute video at 1440px\nIMAGE_OUT: state/artifacts/screenshots/vp-studio-critic-reader-phone.png | Reader page for the full video at 390px\nIMAGE_OUT: state/artifacts/screenshots/vp-studio-critic-slice-reader-desktop.png | Reader page for the critic's slice at 1440px\nIMAGE_OUT: state/artifacts/screenshots/vp-studio-critic-slice-reader-phone-dark.png | Reader page for the critic's slice at 390px, dark\n\nTo pick this up again: run the two sealed evaluation videos through this build with `base` and compare fact recall against the frozen build's `small` results.",
+        "images": [
+          {
+            "id": "img-c6841122",
+            "name": "vp-studio-critic-desktop-running.png",
+            "relPath": "state/artifacts/screenshots/vp-studio-critic-desktop-running.png",
+            "url": "/api/media/state/artifacts/screenshots/vp-studio-critic-desktop-running.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 167159,
+            "caption": "Studio UI at 1440px, real slice in the queue with four-stage progress",
+            "kind": "output",
+            "stepLabel": "Blind Critic audit of Video Processor Studio Product (:4417) & real-video output",
+            "uploadedAt": "2027-01-01T19:49:45.673Z"
+          },
+          {
+            "id": "img-babd58c9",
+            "name": "vp-studio-critic-phone-running.png",
+            "relPath": "state/artifacts/screenshots/vp-studio-critic-phone-running.png",
+            "url": "/api/media/state/artifacts/screenshots/vp-studio-critic-phone-running.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 164243,
+            "caption": "Studio UI at 390px while the slice is processing",
+            "kind": "output",
+            "stepLabel": "Blind Critic audit of Video Processor Studio Product (:4417) & real-video output",
+            "uploadedAt": "2027-01-01T19:49:45.674Z"
+          },
+          {
+            "id": "img-fe7f9bf0",
+            "name": "vp-studio-critic-desktop-done-dark.png",
+            "relPath": "state/artifacts/screenshots/vp-studio-critic-desktop-done-dark.png",
+            "url": "/api/media/state/artifacts/screenshots/vp-studio-critic-desktop-done-dark.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 254926,
+            "caption": "Studio UI at 1440px, dark, slice finished and in the library",
+            "kind": "output",
+            "stepLabel": "Blind Critic audit of Video Processor Studio Product (:4417) & real-video output",
+            "uploadedAt": "2027-01-01T19:49:45.674Z"
+          },
+          {
+            "id": "img-918a1377",
+            "name": "vp-studio-critic-reader-desktop.png",
+            "relPath": "state/artifacts/screenshots/vp-studio-critic-reader-desktop.png",
+            "url": "/api/media/state/artifacts/screenshots/vp-studio-critic-reader-desktop.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 420600,
+            "caption": "Reader page for the full 15-minute video at 1440px",
+            "kind": "output",
+            "stepLabel": "Blind Critic audit of Video Processor Studio Product (:4417) & real-video output",
+            "uploadedAt": "2027-01-01T19:49:45.674Z"
+          },
+          {
+            "id": "img-8a74e9d5",
+            "name": "vp-studio-critic-reader-phone.png",
+            "relPath": "state/artifacts/screenshots/vp-studio-critic-reader-phone.png",
+            "url": "/api/media/state/artifacts/screenshots/vp-studio-critic-reader-phone.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 235761,
+            "caption": "Reader page for the full video at 390px",
+            "kind": "output",
+            "stepLabel": "Blind Critic audit of Video Processor Studio Product (:4417) & real-video output",
+            "uploadedAt": "2027-01-01T19:49:45.675Z"
+          },
+          {
+            "id": "img-87289f3a",
+            "name": "vp-studio-critic-slice-reader-desktop.png",
+            "relPath": "state/artifacts/screenshots/vp-studio-critic-slice-reader-desktop.png",
+            "url": "/api/media/state/artifacts/screenshots/vp-studio-critic-slice-reader-desktop.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 508166,
+            "caption": "Reader page for the critic's slice at 1440px",
+            "kind": "output",
+            "stepLabel": "Blind Critic audit of Video Processor Studio Product (:4417) & real-video output",
+            "uploadedAt": "2027-01-01T19:49:45.675Z"
+          },
+          {
+            "id": "img-d6f738a1",
+            "name": "vp-studio-critic-slice-reader-phone-dark.png",
+            "relPath": "state/artifacts/screenshots/vp-studio-critic-slice-reader-phone-dark.png",
+            "url": "/api/media/state/artifacts/screenshots/vp-studio-critic-slice-reader-phone-dark.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 252116,
+            "caption": "Reader page for the critic's slice at 390px, dark",
+            "kind": "output",
+            "stepLabel": "Blind Critic audit of Video Processor Studio Product (:4417) & real-video output",
+            "uploadedAt": "2027-01-01T19:49:45.676Z"
+          }
+        ],
+        "tokens": 1294978
+      }
+    ]
+  },
+  "memory": {
+    "playbookMd": "# Playbook — Studio (≤ 35 lines · Archive: PLAYBOOK_ARCHIVE.md)\n\nDistilled lessons only.\n\n- **2026-11-23 · Never keep SQLite databases or active caches under iCloud Desktop:** macOS storage optimization evicts idle files and stalls local servers. Put runtime data in `Application Support/[product]` or `[local-path]`.\n- **2026-11-25 · Strip `ANTHROPIC_API_KEY` for subscription CLI calls:** Pass minimal env (`PATH`, `HOME`, `USER`, `LOGNAME`, `TMPDIR`, `LANG`) and `--setting-sources \"\" --strict-mcp-config --no-session-persistence` so `claude -p` stays lean and on Max subscription.\n- **2026-12-08 · Always enforce `[hidden] { display: none !important; }` in CSS:** Flex/grid layouts override UA `[hidden]` otherwise.\n- **2026-12-08 · Filter public data before building feeds or stats:** Running public redaction after wire generation leaks phantom items.\n- **2026-12-14 · Read `memory/studio/APP_MAP.md` first & use real live paths:** Check `memory/studio/APP_MAP.md` for the specific app before scanning files. Live `Living Worldview` is `Living Worldview/` (not `living-worldview`); live `Room` is `Room/` (never touch `[private-data]` or `[private-keys]`); `Middle` is always hands-off.\n- **2026-12-25 ·** Whoever studies a benchmark's failures must not write the design spec for the fix: cue words and typos leak into the rules. Give builders only category counts, report the first score, and re-score with any hinted words switched off.\n- **2026-12-25 ·** A perfect over-masking score proves nothing if the design notes quoted the benchmark's harmless controls. The checker must write fresh everyday sentences, including ordinary words that double as first names, and score them once.\n- **2026-12-27 ·** A check that compares output with the tool's own extracted input proves nothing was lost afterwards, not that the input was read correctly. Score the reading step separately against the original source.\n- **2026-12-27 ·** When a new layout is compared with a baseline, also give the baseline the same source material and the same length. Otherwise a gain from better input looks like a gain from the layout.\n- **2026-12-27 ·** When a page folds detail behind a \"main point\" label, score that label on unseen material first. If it is wrong more often than right, the first view hides the real point, even though nothing was deleted.\n- **2027-01-01 ·** When swapping in a faster model for one stage, compare its raw output with the slower model's on the same input, then trace the differences into the final result. A later stage can hide errors on easy material that will show on harder material.\n- **2027-01-02 ·** When a reported test failure passes on your machine, don't count the green run as a fix. Write a test that forces the suspected timing, see it fail on the old code, then fix the cause and check every variant that shares that code.\n",
+    "handoffMd": "# Handoff — studio\n\n- **Last updated:** 2027-01-02\n- **Last project:** Three-Style Implementation for Cousin & What's Going On\n- **Step completed:** Audit Feature Parity, Originality & Code Cleanliness\n- **Artifacts:** state/artifacts/proj-beyondtheclaud-studio/\n- **Result:** The What's Going On sample-data preview (port 7520) has now shut down normally too, so nothing from this audit is still running. The result is unchanged: all three restyles (Japanese quiet, Old computer, Hand-drawn) pass in both apps.…\n\n"
+  },
+  "models": {
+    "defaultWorker": "claude-opus-5-6",
+    "projectLead": "gemini-4-neon-medium",
+    "chiefOfOps": "gemini-4-neon-medium",
+    "chiefEngineer": "claude-opus-5-6",
+    "critic": "claude-fable-5-2",
+    "largeScale": "claude-sonnet-5-5"
+  }
+}

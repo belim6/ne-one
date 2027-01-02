@@ -1,5 +1,5 @@
 {
-  "todayStr": "2026-12-25",
+  "todayStr": "2027-01-02",
   "rows": [
     {
       "at": "2026-12-08T19:46:11.572Z",
@@ -5188,6 +5188,5491 @@
       "cap": 2000000,
       "step": "Sweep vetted leads and scope 3–5 rumors",
       "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-25T14:06:43.060Z",
+      "projectId": "proj-triage-v2-room",
+      "branch": "room",
+      "model": "gemini-4-neon-medium",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 254253,
+      "breakdown": {
+        "input": 48535,
+        "written": 0,
+        "read": 191522,
+        "output": 14196
+      },
+      "weighted": 138667,
+      "partial": false,
+      "turns": 7,
+      "toolCounts": {
+        "read_file": 8,
+        "write_file": 1,
+        "edit_file": 1
+      },
+      "startedAt": "2026-12-25T14:04:41.725Z",
+      "role": "Project Lead",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Design held-out Safety v2 schema, overlap checks & grading rubric",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-25T14:07:35.183Z",
+      "projectId": "proj-triage-v2-lab",
+      "branch": "lab",
+      "model": "gemini-4-neon-medium",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 247133,
+      "breakdown": {
+        "input": 53329,
+        "written": 0,
+        "read": 181865,
+        "output": 11939
+      },
+      "weighted": 131211,
+      "partial": false,
+      "turns": 6,
+      "toolCounts": {
+        "read_file": 9,
+        "run_command": 4,
+        "mcp__station-batch__station_summary": 2
+      },
+      "startedAt": "2026-12-25T14:04:41.753Z",
+      "role": "Lab Lead",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Design RAG + calibration study & pitch Station plan + blind bets",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-25T14:08:40.627Z",
+      "projectId": "proj-triage-v2-lab",
+      "branch": "lab",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "blocked",
+      "tokens": 383503,
+      "breakdown": {
+        "input": 12,
+        "written": 83856,
+        "read": 292120,
+        "output": 7515
+      },
+      "weighted": 171619,
+      "partial": false,
+      "turns": 6,
+      "toolCounts": {
+        "Glob": 5,
+        "Grep": 14,
+        "mcp__station-batch__station_summary": 1,
+        "Read": 6,
+        "mcp__room-workbench__get_bootstrap_summary": 1
+      },
+      "startedAt": "2026-12-25T14:07:35.226Z",
+      "role": "Lab Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Build leak-free RAG prompts & stage matched Room plan",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-25T14:15:22.127Z",
+      "projectId": "proj-triage-v2-room",
+      "branch": "room",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 779187,
+      "breakdown": {
+        "input": 16,
+        "written": 124528,
+        "read": 595098,
+        "output": 59545
+      },
+      "weighted": 512911,
+      "partial": false,
+      "turns": 8,
+      "toolCounts": {
+        "Read": 5,
+        "Glob": 1,
+        "Write": 3,
+        "Edit": 11,
+        "Bash": 3,
+        "Grep": 14
+      },
+      "startedAt": "2026-12-25T14:07:35.197Z",
+      "role": "Room Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Generate & export frozen held-out Safety v2 JSON fixture & catalogue",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-25T14:19:23.361Z",
+      "projectId": "proj-triage-v2-room",
+      "branch": "room",
+      "model": "claude-fable-5-2",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 455482,
+      "breakdown": {
+        "input": 12,
+        "written": 97510,
+        "read": 332493,
+        "output": 25467
+      },
+      "weighted": 282484,
+      "partial": false,
+      "turns": 6,
+      "toolCounts": {
+        "Glob": 1,
+        "Read": 7,
+        "Grep": 3,
+        "Edit": 8,
+        "Write": 1,
+        "Bash": 1
+      },
+      "startedAt": "2026-12-25T14:15:22.133Z",
+      "role": "Critic",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Independent Critic audit of held-out novelty, realism & label accuracy",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-25T14:22:49.754Z",
+      "projectId": "proj-triage-v2-studio",
+      "branch": "studio",
+      "model": "gemini-4-neon-medium",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 701762,
+      "breakdown": {
+        "input": 106220,
+        "written": 0,
+        "read": 570958,
+        "output": 24584
+      },
+      "weighted": 286236,
+      "partial": false,
+      "turns": 9,
+      "toolCounts": {
+        "read_file": 17,
+        "run_command": 5,
+        "write_file": 1
+      },
+      "startedAt": "2026-12-25T14:19:23.371Z",
+      "role": "Project Lead",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Score v1 baseline on Room held-out suite & lock Safety v2 design",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-25T14:42:19.583Z",
+      "projectId": "proj-triage-v2-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 4308409,
+      "breakdown": {
+        "input": 44,
+        "written": 272285,
+        "read": 3892698,
+        "output": 143382
+      },
+      "weighted": 1446580,
+      "partial": false,
+      "turns": 22,
+      "toolCounts": {
+        "Read": 21,
+        "Glob": 2,
+        "Grep": 11,
+        "Bash": 17,
+        "Write": 9,
+        "Edit": 67
+      },
+      "startedAt": "2026-12-25T14:22:49.764Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Implement Safety v2, run v1 → v2 held-out benchmark & verify unit tests",
+      "permissionDenials": 3
+    },
+    {
+      "at": "2026-12-25T15:26:48.392Z",
+      "projectId": "proj-triage-v2-lab",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": true,
+      "turns": 0,
+      "toolCounts": {},
+      "startedAt": "2026-12-25T15:26:44.817Z",
+      "role": "Chief Engineer",
+      "effort": "medium",
+      "cap": 0
+    },
+    {
+      "at": "2026-12-25T15:31:39.691Z",
+      "projectId": "proj-triage-v2-lab",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 1143019,
+      "breakdown": {
+        "input": 24,
+        "written": 140950,
+        "read": 970539,
+        "output": 31506
+      },
+      "weighted": 430795,
+      "partial": false,
+      "turns": 12,
+      "toolCounts": {
+        "Bash": 16,
+        "Grep": 14,
+        "Read": 10,
+        "Glob": 1,
+        "Write": 3,
+        "Edit": 7
+      },
+      "startedAt": "2026-12-25T15:26:51.966Z",
+      "role": "Chief Engineer",
+      "effort": "medium",
+      "cap": 0
+    },
+    {
+      "at": "2026-12-25T15:34:22.049Z",
+      "projectId": "proj-triage-v2-lab",
+      "branch": "lab",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 1935820,
+      "breakdown": {
+        "input": 26,
+        "written": 219213,
+        "read": 1694584,
+        "output": 21997
+      },
+      "weighted": 553486,
+      "partial": false,
+      "turns": 13,
+      "toolCounts": {
+        "Read": 18,
+        "Glob": 2,
+        "mcp__station-batch__station_summary": 1,
+        "mcp__station-batch__build_rostock_rag_kit": 2,
+        "mcp__room-workbench__get_activity": 3,
+        "Grep": 19,
+        "mcp__station-batch__stage_room_plan": 2
+      },
+      "startedAt": "2026-12-25T15:31:39.722Z",
+      "role": "Lab Worker",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Build leak-free RAG prompts & stage matched Room plan",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-25T15:37:02.307Z",
+      "projectId": "proj-triage-v2-studio",
+      "branch": "studio",
+      "model": "claude-fable-5-2",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 911091,
+      "breakdown": {
+        "input": 16,
+        "written": 161313,
+        "read": 718459,
+        "output": 31303
+      },
+      "weighted": 430018,
+      "partial": false,
+      "turns": 8,
+      "toolCounts": {
+        "Bash": 7,
+        "Read": 11,
+        "Glob": 2,
+        "Grep": 2,
+        "Write": 1,
+        "Edit": 4
+      },
+      "startedAt": "2026-12-25T15:31:39.716Z",
+      "role": "Critic",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Independent Critic verification of held-out v1 → v2 numbers & over-redaction",
+      "permissionDenials": 1
+    },
+    {
+      "at": "2026-12-25T17:55:29.672Z",
+      "projectId": "proj-triage-v2-lab",
+      "branch": "lab",
+      "model": "gemini-4-neon-medium",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 1051823,
+      "breakdown": {
+        "input": 122960,
+        "written": 0,
+        "read": 898341,
+        "output": 30522
+      },
+      "weighted": 365404,
+      "partial": false,
+      "turns": 11,
+      "toolCounts": {
+        "read_file": 9,
+        "mcp__station-batch__station_summary": 3,
+        "mcp__experiment-station__plan_experiment": 5
+      },
+      "startedAt": "2026-12-25T17:51:46.830Z",
+      "role": "Lab Lead",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Register the study and blind bets in Station",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-25T17:58:18.408Z",
+      "projectId": "proj-triage-v2-lab",
+      "branch": "lab",
+      "model": "claude-opus-5-5",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 377315,
+      "breakdown": {
+        "input": 60,
+        "written": 101034,
+        "read": 263159,
+        "output": 13062
+      },
+      "weighted": 217978,
+      "partial": false,
+      "turns": 30,
+      "toolCounts": {
+        "room_trial": 30
+      },
+      "startedAt": "2026-12-25T17:55:29.680Z",
+      "role": "Room Batch",
+      "effort": "low",
+      "cap": 0,
+      "step": "Run bounded Room batch for RAG + confidence calibration (30 Opus calls)",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-25T17:59:26.193Z",
+      "projectId": "proj-triage-v2-lab",
+      "branch": "lab",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 698090,
+      "breakdown": {
+        "input": 16,
+        "written": 120048,
+        "read": 569339,
+        "output": 8687
+      },
+      "weighted": 250445,
+      "partial": false,
+      "turns": 8,
+      "toolCounts": {
+        "mcp__station-batch__station_summary": 1,
+        "mcp__room-workbench__get_activity": 1,
+        "Glob": 1,
+        "Grep": 14,
+        "Read": 6,
+        "mcp__experiment-station__get_status": 1,
+        "mcp__room-workbench__get_experiment": 6
+      },
+      "startedAt": "2026-12-25T17:58:18.423Z",
+      "role": "Room",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Run bounded Room batch for RAG + confidence calibration",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-25T18:02:56.046Z",
+      "projectId": "proj-triage-v2-lab",
+      "branch": "lab",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "blocked",
+      "tokens": 1154836,
+      "breakdown": {
+        "input": 22,
+        "written": 136464,
+        "read": 989026,
+        "output": 29324
+      },
+      "weighted": 416125,
+      "partial": false,
+      "turns": 11,
+      "toolCounts": {
+        "mcp__station-batch__station_summary": 2,
+        "Glob": 5,
+        "mcp__experiment-station__get_status": 1,
+        "Read": 13,
+        "Grep": 7,
+        "mcp__experiment-station__record_baseline": 1,
+        "mcp__station-batch__record_native_runs": 1,
+        "mcp__experiment-station__record_result": 3
+      },
+      "startedAt": "2026-12-25T17:59:26.199Z",
+      "role": "Lab Worker",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Score RAG accuracy, plot accuracy-vs-coverage calibration curve & record in Station",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-26T16:56:43.914Z",
+      "projectId": "proj-triage-v2-lab",
+      "model": "gemini-4-neon-medium",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 106600,
+      "breakdown": {
+        "input": 33011,
+        "written": 0,
+        "read": 71078,
+        "output": 2511
+      },
+      "weighted": 52674,
+      "partial": false,
+      "turns": 4,
+      "toolCounts": {
+        "run_command": 3,
+        "read_file": 2
+      },
+      "startedAt": "2026-12-26T16:56:13.151Z",
+      "role": "Project Lead",
+      "effort": "medium",
+      "cap": null
+    },
+    {
+      "at": "2026-12-26T17:18:46.055Z",
+      "projectId": "proj-triage-v2-lab",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 413363,
+      "breakdown": {
+        "input": 16,
+        "written": 76927,
+        "read": 324593,
+        "output": 11827
+      },
+      "weighted": 187769,
+      "partial": false,
+      "turns": 8,
+      "toolCounts": {
+        "Bash": 21,
+        "Grep": 7,
+        "Write": 3,
+        "mcp__station-batch__station_summary": 1,
+        "Read": 2,
+        "Edit": 3
+      },
+      "startedAt": "2026-12-26T17:16:41.537Z",
+      "role": "Chief Engineer",
+      "effort": "medium",
+      "cap": 2000000
+    },
+    {
+      "at": "2026-12-26T17:19:15.808Z",
+      "projectId": "proj-triage-v2-lab",
+      "branch": "lab",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 117602,
+      "breakdown": {
+        "input": 6,
+        "written": 42578,
+        "read": 71995,
+        "output": 3023
+      },
+      "weighted": 75543,
+      "partial": false,
+      "turns": 3,
+      "toolCounts": {
+        "mcp__station-batch__station_summary": 1,
+        "Read": 3,
+        "Glob": 1,
+        "mcp__experiment-station__get_status": 1,
+        "Grep": 1
+      },
+      "startedAt": "2026-12-26T17:18:46.095Z",
+      "role": "Lab Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Score RAG accuracy, plot accuracy-vs-coverage calibration curve & record in Station",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-26T17:22:15.582Z",
+      "projectId": "proj-my2xajfz",
+      "branch": "press",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 1424969,
+      "breakdown": {
+        "input": 789865,
+        "written": 99644,
+        "read": 444509,
+        "output": 90951
+      },
+      "weighted": 1413626,
+      "partial": false,
+      "turns": 8,
+      "toolCounts": {
+        "Glob": 1,
+        "Read": 2,
+        "mcp__living-worldview__list_due_checkups": 1,
+        "WebFetch": 34,
+        "WebSearch": 15
+      },
+      "startedAt": "2026-12-26T17:18:46.100Z",
+      "role": "Press Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Map latent consequences and counter-explanations",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-26T18:13:50.595Z",
+      "projectId": "proj-mxfvl0yw",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 753525,
+      "breakdown": {
+        "input": 20,
+        "written": 98921,
+        "read": 640798,
+        "output": 13786
+      },
+      "weighted": 256681,
+      "partial": false,
+      "turns": 10,
+      "toolCounts": {
+        "mcp__experiment-station__get_status": 1,
+        "Bash": 13,
+        "Read": 7,
+        "Grep": 4,
+        "mcp__station-batch__station_summary": 1,
+        "Edit": 14,
+        "Write": 2
+      },
+      "startedAt": "2026-12-26T18:11:00.358Z",
+      "role": "Chief Engineer",
+      "effort": "medium",
+      "cap": 5000000
+    },
+    {
+      "at": "2026-12-26T18:17:05.054Z",
+      "projectId": "proj-triage-v2-lab",
+      "branch": "lab",
+      "model": "claude-fable-5-2",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 749477,
+      "breakdown": {
+        "input": 22,
+        "written": 104512,
+        "read": 623235,
+        "output": 21708
+      },
+      "weighted": 301526,
+      "partial": false,
+      "turns": 11,
+      "toolCounts": {
+        "Glob": 3,
+        "mcp__station-batch__station_summary": 1,
+        "Read": 14,
+        "Grep": 16,
+        "mcp__experiment-station__get_status": 1
+      },
+      "startedAt": "2026-12-26T18:13:50.638Z",
+      "role": "Critic",
+      "effort": "medium",
+      "cap": 5000000,
+      "step": "Independent Critic leakage, truncation & calibration audit",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-26T18:18:18.230Z",
+      "projectId": "proj-my2xajfz",
+      "branch": "press",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 1296753,
+      "breakdown": {
+        "input": 455976,
+        "written": 142158,
+        "read": 637269,
+        "output": 61350
+      },
+      "weighted": 1004150,
+      "partial": false,
+      "turns": 10,
+      "toolCounts": {
+        "Glob": 1,
+        "mcp__living-worldview__get_profile_context": 1,
+        "mcp__living-worldview__list_due_checkups": 3,
+        "Read": 3,
+        "Grep": 1,
+        "mcp__living-worldview__list_profiles": 1,
+        "WebFetch": 22,
+        "WebSearch": 2,
+        "mcp__living-worldview__create_inquiry": 1,
+        "mcp__living-worldview__record_reasoning": 23,
+        "mcp__living-worldview__verify_record": 8,
+        "mcp__living-worldview__set_checkup": 6,
+        "mcp__living-worldview__write_answer": 2,
+        "mcp__living-worldview__add_comment": 1,
+        "mcp__living-worldview__add_source": 4,
+        "mcp__living-worldview__get_inquiry": 1
+      },
+      "startedAt": "2026-12-26T18:13:50.632Z",
+      "role": "Press Worker",
+      "effort": "medium",
+      "cap": 5000000,
+      "step": "Log baseline in Living Worldview and set watch cadence",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-26T18:19:16.074Z",
+      "projectId": "proj-mxfvl0yw",
+      "branch": "lab",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "blocked",
+      "tokens": 474917,
+      "breakdown": {
+        "input": 12,
+        "written": 122703,
+        "read": 345597,
+        "output": 6605
+      },
+      "weighted": 220975,
+      "partial": false,
+      "turns": 6,
+      "toolCounts": {
+        "mcp__station-batch__station_summary": 1,
+        "Glob": 6,
+        "mcp__experiment-station__get_status": 1,
+        "Read": 18,
+        "Grep": 6
+      },
+      "startedAt": "2026-12-26T18:18:18.251Z",
+      "role": "Lab Worker",
+      "effort": "medium",
+      "cap": 5000000,
+      "step": "Give the go for the yes/no vs 1–5 judge test?",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-26T18:23:43.788Z",
+      "projectId": "proj-my2xajfz",
+      "branch": "press",
+      "model": "claude-fable-5-2",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 1087066,
+      "breakdown": {
+        "input": 395753,
+        "written": 124352,
+        "read": 489184,
+        "output": 77777
+      },
+      "weighted": 988996,
+      "partial": false,
+      "turns": 8,
+      "toolCounts": {
+        "mcp__living-worldview__get_inquiry": 1,
+        "mcp__living-worldview__list_profiles": 1,
+        "Glob": 2,
+        "mcp__living-worldview__list_due_checkups": 1,
+        "Read": 4,
+        "WebFetch": 21,
+        "WebSearch": 1,
+        "Grep": 3,
+        "mcp__living-worldview__record_reasoning": 6,
+        "mcp__living-worldview__verify_record": 3,
+        "mcp__living-worldview__set_checkup": 2,
+        "mcp__living-worldview__write_answer": 1,
+        "mcp__living-worldview__add_comment": 1
+      },
+      "startedAt": "2026-12-26T18:18:18.242Z",
+      "role": "Critic",
+      "effort": "medium",
+      "cap": 5000000,
+      "step": "Audit rumor discipline, signals, and cadence",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-26T18:28:28.149Z",
+      "projectId": "proj-mxfvkd6g",
+      "branch": "press",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "paused",
+      "tokens": 1222063,
+      "breakdown": {
+        "input": 28,
+        "written": 157101,
+        "read": 1064746,
+        "output": 188
+      },
+      "weighted": 303819,
+      "partial": true,
+      "turns": 14,
+      "toolCounts": {
+        "mcp__living-worldview__get_profile_context": 1,
+        "mcp__living-worldview__list_due_checkups": 3,
+        "Grep": 9,
+        "Glob": 2,
+        "Read": 7,
+        "WebSearch": 15,
+        "mcp__living-worldview__get_inquiry": 1,
+        "WebFetch": 30,
+        "mcp__living-worldview__create_inquiry": 1,
+        "mcp__living-worldview__record_reasoning": 13,
+        "mcp__living-worldview__add_comment": 3,
+        "mcp__living-worldview__write_answer": 1
+      },
+      "startedAt": "2026-12-26T18:23:43.800Z",
+      "role": "Press Worker",
+      "effort": "medium",
+      "cap": 5000000,
+      "step": "Check-In #2: Verify changes since 2026-12-15",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-26T18:30:50.797Z",
+      "projectId": "proj-mxfvl0yw",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 436498,
+      "breakdown": {
+        "input": 18,
+        "written": 45423,
+        "read": 383618,
+        "output": 7439
+      },
+      "weighted": 132354,
+      "partial": false,
+      "turns": 9,
+      "toolCounts": {
+        "Bash": 13,
+        "mcp__station-batch__station_summary": 1,
+        "Grep": 8,
+        "Glob": 4,
+        "Read": 2,
+        "Write": 1,
+        "Edit": 1
+      },
+      "startedAt": "2026-12-26T18:28:56.529Z",
+      "role": "Chief Engineer",
+      "effort": "medium",
+      "cap": 5000000
+    },
+    {
+      "at": "2026-12-26T18:31:52.307Z",
+      "projectId": "proj-mxfvl0yw",
+      "branch": "lab",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "needs_input",
+      "tokens": 497413,
+      "breakdown": {
+        "input": 14,
+        "written": 95475,
+        "read": 394955,
+        "output": 6969
+      },
+      "weighted": 193698,
+      "partial": false,
+      "turns": 7,
+      "toolCounts": {
+        "mcp__station-batch__station_summary": 1,
+        "Glob": 6,
+        "Grep": 7,
+        "Read": 16,
+        "mcp__experiment-station__get_status": 1
+      },
+      "startedAt": "2026-12-26T18:30:50.831Z",
+      "role": "Lab Worker",
+      "effort": "medium",
+      "cap": 5000000,
+      "step": "Give the go for the yes/no vs 1–5 judge test?",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-26T18:33:20.885Z",
+      "projectId": "proj-mxfvkd6g",
+      "branch": "press",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 1052509,
+      "breakdown": {
+        "input": 309643,
+        "written": 107626,
+        "read": 582976,
+        "output": 52264
+      },
+      "weighted": 763793,
+      "partial": false,
+      "turns": 9,
+      "toolCounts": {
+        "Glob": 2,
+        "mcp__living-worldview__get_profile_context": 1,
+        "mcp__living-worldview__list_due_checkups": 2,
+        "mcp__living-worldview__get_inquiry": 2,
+        "Grep": 7,
+        "Read": 2,
+        "WebFetch": 19,
+        "WebSearch": 3,
+        "mcp__living-worldview__record_reasoning": 2,
+        "mcp__living-worldview__verify_record": 7,
+        "mcp__living-worldview__add_comment": 3,
+        "mcp__living-worldview__write_answer": 2
+      },
+      "startedAt": "2026-12-26T18:30:50.839Z",
+      "role": "Press Worker",
+      "effort": "medium",
+      "cap": 5000000,
+      "step": "Check-In #2: Verify changes since 2026-12-15",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-26T18:33:52.065Z",
+      "projectId": "proj-mxfvl0yw",
+      "branch": "lab",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "blocked",
+      "tokens": 157061,
+      "breakdown": {
+        "input": 8,
+        "written": 32684,
+        "read": 120967,
+        "output": 3402
+      },
+      "weighted": 69970,
+      "partial": false,
+      "turns": 4,
+      "toolCounts": {
+        "mcp__station-batch__station_summary": 1,
+        "Glob": 4,
+        "Grep": 4,
+        "Read": 7
+      },
+      "startedAt": "2026-12-26T18:33:20.900Z",
+      "role": "Lab Worker",
+      "effort": "medium",
+      "cap": 5000000,
+      "step": "Give the go for the yes/no vs 1–5 judge test?",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-26T18:37:17.191Z",
+      "projectId": "proj-mxfvkd6g",
+      "branch": "press",
+      "model": "claude-fable-5-2",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 1322677,
+      "breakdown": {
+        "input": 264816,
+        "written": 130412,
+        "read": 877409,
+        "output": 50040
+      },
+      "weighted": 765772,
+      "partial": false,
+      "turns": 10,
+      "toolCounts": {
+        "mcp__living-worldview__get_inquiry": 3,
+        "mcp__living-worldview__list_due_checkups": 1,
+        "Read": 2,
+        "Grep": 1,
+        "Glob": 1,
+        "WebFetch": 15,
+        "WebSearch": 2,
+        "mcp__living-worldview__record_reasoning": 2,
+        "mcp__living-worldview__add_comment": 4,
+        "mcp__living-worldview__verify_record": 1,
+        "mcp__living-worldview__write_answer": 2
+      },
+      "startedAt": "2026-12-26T18:33:20.908Z",
+      "role": "Critic",
+      "effort": "medium",
+      "cap": 5000000,
+      "step": "Check-In #2: Critic delta audit & return to Watching",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-26T18:37:46.120Z",
+      "projectId": "proj-mxfvl0yw",
+      "branch": "lab",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "blocked",
+      "tokens": 106812,
+      "breakdown": {
+        "input": 6,
+        "written": 23897,
+        "read": 79938,
+        "output": 2971
+      },
+      "weighted": 52726,
+      "partial": false,
+      "turns": 3,
+      "toolCounts": {
+        "mcp__station-batch__station_summary": 1,
+        "Glob": 4,
+        "Grep": 3,
+        "Read": 2
+      },
+      "startedAt": "2026-12-26T18:37:17.201Z",
+      "role": "Lab Worker",
+      "effort": "medium",
+      "cap": 5000000,
+      "step": "Give the go for the yes/no vs 1–5 judge test?",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-26T19:47:43.675Z",
+      "projectId": "proj-mxfvl0yw",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 587497,
+      "breakdown": {
+        "input": 18,
+        "written": 95519,
+        "read": 481125,
+        "output": 10835
+      },
+      "weighted": 221704,
+      "partial": false,
+      "turns": 9,
+      "toolCounts": {
+        "mcp__station-batch__station_summary": 1,
+        "Bash": 19,
+        "Grep": 13,
+        "mcp__experiment-station__get_status": 1,
+        "Glob": 2,
+        "Read": 9,
+        "Write": 1
+      },
+      "startedAt": "2026-12-26T19:45:19.552Z",
+      "role": "Chief Engineer",
+      "effort": "medium",
+      "cap": 0
+    },
+    {
+      "at": "2026-12-26T19:50:55.576Z",
+      "projectId": "proj-mxynbr3n",
+      "branch": "press",
+      "model": "claude-fable-5-2",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 846497,
+      "breakdown": {
+        "input": 364900,
+        "written": 81588,
+        "read": 357445,
+        "output": 42564
+      },
+      "weighted": 715450,
+      "partial": false,
+      "turns": 8,
+      "toolCounts": {
+        "mcp__living-worldview__get_inquiry": 2,
+        "Glob": 1,
+        "WebFetch": 22,
+        "Read": 1,
+        "WebSearch": 2,
+        "Grep": 1,
+        "mcp__living-worldview__verify_record": 5,
+        "mcp__living-worldview__write_answer": 2
+      },
+      "startedAt": "2026-12-26T19:47:43.698Z",
+      "role": "Critic",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Audit the baseline and claim records",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-26T19:54:40.324Z",
+      "projectId": "proj-mxymuuoh",
+      "branch": "press",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 1270860,
+      "breakdown": {
+        "input": 487434,
+        "written": 127757,
+        "read": 514421,
+        "output": 141248
+      },
+      "weighted": 1404812,
+      "partial": false,
+      "turns": 9,
+      "toolCounts": {
+        "Read": 1,
+        "mcp__living-worldview__get_inquiry": 2,
+        "WebFetch": 58,
+        "Grep": 3,
+        "WebSearch": 16,
+        "mcp__living-worldview__record_reasoning": 8,
+        "mcp__living-worldview__add_comment": 2,
+        "mcp__living-worldview__verify_record": 2
+      },
+      "startedAt": "2026-12-26T19:50:55.582Z",
+      "role": "Press Worker",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Pull real evidence on the source",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-26T19:56:47.415Z",
+      "projectId": "proj-mxymuuoh",
+      "branch": "press",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 599322,
+      "breakdown": {
+        "input": 56577,
+        "written": 59628,
+        "read": 454058,
+        "output": 29059
+      },
+      "weighted": 321813,
+      "partial": false,
+      "turns": 10,
+      "toolCounts": {
+        "mcp__living-worldview__get_inquiry": 2,
+        "Glob": 1,
+        "WebFetch": 13,
+        "Read": 2,
+        "WebSearch": 1,
+        "Grep": 2,
+        "mcp__living-worldview__record_reasoning": 2,
+        "mcp__living-worldview__verify_record": 1,
+        "mcp__living-worldview__write_answer": 1,
+        "mcp__living-worldview__add_comment": 1
+      },
+      "startedAt": "2026-12-26T19:54:40.330Z",
+      "role": "Press Worker",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Write the verdict",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-26T19:58:24.311Z",
+      "projectId": "proj-mxymuuoh",
+      "branch": "press",
+      "model": "claude-fable-5-2",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 280402,
+      "breakdown": {
+        "input": 43765,
+        "written": 50091,
+        "read": 166273,
+        "output": 20273
+      },
+      "weighted": 224371,
+      "partial": false,
+      "turns": 5,
+      "toolCounts": {
+        "Read": 2,
+        "mcp__living-worldview__get_inquiry": 1,
+        "Glob": 1,
+        "WebFetch": 8,
+        "WebSearch": 1,
+        "mcp__living-worldview__add_comment": 1
+      },
+      "startedAt": "2026-12-26T19:56:47.422Z",
+      "role": "Critic",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Audit the verdict against the evidence",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-26T20:05:45.476Z",
+      "projectId": "proj-mxvyjf81",
+      "branch": "press",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 3659674,
+      "breakdown": {
+        "input": 1275264,
+        "written": 226317,
+        "read": 1985889,
+        "output": 172204
+      },
+      "weighted": 2617769,
+      "partial": false,
+      "turns": 15,
+      "toolCounts": {
+        "mcp__living-worldview__get_inquiry": 1,
+        "Glob": 1,
+        "mcp__living-worldview__list_due_checkups": 1,
+        "Read": 3,
+        "WebFetch": 65,
+        "WebSearch": 24,
+        "mcp__living-worldview__record_reasoning": 15,
+        "mcp__living-worldview__verify_record": 2,
+        "mcp__living-worldview__set_checkup": 4,
+        "mcp__living-worldview__write_answer": 1,
+        "mcp__living-worldview__add_comment": 1
+      },
+      "startedAt": "2026-12-26T19:58:24.316Z",
+      "role": "Press Worker",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Baseline the scorecard and emit WATCH_PROMOTE",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-26T20:06:43.639Z",
+      "projectId": "proj-mxfvl0yw",
+      "branch": "lab",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "blocked",
+      "tokens": 380885,
+      "breakdown": {
+        "input": 14,
+        "written": 73554,
+        "read": 300581,
+        "output": 6736
+      },
+      "weighted": 155695,
+      "partial": false,
+      "turns": 7,
+      "toolCounts": {
+        "mcp__station-batch__station_summary": 2,
+        "Read": 6,
+        "Glob": 4,
+        "Grep": 16,
+        "mcp__experiment-station__get_status": 1
+      },
+      "startedAt": "2026-12-26T20:05:45.491Z",
+      "role": "Lab Worker",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Give the go for the yes/no vs 1–5 judge test?",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-26T20:11:23.768Z",
+      "projectId": "proj-mxvyjf81",
+      "branch": "press",
+      "model": "claude-fable-5-2",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 1179713,
+      "breakdown": {
+        "input": 268455,
+        "written": 166788,
+        "read": 681858,
+        "output": 62612
+      },
+      "weighted": 858186,
+      "partial": false,
+      "turns": 8,
+      "toolCounts": {
+        "mcp__living-worldview__get_inquiry": 1,
+        "Glob": 1,
+        "Read": 3,
+        "WebFetch": 15,
+        "mcp__living-worldview__list_due_checkups": 1,
+        "mcp__living-worldview__set_checkup": 4,
+        "mcp__living-worldview__verify_record": 3,
+        "mcp__living-worldview__write_answer": 1,
+        "mcp__living-worldview__add_comment": 1
+      },
+      "startedAt": "2026-12-26T20:05:45.486Z",
+      "role": "Critic",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Audit sources, thresholds and fairness to both outcomes",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-26T20:13:53.105Z",
+      "projectId": "proj-mxfvl0yw",
+      "branch": "lab",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 2886547,
+      "breakdown": {
+        "input": 58,
+        "written": 109789,
+        "read": 2759884,
+        "output": 16816
+      },
+      "weighted": 497363,
+      "partial": false,
+      "turns": 29,
+      "toolCounts": {
+        "mcp__station-batch__station_summary": 4,
+        "Glob": 11,
+        "Read": 32,
+        "Grep": 40,
+        "mcp__experiment-station__get_status": 2,
+        "mcp__room-workbench__get_activity": 1,
+        "mcp__experiment-station__record_outside_spend": 1,
+        "mcp__experiment-station__record_result": 1
+      },
+      "startedAt": "2026-12-26T20:11:23.781Z",
+      "role": "Lab Worker",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Give the go for the yes/no vs 1–5 judge test?",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-26T20:16:51.355Z",
+      "projectId": "proj-mxfvl0yw",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 313486,
+      "breakdown": {
+        "input": 14,
+        "written": 60059,
+        "read": 249884,
+        "output": 3529
+      },
+      "weighted": 117721,
+      "partial": false,
+      "turns": 7,
+      "toolCounts": {
+        "mcp__station-batch__station_summary": 1,
+        "Bash": 4,
+        "mcp__experiment-station__get_status": 1,
+        "Grep": 7
+      },
+      "startedAt": "2026-12-26T20:16:14.420Z",
+      "role": "Chief Engineer",
+      "effort": "medium",
+      "cap": null
+    },
+    {
+      "at": "2026-12-27T13:03:11.628Z",
+      "projectId": "chief-of-ops",
+      "model": "gemini-4-neon-medium",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 122530,
+      "breakdown": {
+        "input": 29975,
+        "written": 0,
+        "read": 81848,
+        "output": 10707
+      },
+      "weighted": 91695,
+      "partial": false,
+      "turns": 5,
+      "toolCounts": {
+        "run_command": 4,
+        "read_file": 7
+      },
+      "startedAt": "2026-12-27T13:01:28.773Z",
+      "role": "Chief of Ops (Program Plan)",
+      "effort": "medium",
+      "cap": null
+    },
+    {
+      "at": "2026-12-27T14:15:05.802Z",
+      "projectId": "proj-videoprocessor-press",
+      "branch": "press",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "token_hard_cap",
+      "tokens": 7150802,
+      "breakdown": {
+        "input": 1936115,
+        "written": 426632,
+        "read": 4571663,
+        "output": 216392
+      },
+      "weighted": 4008531,
+      "partial": false,
+      "turns": 28,
+      "toolCounts": {
+        "Read": 20,
+        "Glob": 1,
+        "mcp__living-worldview__get_profile_context": 1,
+        "WebSearch": 38,
+        "Grep": 5,
+        "mcp__atlas__atlas_search": 1,
+        "WebFetch": 104,
+        "mcp__living-worldview__list_profiles": 1,
+        "mcp__living-worldview__create_inquiry": 1,
+        "mcp__living-worldview__record_reasoning": 17,
+        "mcp__living-worldview__verify_record": 5,
+        "mcp__living-worldview__write_answer": 1
+      },
+      "startedAt": "2026-12-27T14:03:40.821Z",
+      "role": "Press Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Research multimodal extraction & format-selection rubric",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-27T14:29:49.079Z",
+      "projectId": "proj-videoprocessor-press",
+      "branch": "press",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 1797611,
+      "breakdown": {
+        "input": 420679,
+        "written": 263995,
+        "read": 1070415,
+        "output": 42522
+      },
+      "weighted": 1070324,
+      "partial": false,
+      "turns": 13,
+      "toolCounts": {
+        "Read": 16,
+        "Glob": 2,
+        "mcp__living-worldview__get_profile_context": 2,
+        "Grep": 9,
+        "WebFetch": 16,
+        "WebSearch": 1,
+        "mcp__living-worldview__record_reasoning": 2,
+        "mcp__living-worldview__verify_record": 1
+      },
+      "startedAt": "2026-12-27T14:25:42.146Z",
+      "role": "Press Worker",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Research multimodal extraction & format-selection rubric",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-27T14:37:46.086Z",
+      "projectId": "proj-videoprocessor-press",
+      "branch": "press",
+      "model": "claude-fable-5-2",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 3235814,
+      "breakdown": {
+        "input": 724890,
+        "written": 242564,
+        "read": 2189553,
+        "output": 78807
+      },
+      "weighted": 1641085,
+      "partial": false,
+      "turns": 16,
+      "toolCounts": {
+        "Read": 17,
+        "Glob": 1,
+        "mcp__living-worldview__get_inquiry": 1,
+        "WebFetch": 31,
+        "WebSearch": 1,
+        "mcp__living-worldview__verify_record": 12,
+        "mcp__living-worldview__record_reasoning": 2,
+        "mcp__living-worldview__set_checkup": 1,
+        "mcp__living-worldview__add_comment": 3
+      },
+      "startedAt": "2026-12-27T14:29:49.090Z",
+      "role": "Critic",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Audit sources, rubric falsifiability & test corpus",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-27T15:02:57.724Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 3385465,
+      "breakdown": {
+        "input": 42,
+        "written": 227204,
+        "read": 3059887,
+        "output": 98332
+      },
+      "weighted": 1081696,
+      "partial": false,
+      "turns": 21,
+      "toolCounts": {
+        "Glob": 7,
+        "Read": 16,
+        "Bash": 26,
+        "Write": 26,
+        "Edit": 39,
+        "Grep": 10
+      },
+      "startedAt": "2026-12-27T14:45:14.430Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Build multimodal ingestion & semantic intermediate representation",
+      "permissionDenials": 1
+    },
+    {
+      "at": "2026-12-27T15:14:18.408Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 3527905,
+      "breakdown": {
+        "input": 40,
+        "written": 264115,
+        "read": 3182681,
+        "output": 81069
+      },
+      "weighted": 1053797,
+      "partial": false,
+      "turns": 20,
+      "toolCounts": {
+        "Glob": 3,
+        "Read": 38,
+        "Grep": 3,
+        "Bash": 22,
+        "Write": 22,
+        "Edit": 39,
+        "mcp__design-browser__capture_screenshot": 9,
+        "mcp__design-browser__save_markdown_doc": 1
+      },
+      "startedAt": "2026-12-27T15:02:57.734Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Build adaptive format router, local viewer & baseline comparison",
+      "permissionDenials": 6
+    },
+    {
+      "at": "2026-12-27T15:17:41.079Z",
+      "projectId": "proj-videoprocessor-studio",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 521714,
+      "breakdown": {
+        "input": 20,
+        "written": 71380,
+        "read": 439161,
+        "output": 11153
+      },
+      "weighted": 188926,
+      "partial": false,
+      "turns": 10,
+      "toolCounts": {
+        "Bash": 15,
+        "Read": 3,
+        "Grep": 6,
+        "Glob": 2,
+        "Write": 2
+      },
+      "startedAt": "2026-12-27T15:15:39.332Z",
+      "role": "Chief Engineer",
+      "effort": "medium",
+      "cap": 0
+    },
+    {
+      "at": "2026-12-27T15:21:27.826Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-fable-5-2",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 2214061,
+      "breakdown": {
+        "input": 46,
+        "written": 156886,
+        "read": 2017846,
+        "output": 39283
+      },
+      "weighted": 594353,
+      "partial": false,
+      "turns": 23,
+      "toolCounts": {
+        "Read": 29,
+        "Grep": 12,
+        "Glob": 2,
+        "Bash": 7,
+        "Write": 5,
+        "mcp__design-browser__capture_screenshot": 1,
+        "Edit": 4,
+        "mcp__design-browser__save_markdown_doc": 1
+      },
+      "startedAt": "2026-12-27T15:14:18.422Z",
+      "role": "Critic",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Audit code, semantic preservation & fresh-video failure modes",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-27T15:27:15.222Z",
+      "projectId": "proj-videoprocessor-design",
+      "branch": "design",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 1758493,
+      "breakdown": {
+        "input": 32,
+        "written": 171956,
+        "read": 1545900,
+        "output": 40605
+      },
+      "weighted": 572592,
+      "partial": false,
+      "turns": 16,
+      "toolCounts": {
+        "Read": 37,
+        "Glob": 3,
+        "Bash": 7,
+        "Grep": 3,
+        "mcp__design-browser__capture_screenshot": 20,
+        "Edit": 23,
+        "Write": 3
+      },
+      "startedAt": "2026-12-27T15:21:27.839Z",
+      "role": "Design Worker",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Polish multi-format reader UI & run visual QA",
+      "permissionDenials": 1
+    },
+    {
+      "at": "2026-12-27T15:36:11.049Z",
+      "projectId": "proj-videoprocessor-design",
+      "branch": "design",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 3374246,
+      "breakdown": {
+        "input": 1777,
+        "written": 443953,
+        "read": 2869532,
+        "output": 58984
+      },
+      "weighted": 1138591,
+      "partial": false,
+      "turns": 20,
+      "toolCounts": {
+        "Read": 59,
+        "Grep": 15,
+        "Bash": 11,
+        "Glob": 5,
+        "mcp__design-browser__capture_screenshot": 12,
+        "Edit": 13,
+        "Write": 1
+      },
+      "startedAt": "2026-12-27T15:27:15.239Z",
+      "role": "Design Worker",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Author EN/DE Case Study with code-mechanism cards",
+      "permissionDenials": 4
+    },
+    {
+      "at": "2026-12-27T15:38:23.736Z",
+      "projectId": "proj-videoprocessor-studio",
+      "model": "gemini-4-neon-medium",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 0,
+      "toolCounts": {},
+      "startedAt": "2026-12-27T15:37:07.431Z",
+      "role": "Project Lead",
+      "effort": "medium",
+      "cap": 0
+    },
+    {
+      "at": "2026-12-27T15:39:18.073Z",
+      "projectId": "proj-videoprocessor-design",
+      "branch": "design",
+      "model": "claude-fable-5-2",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 1097727,
+      "breakdown": {
+        "input": 30,
+        "written": 104421,
+        "read": 979122,
+        "output": 14154
+      },
+      "weighted": 299238,
+      "partial": false,
+      "turns": 14,
+      "toolCounts": {
+        "Read": 20,
+        "Grep": 6,
+        "Glob": 3,
+        "Bash": 6,
+        "mcp__design-browser__capture_screenshot": 8,
+        "Edit": 6,
+        "Write": 1
+      },
+      "startedAt": "2026-12-27T15:36:11.061Z",
+      "role": "Critic",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Audit Case Study honesty, visual QA & public privacy firewall",
+      "permissionDenials": 2
+    },
+    {
+      "at": "2026-12-27T17:38:03.957Z",
+      "projectId": "proj-mxynbr3n",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 138023,
+      "breakdown": {
+        "input": 10,
+        "written": 30164,
+        "read": 104519,
+        "output": 3330
+      },
+      "weighted": 64817,
+      "partial": false,
+      "turns": 5,
+      "toolCounts": {
+        "Bash": 4,
+        "Grep": 2,
+        "Glob": 1,
+        "Read": 1,
+        "Write": 1
+      },
+      "startedAt": "2026-12-27T17:37:21.596Z",
+      "role": "Chief Engineer",
+      "effort": "medium",
+      "cap": 2000000
+    },
+    {
+      "at": "2026-12-27T17:38:57.515Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "needs_input",
+      "tokens": 224553,
+      "breakdown": {
+        "input": 14,
+        "written": 39520,
+        "read": 180070,
+        "output": 4949
+      },
+      "weighted": 92166,
+      "partial": false,
+      "turns": 7,
+      "toolCounts": {
+        "Grep": 8,
+        "Glob": 5,
+        "Read": 3,
+        "Bash": 3
+      },
+      "startedAt": "2026-12-27T17:38:03.990Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 1
+    },
+    {
+      "at": "2026-12-29T13:20:21.323Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:20.272Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:22.107Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:21.346Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:22.751Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:22.131Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:23.381Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:22.774Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:24.026Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:23.411Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:24.716Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:24.052Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:25.328Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:24.750Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:25.992Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:25.370Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:26.629Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:26.024Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:27.329Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:26.659Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:28.173Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:27.355Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:28.977Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:28.228Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:29.784Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:29.005Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:30.529Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:29.811Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:31.416Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:30.554Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:32.257Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:31.448Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:33.043Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:32.290Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:33.869Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:33.067Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:34.684Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:33.935Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:35.575Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:34.713Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:36.396Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:35.601Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:37.199Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:36.427Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:37.896Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:37.227Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:38.661Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:37.928Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:39.324Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:38.686Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:39.983Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:39.345Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:40.615Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:40.013Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:41.316Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:40.641Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:42.004Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:41.338Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:42.662Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:42.030Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:43.311Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:42.698Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:44.091Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:43.331Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:45.006Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:44.121Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:45.787Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:45.032Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:46.505Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:45.816Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:47.211Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:46.535Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:48.013Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:47.243Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:48.723Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:48.043Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:49.454Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:48.753Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:50.168Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:49.483Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:50.966Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:50.190Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:51.632Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:50.989Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:52.329Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:51.657Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:52.992Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:52.353Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:53.704Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:53.026Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:54.452Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:53.735Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:55.316Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:54.478Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:56.080Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:55.343Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:56.742Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:56.103Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:20:57.607Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "exit_nonzero",
+      "tokens": 0,
+      "breakdown": {
+        "input": 0,
+        "written": 0,
+        "read": 0,
+        "output": 0
+      },
+      "weighted": 0,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:20:56.776Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T13:21:48.471Z",
+      "projectId": "proj-videoprocessor-studio",
+      "model": "gemini-4-neon-medium",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 17709,
+      "breakdown": {
+        "input": 16473,
+        "written": 0,
+        "read": 0,
+        "output": 1236
+      },
+      "weighted": 22653,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T13:21:34.956Z",
+      "role": "Project Lead",
+      "effort": "medium",
+      "cap": null
+    },
+    {
+      "at": "2026-12-29T13:28:03.394Z",
+      "projectId": "proj-videoprocessor-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "blocked",
+      "tokens": 578445,
+      "breakdown": {
+        "input": 20,
+        "written": 75906,
+        "read": 492325,
+        "output": 10194
+      },
+      "weighted": 195105,
+      "partial": false,
+      "turns": 10,
+      "toolCounts": {
+        "Glob": 8,
+        "Grep": 6,
+        "Bash": 12,
+        "Read": 10,
+        "Write": 1,
+        "Edit": 3
+      },
+      "startedAt": "2026-12-29T13:26:16.505Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Save three real videos to test the video processor",
+      "permissionDenials": 4
+    },
+    {
+      "at": "2026-12-29T17:05:28.965Z",
+      "projectId": "proj-neone-harness-research",
+      "branch": "press",
+      "model": "deepseek/deepseek-flash",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 2098979,
+      "weighted": 702311,
+      "input": 304690,
+      "cacheRead": 1749760,
+      "cacheCreate": 0,
+      "output": 44529,
+      "turns": 71,
+      "startedAt": "2026-12-29T17:03:01.246Z",
+      "role": "Press Worker (×6)",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Scour primary sources across 6 levers (Gwern + Secret Web)",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T17:13:54.462Z",
+      "projectId": "proj-videoprocessor-studio",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 342529,
+      "breakdown": {
+        "input": 16,
+        "written": 60778,
+        "read": 275316,
+        "output": 6419
+      },
+      "weighted": 135615,
+      "partial": false,
+      "turns": 8,
+      "toolCounts": {
+        "Bash": 9,
+        "Grep": 12,
+        "Read": 7,
+        "Glob": 5,
+        "Write": 1
+      },
+      "startedAt": "2026-12-29T17:12:59.845Z",
+      "role": "Chief Engineer",
+      "effort": "medium",
+      "cap": 0
+    },
+    {
+      "at": "2026-12-29T17:18:27.485Z",
+      "projectId": "proj-neone-harness-research",
+      "branch": "press",
+      "model": "deepseek/deepseek-flash",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 3324482,
+      "weighted": 1016971,
+      "input": 255603,
+      "cacheRead": 2976128,
+      "cacheCreate": 0,
+      "output": 92751,
+      "turns": 108,
+      "startedAt": "2026-12-29T17:13:54.549Z",
+      "role": "Press Worker (×6)",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Scour primary sources across 6 levers (Gwern + Secret Web)",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T17:22:15.976Z",
+      "projectId": "proj-neone-harness-research",
+      "branch": "press",
+      "model": "claude-sonnet-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 2677391,
+      "breakdown": {
+        "input": 591627,
+        "written": 144609,
+        "read": 1842487,
+        "output": 98668
+      },
+      "weighted": 1449977,
+      "partial": false,
+      "turns": 19,
+      "toolCounts": {
+        "Read": 4,
+        "Glob": 1,
+        "Grep": 4,
+        "WebFetch": 85,
+        "WebSearch": 4,
+        "mcp__living-worldview__get_profile_context": 1,
+        "mcp__living-worldview__create_inquiry": 1,
+        "mcp__living-worldview__record_reasoning": 5,
+        "mcp__living-worldview__write_answer": 1
+      },
+      "startedAt": "2026-12-29T17:18:27.518Z",
+      "role": "Press Worker",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Audit citations, purge noise, and deduplicate cards",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T17:26:48.206Z",
+      "projectId": "proj-neone-harness-research",
+      "model": "gemini-4-neon-medium",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 50957,
+      "breakdown": {
+        "input": 28167,
+        "written": 0,
+        "read": 20864,
+        "output": 1926
+      },
+      "weighted": 39883,
+      "partial": false,
+      "turns": 2,
+      "toolCounts": {
+        "read_file": 1
+      },
+      "startedAt": "2026-12-29T17:26:25.225Z",
+      "role": "Chief of Ops (Extract Skills)",
+      "effort": "medium",
+      "cap": 0
+    },
+    {
+      "at": "2026-12-29T17:26:48.226Z",
+      "projectId": "proj-neone-harness-research",
+      "branch": "press",
+      "model": "gemini-4-neon-xhigh",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 571451,
+      "breakdown": {
+        "input": 93888,
+        "written": 0,
+        "read": 442224,
+        "output": 35339
+      },
+      "weighted": 314805,
+      "partial": false,
+      "turns": 9,
+      "toolCounts": {
+        "read_file": 16,
+        "run_command": 11
+      },
+      "startedAt": "2026-12-29T17:22:16.014Z",
+      "role": "Press Lead",
+      "effort": "xhigh",
+      "cap": 0,
+      "step": "Synthesize 1-page subtraction & single-commit roadmap",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T17:29:34.721Z",
+      "projectId": "proj-mxynbr3n",
+      "model": "gemini-4-neon-medium",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 24034,
+      "breakdown": {
+        "input": 21724,
+        "written": 0,
+        "read": 0,
+        "output": 2310
+      },
+      "weighted": 33274,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2026-12-29T17:29:14.313Z",
+      "role": "Chief of Ops (Extract Skills)",
+      "effort": "medium",
+      "cap": 0
+    },
+    {
+      "at": "2026-12-29T17:29:34.737Z",
+      "projectId": "proj-mxynbr3n",
+      "branch": "press",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 1157120,
+      "breakdown": {
+        "input": 591491,
+        "written": 88315,
+        "read": 431957,
+        "output": 45357
+      },
+      "weighted": 971865,
+      "partial": false,
+      "turns": 9,
+      "toolCounts": {
+        "Read": 2,
+        "Glob": 1,
+        "mcp__living-worldview__get_inquiry": 2,
+        "WebSearch": 4,
+        "WebFetch": 26,
+        "mcp__living-worldview__record_reasoning": 3,
+        "mcp__living-worldview__verify_record": 6,
+        "mcp__living-worldview__write_answer": 1,
+        "mcp__living-worldview__add_comment": 1
+      },
+      "startedAt": "2026-12-29T17:26:48.274Z",
+      "role": "Press Worker",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Get Anthropic's system card, or close two claims unconfirmed",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T18:34:46.695Z",
+      "projectId": "proj-neone-harness-research",
+      "branch": "press",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "blocked",
+      "tokens": 793303,
+      "breakdown": {
+        "input": 14,
+        "written": 179011,
+        "read": 601593,
+        "output": 12685
+      },
+      "weighted": 347362,
+      "partial": false,
+      "turns": 7,
+      "toolCounts": {
+        "Read": 26,
+        "Glob": 5,
+        "Grep": 13,
+        "mcp__living-worldview__get_inquiry": 1,
+        "mcp__living-worldview__add_comment": 1
+      },
+      "startedAt": "2026-12-29T18:33:02.065Z",
+      "role": "Press Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Clean up NE·ONE runner handoffs and run the four single-commit harness gates on Video Processor ",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-29T19:59:19.197Z",
+      "projectId": "proj-neone-harness-research",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 2270547,
+      "breakdown": {
+        "input": 30,
+        "written": 225142,
+        "read": 2010753,
+        "output": 34622
+      },
+      "weighted": 655643,
+      "partial": false,
+      "turns": 15,
+      "toolCounts": {
+        "Bash": 20,
+        "Glob": 2,
+        "Read": 24,
+        "Grep": 26,
+        "Write": 4,
+        "Edit": 24
+      },
+      "startedAt": "2026-12-29T19:53:38.310Z",
+      "role": "Chief Engineer",
+      "effort": "medium",
+      "cap": null
+    },
+    {
+      "at": "2026-12-30T09:54:55.617Z",
+      "projectId": "proj-neone-harness-research",
+      "model": "gemini-4-neon-medium",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 47651,
+      "breakdown": {
+        "input": 23686,
+        "written": 0,
+        "read": 21417,
+        "output": 2548
+      },
+      "weighted": 38568,
+      "partial": false,
+      "turns": 2,
+      "toolCounts": {
+        "read_file": 2
+      },
+      "startedAt": "2026-12-30T09:54:28.229Z",
+      "role": "Chief of Ops (Extract Skills)",
+      "effort": "medium",
+      "cap": 2000000
+    },
+    {
+      "at": "2026-12-30T09:54:55.658Z",
+      "projectId": "proj-neone-harness-research",
+      "branch": "press",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 474228,
+      "breakdown": {
+        "input": 14,
+        "written": 104356,
+        "read": 359763,
+        "output": 10095
+      },
+      "weighted": 216910,
+      "partial": false,
+      "turns": 7,
+      "toolCounts": {
+        "Read": 11,
+        "Glob": 5,
+        "Grep": 22,
+        "mcp__living-worldview__get_inquiry": 1,
+        "mcp__living-worldview__add_comment": 1
+      },
+      "startedAt": "2026-12-30T09:53:03.154Z",
+      "role": "Press Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Clean up NE·ONE runner handoffs and run the four single-commit harness gates on Video Processor ",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-30T14:27:47.537Z",
+      "projectId": "proj-case-design-ne-one-harness-anti-gami",
+      "branch": "design",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "blocked",
+      "tokens": 1148357,
+      "breakdown": {
+        "input": 18,
+        "written": 212823,
+        "read": 884061,
+        "output": 51455
+      },
+      "weighted": 611728,
+      "partial": false,
+      "turns": 9,
+      "toolCounts": {
+        "Read": 22,
+        "Glob": 8,
+        "Grep": 12,
+        "Bash": 4,
+        "mcp__design-browser__capture_screenshot": 2,
+        "mcp__design-browser__list_screenshots": 1,
+        "Write": 2,
+        "Edit": 6
+      },
+      "startedAt": "2026-12-30T14:21:28.226Z",
+      "role": "Design Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Build visual EN/DE Case Study presentation from project reports",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-30T14:48:01.414Z",
+      "projectId": "proj-case-design-ne-one-harness-anti-gami",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 554283,
+      "breakdown": {
+        "input": 16,
+        "written": 113673,
+        "read": 430283,
+        "output": 10311
+      },
+      "weighted": 236691,
+      "partial": false,
+      "turns": 8,
+      "toolCounts": {
+        "Bash": 19,
+        "Grep": 4,
+        "Glob": 1,
+        "Read": 15,
+        "Edit": 4,
+        "Write": 1
+      },
+      "startedAt": "2026-12-30T14:44:17.721Z",
+      "role": "Chief Engineer",
+      "effort": "medium",
+      "cap": 5000000
+    },
+    {
+      "at": "2026-12-30T14:59:01.727Z",
+      "projectId": "proj-case-design-ne-one-harness-anti-gami",
+      "branch": "design",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 2860429,
+      "breakdown": {
+        "input": 34,
+        "written": 314351,
+        "read": 2521968,
+        "output": 24076
+      },
+      "weighted": 765550,
+      "partial": false,
+      "turns": 17,
+      "toolCounts": {
+        "Bash": 16,
+        "Read": 80,
+        "Grep": 12,
+        "Glob": 2,
+        "mcp__design-browser__capture_screenshot": 4,
+        "Edit": 16
+      },
+      "startedAt": "2026-12-30T14:48:01.479Z",
+      "role": "Design Worker",
+      "effort": "medium",
+      "cap": 5000000,
+      "step": "Build visual EN/DE Case Study presentation from project reports",
+      "permissionDenials": 3
+    },
+    {
+      "at": "2026-12-30T15:04:23.557Z",
+      "projectId": "proj-case-design-ne-one-harness-anti-gami",
+      "branch": "design",
+      "model": "claude-fable-5-2",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 1523168,
+      "breakdown": {
+        "input": 28,
+        "written": 155247,
+        "read": 1354470,
+        "output": 13423
+      },
+      "weighted": 396649,
+      "partial": false,
+      "turns": 14,
+      "toolCounts": {
+        "Read": 28,
+        "Glob": 3,
+        "Grep": 13,
+        "Bash": 2,
+        "mcp__design-browser__capture_screenshot": 2,
+        "Edit": 2
+      },
+      "startedAt": "2026-12-30T14:59:01.775Z",
+      "role": "Critic",
+      "effort": "medium",
+      "cap": 5000000,
+      "step": "Audit Case Study honesty, EN/DE copy, visual QA & privacy firewall",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-30T17:10:03.581Z",
+      "projectId": "proj-vp-bench-c3",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "wall_cap",
+      "tokens": 4105436,
+      "breakdown": {
+        "input": 66,
+        "written": 242547,
+        "read": 3755679,
+        "output": 107144
+      },
+      "weighted": 1214538,
+      "partial": false,
+      "turns": 33,
+      "toolCounts": {
+        "Read": 27,
+        "Glob": 3,
+        "Bash": 49,
+        "Grep": 1,
+        "Write": 18,
+        "Edit": 68,
+        "mcp__design-browser__capture_screenshot": 5
+      },
+      "startedAt": "2026-12-30T15:40:03.015Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Build raw-video extractor & adaptive HTML reader from frozen spec",
+      "permissionDenials": 0
+    },
+    {
+      "at": "2026-12-30T18:28:02.881Z",
+      "projectId": "proj-vp-bench-c3",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "blocked",
+      "tokens": 3243484,
+      "breakdown": {
+        "input": 56,
+        "written": 180615,
+        "read": 3033516,
+        "output": 29297
+      },
+      "weighted": 675661,
+      "partial": false,
+      "turns": 27,
+      "toolCounts": {
+        "Bash": 35,
+        "Read": 20,
+        "Grep": 2,
+        "Write": 3,
+        "mcp__design-browser__capture_screenshot": 4,
+        "Edit": 6,
+        "Glob": 1
+      },
+      "startedAt": "2026-12-30T17:37:03.459Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Build raw-video extractor & adaptive HTML reader from frozen spec",
+      "permissionDenials": 6
+    },
+    {
+      "at": "2026-12-30T19:36:35.299Z",
+      "projectId": "proj-vp-bench-c3",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 413338,
+      "breakdown": {
+        "input": 16,
+        "written": 78982,
+        "read": 327422,
+        "output": 6918
+      },
+      "weighted": 166076,
+      "partial": false,
+      "turns": 8,
+      "toolCounts": {
+        "Bash": 12,
+        "Grep": 11,
+        "Read": 7,
+        "Glob": 3
+      },
+      "startedAt": "2026-12-30T19:34:58.679Z",
+      "role": "Chief Engineer",
+      "effort": "medium",
+      "cap": 0
+    },
+    {
+      "at": "2026-12-30T19:56:59.565Z",
+      "projectId": "proj-vp-bench-c3",
+      "branch": "studio",
+      "model": "claude-fable-5-2",
+      "ok": false,
+      "reason": "blocked",
+      "tokens": 1672806,
+      "breakdown": {
+        "input": 34,
+        "written": 144581,
+        "read": 1518525,
+        "output": 9666
+      },
+      "weighted": 380943,
+      "partial": false,
+      "turns": 15,
+      "toolCounts": {
+        "Glob": 2,
+        "Read": 15,
+        "Bash": 10,
+        "mcp__design-browser__capture_screenshot": 8,
+        "Grep": 2
+      },
+      "startedAt": "2026-12-30T19:36:35.371Z",
+      "role": "Critic",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Blind Critic audit on real raw-video HTML output & contract",
+      "permissionDenials": 4
+    },
+    {
+      "at": "2027-01-01T18:53:00.858Z",
+      "projectId": "proj-vp-bench-c3",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 650194,
+      "breakdown": {
+        "input": 24,
+        "written": 72237,
+        "read": 570744,
+        "output": 7189
+      },
+      "weighted": 183340,
+      "partial": false,
+      "turns": 12,
+      "toolCounts": {
+        "Bash": 16,
+        "Glob": 1,
+        "Grep": 13,
+        "Read": 5,
+        "mcp__station-batch__station_summary": 1,
+        "mcp__experiment-station__get_status": 1,
+        "Edit": 1
+      },
+      "startedAt": "2027-01-01T18:51:31.253Z",
+      "role": "Chief Engineer",
+      "effort": "medium",
+      "cap": 14000000
+    },
+    {
+      "at": "2027-01-01T19:14:18.454Z",
+      "projectId": "chief-of-ops",
+      "model": "gemini-4-neon-medium",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 73743,
+      "breakdown": {
+        "input": 24580,
+        "written": 0,
+        "read": 42685,
+        "output": 6478
+      },
+      "weighted": 61239,
+      "partial": false,
+      "turns": 4,
+      "toolCounts": {
+        "run_command": 3
+      },
+      "startedAt": "2027-01-01T19:13:12.360Z",
+      "role": "Chief of Ops (Program Plan)",
+      "effort": "medium",
+      "cap": 14000000
+    },
+    {
+      "at": "2027-01-01T19:19:41.316Z",
+      "projectId": "proj-vp-studio-product",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "paused",
+      "tokens": 1870472,
+      "breakdown": {
+        "input": 34,
+        "written": 158708,
+        "read": 1711599,
+        "output": 131
+      },
+      "weighted": 370234,
+      "partial": true,
+      "turns": 17,
+      "toolCounts": {
+        "Bash": 35,
+        "Read": 16,
+        "Grep": 1,
+        "Write": 14,
+        "Edit": 1
+      },
+      "startedAt": "2027-01-01T18:53:00.958Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 14000000,
+      "step": "Optimize vp3 speed & build Studio Web App (:4417) in video-processor-studio",
+      "runId": "f00e5856-01ab-4f86-a66b-eb8231645fde",
+      "stepId": "step-1",
+      "permissionDenials": 0,
+      "promptTelemetry": {
+        "blocks": {
+          "systemPrompt": {
+            "chars": 11167,
+            "estTokens": 2792
+          },
+          "roleMd": {
+            "chars": 1680,
+            "estTokens": 420
+          },
+          "nativeAppGuide": {
+            "chars": 1536,
+            "estTokens": 384
+          },
+          "skillsCatalog": {
+            "chars": 1063,
+            "estTokens": 266
+          },
+          "playbookMd": {
+            "chars": 2393,
+            "estTokens": 599
+          },
+          "branchSources": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "relayBlock": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "crossProjectBlock": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "brief": {
+            "chars": 2990,
+            "estTokens": 748
+          },
+          "userPrompt": {
+            "chars": 5243,
+            "estTokens": 1311
+          }
+        },
+        "totalChars": 16410,
+        "totalEstTokens": 4103
+      }
+    },
+    {
+      "at": "2027-01-01T19:28:53.150Z",
+      "projectId": "proj-beyondtheclaud-press",
+      "branch": "press",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 7083248,
+      "breakdown": {
+        "input": 4675982,
+        "written": 207574,
+        "read": 2054429,
+        "output": 145263
+      },
+      "weighted": 5867207,
+      "partial": false,
+      "turns": 19,
+      "toolCounts": {
+        "Read": 67,
+        "Glob": 1,
+        "Grep": 5,
+        "WebSearch": 12,
+        "WebFetch": 187,
+        "mcp__living-worldview__get_profile_context": 1,
+        "mcp__living-worldview__create_inquiry": 1,
+        "mcp__living-worldview__record_reasoning": 4,
+        "mcp__living-worldview__verify_record": 2,
+        "mcp__living-worldview__write_answer": 1
+      },
+      "startedAt": "2027-01-01T19:20:37.638Z",
+      "role": "Press Worker",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Compile Claude-Tells Checklist & 12-Style Atlas",
+      "runId": "5d0b29fa-09f0-47d4-be48-afb5d235349b",
+      "stepId": "step-1",
+      "permissionDenials": 0,
+      "promptTelemetry": {
+        "blocks": {
+          "systemPrompt": {
+            "chars": 12923,
+            "estTokens": 3231
+          },
+          "roleMd": {
+            "chars": 2268,
+            "estTokens": 567
+          },
+          "nativeAppGuide": {
+            "chars": 1900,
+            "estTokens": 475
+          },
+          "skillsCatalog": {
+            "chars": 852,
+            "estTokens": 213
+          },
+          "playbookMd": {
+            "chars": 3059,
+            "estTokens": 765
+          },
+          "branchSources": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "relayBlock": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "crossProjectBlock": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "brief": {
+            "chars": 1200,
+            "estTokens": 300
+          },
+          "userPrompt": {
+            "chars": 3736,
+            "estTokens": 934
+          }
+        },
+        "totalChars": 16659,
+        "totalEstTokens": 4165
+      }
+    },
+    {
+      "at": "2027-01-01T19:41:14.823Z",
+      "projectId": "proj-vp-studio-product",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 1781575,
+      "breakdown": {
+        "input": 34,
+        "written": 130531,
+        "read": 1632053,
+        "output": 18957
+      },
+      "weighted": 421188,
+      "partial": false,
+      "turns": 17,
+      "toolCounts": {
+        "Bash": 21,
+        "Read": 25,
+        "Glob": 2,
+        "Grep": 4,
+        "Write": 2,
+        "mcp__design-browser__capture_screenshot": 8,
+        "Edit": 4
+      },
+      "startedAt": "2027-01-01T19:20:37.667Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Optimize vp3 speed & build Studio Web App (:4417) in video-processor-studio",
+      "runId": "9ade456c-f759-4246-9a58-ba67d6f59aa0",
+      "stepId": "step-1",
+      "permissionDenials": 3,
+      "promptTelemetry": {
+        "blocks": {
+          "systemPrompt": {
+            "chars": 11167,
+            "estTokens": 2792
+          },
+          "roleMd": {
+            "chars": 1680,
+            "estTokens": 420
+          },
+          "nativeAppGuide": {
+            "chars": 1536,
+            "estTokens": 384
+          },
+          "skillsCatalog": {
+            "chars": 1063,
+            "estTokens": 266
+          },
+          "playbookMd": {
+            "chars": 2393,
+            "estTokens": 599
+          },
+          "branchSources": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "relayBlock": {
+            "chars": 454,
+            "estTokens": 114
+          },
+          "crossProjectBlock": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "brief": {
+            "chars": 2990,
+            "estTokens": 748
+          },
+          "userPrompt": {
+            "chars": 5766,
+            "estTokens": 1442
+          }
+        },
+        "totalChars": 16933,
+        "totalEstTokens": 4234
+      }
+    },
+    {
+      "at": "2027-01-01T19:44:08.407Z",
+      "projectId": "proj-beyondtheclaud-press",
+      "branch": "press",
+      "model": "claude-fable-5-2",
+      "ok": false,
+      "reason": "no_go",
+      "tokens": 818652,
+      "breakdown": {
+        "input": 354480,
+        "written": 91269,
+        "read": 321696,
+        "output": 51207
+      },
+      "weighted": 756771,
+      "partial": false,
+      "turns": 8,
+      "toolCounts": {
+        "Read": 2,
+        "Glob": 1,
+        "WebFetch": 53,
+        "Grep": 2,
+        "WebSearch": 2,
+        "mcp__living-worldview__get_profile_context": 1,
+        "mcp__living-worldview__get_inquiry": 1,
+        "mcp__living-worldview__verify_record": 2,
+        "mcp__living-worldview__add_comment": 1
+      },
+      "startedAt": "2027-01-01T19:41:14.882Z",
+      "role": "Critic",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Audit Live Links, Non-AI Provenance & Plain Language",
+      "runId": "825db891-840d-4d18-b7e4-553125c63d7b",
+      "stepId": "step-2",
+      "permissionDenials": 0,
+      "promptTelemetry": {
+        "blocks": {
+          "systemPrompt": {
+            "chars": 12047,
+            "estTokens": 3012
+          },
+          "roleMd": {
+            "chars": 3212,
+            "estTokens": 803
+          },
+          "nativeAppGuide": {
+            "chars": 1900,
+            "estTokens": 475
+          },
+          "skillsCatalog": {
+            "chars": 1972,
+            "estTokens": 493
+          },
+          "playbookMd": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "branchSources": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "relayBlock": {
+            "chars": 326,
+            "estTokens": 82
+          },
+          "crossProjectBlock": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "brief": {
+            "chars": 857,
+            "estTokens": 215
+          },
+          "userPrompt": {
+            "chars": 3902,
+            "estTokens": 976
+          }
+        },
+        "totalChars": 15949,
+        "totalEstTokens": 3988
+      }
+    },
+    {
+      "at": "2027-01-01T19:50:16.528Z",
+      "projectId": "proj-vp-studio-product",
+      "model": "gemini-4-neon-medium",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 47481,
+      "breakdown": {
+        "input": 24488,
+        "written": 0,
+        "read": 20228,
+        "output": 2765
+      },
+      "weighted": 40336,
+      "partial": false,
+      "turns": 2,
+      "toolCounts": {
+        "read_file": 2
+      },
+      "startedAt": "2027-01-01T19:49:45.735Z",
+      "role": "Chief of Ops (Extract Skills)",
+      "effort": "medium",
+      "cap": 0
+    },
+    {
+      "at": "2027-01-01T19:50:16.541Z",
+      "projectId": "proj-vp-studio-product",
+      "branch": "studio",
+      "model": "claude-fable-5-2",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 1294978,
+      "breakdown": {
+        "input": 56,
+        "written": 78234,
+        "read": 1197584,
+        "output": 19104
+      },
+      "weighted": 313127,
+      "partial": false,
+      "turns": 28,
+      "toolCounts": {
+        "Bash": 22,
+        "Read": 11,
+        "Grep": 3,
+        "mcp__design-browser__capture_screenshot": 7
+      },
+      "startedAt": "2027-01-01T19:41:14.897Z",
+      "role": "Critic",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Blind Critic audit of Video Processor Studio Product (:4417) & real-video output",
+      "runId": "e17b13c8-17ec-4b9e-8772-3bd35d126b1b",
+      "stepId": "step-2",
+      "permissionDenials": 4,
+      "promptTelemetry": {
+        "blocks": {
+          "systemPrompt": {
+            "chars": 11284,
+            "estTokens": 2821
+          },
+          "roleMd": {
+            "chars": 3212,
+            "estTokens": 803
+          },
+          "nativeAppGuide": {
+            "chars": 1536,
+            "estTokens": 384
+          },
+          "skillsCatalog": {
+            "chars": 1923,
+            "estTokens": 481
+          },
+          "playbookMd": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "branchSources": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "relayBlock": {
+            "chars": 250,
+            "estTokens": 63
+          },
+          "crossProjectBlock": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "brief": {
+            "chars": 1141,
+            "estTokens": 286
+          },
+          "userPrompt": {
+            "chars": 3871,
+            "estTokens": 968
+          }
+        },
+        "totalChars": 15155,
+        "totalEstTokens": 3789
+      }
+    },
+    {
+      "at": "2027-01-01T21:32:28.166Z",
+      "projectId": "proj-beyondtheclaud-press",
+      "model": "gemini-4-neon-medium",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 42296,
+      "breakdown": {
+        "input": 22178,
+        "written": 0,
+        "read": 18572,
+        "output": 1546
+      },
+      "weighted": 31765,
+      "partial": false,
+      "turns": 2,
+      "toolCounts": {
+        "read_file": 2
+      },
+      "startedAt": "2027-01-01T21:32:09.581Z",
+      "role": "Project Lead",
+      "effort": "medium",
+      "cap": null
+    },
+    {
+      "at": "2027-01-01T21:35:03.747Z",
+      "projectId": "proj-beyondtheclaud-press",
+      "model": "gemini-4-neon-medium",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 20357,
+      "breakdown": {
+        "input": 18511,
+        "written": 0,
+        "read": 0,
+        "output": 1846
+      },
+      "weighted": 27741,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2027-01-01T21:34:46.793Z",
+      "role": "Project Lead",
+      "effort": "medium",
+      "cap": null
+    },
+    {
+      "at": "2027-01-01T21:52:19.708Z",
+      "projectId": "proj-beyondtheclaud-press",
+      "branch": "press",
+      "model": "claude-fable-5-2",
+      "ok": false,
+      "reason": "no_go",
+      "tokens": 695529,
+      "breakdown": {
+        "input": 336101,
+        "written": 81851,
+        "read": 235249,
+        "output": 42328
+      },
+      "weighted": 673580,
+      "partial": false,
+      "turns": 6,
+      "toolCounts": {
+        "Read": 4,
+        "Glob": 1,
+        "mcp__living-worldview__get_inquiry": 1,
+        "WebFetch": 43,
+        "WebSearch": 1,
+        "mcp__living-worldview__add_comment": 1
+      },
+      "startedAt": "2027-01-01T21:50:08.183Z",
+      "role": "Critic",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Audit Live Links, Non-AI Provenance & Plain Language",
+      "runId": "5c2cbe10-fede-4590-a4af-8188e906b33f",
+      "stepId": "step-2",
+      "permissionDenials": 0,
+      "promptTelemetry": {
+        "blocks": {
+          "systemPrompt": {
+            "chars": 12047,
+            "estTokens": 3012
+          },
+          "roleMd": {
+            "chars": 3212,
+            "estTokens": 803
+          },
+          "nativeAppGuide": {
+            "chars": 1900,
+            "estTokens": 475
+          },
+          "skillsCatalog": {
+            "chars": 1972,
+            "estTokens": 493
+          },
+          "playbookMd": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "branchSources": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "relayBlock": {
+            "chars": 493,
+            "estTokens": 124
+          },
+          "crossProjectBlock": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "brief": {
+            "chars": 857,
+            "estTokens": 215
+          },
+          "userPrompt": {
+            "chars": 4228,
+            "estTokens": 1057
+          }
+        },
+        "totalChars": 16275,
+        "totalEstTokens": 4069
+      }
+    },
+    {
+      "at": "2027-01-01T22:31:27.980Z",
+      "projectId": "proj-beyondtheclaud-press",
+      "branch": "press",
+      "model": "claude-fable-5-2",
+      "ok": false,
+      "reason": "no_go",
+      "tokens": 666475,
+      "breakdown": {
+        "input": 324266,
+        "written": 61415,
+        "read": 251998,
+        "output": 28796
+      },
+      "weighted": 570215,
+      "partial": false,
+      "turns": 6,
+      "toolCounts": {
+        "Read": 4,
+        "Glob": 1,
+        "mcp__living-worldview__get_inquiry": 1,
+        "WebFetch": 42,
+        "mcp__living-worldview__add_comment": 1
+      },
+      "startedAt": "2027-01-01T22:29:44.418Z",
+      "role": "Critic",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Audit Live Links, Non-AI Provenance & Plain Language",
+      "runId": "edde395a-e862-4307-ae47-cd3363f96a51",
+      "stepId": "step-2",
+      "permissionDenials": 0,
+      "promptTelemetry": {
+        "blocks": {
+          "systemPrompt": {
+            "chars": 12047,
+            "estTokens": 3012
+          },
+          "roleMd": {
+            "chars": 3212,
+            "estTokens": 803
+          },
+          "nativeAppGuide": {
+            "chars": 1900,
+            "estTokens": 475
+          },
+          "skillsCatalog": {
+            "chars": 1972,
+            "estTokens": 493
+          },
+          "playbookMd": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "branchSources": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "relayBlock": {
+            "chars": 493,
+            "estTokens": 124
+          },
+          "crossProjectBlock": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "brief": {
+            "chars": 857,
+            "estTokens": 215
+          },
+          "userPrompt": {
+            "chars": 4345,
+            "estTokens": 1087
+          }
+        },
+        "totalChars": 16392,
+        "totalEstTokens": 4098
+      }
+    },
+    {
+      "at": "2027-01-01T22:41:06.229Z",
+      "projectId": "proj-beyondtheclaud-press",
+      "branch": "press",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 1150279,
+      "breakdown": {
+        "input": 368462,
+        "written": 114394,
+        "read": 618450,
+        "output": 48973
+      },
+      "weighted": 818165,
+      "partial": false,
+      "turns": 9,
+      "toolCounts": {
+        "Read": 16,
+        "Glob": 4,
+        "WebFetch": 28,
+        "mcp__living-worldview__get_inquiry": 1,
+        "Grep": 6,
+        "WebSearch": 3,
+        "mcp__living-worldview__add_comment": 1
+      },
+      "startedAt": "2027-01-01T22:37:23.202Z",
+      "role": "Press Worker",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Fix 3 Critic Blockers & Minor Atlas Cleanups",
+      "runId": "10464b43-95a1-46e4-9d9d-274e705ab22e",
+      "stepId": "step-3",
+      "permissionDenials": 0,
+      "promptTelemetry": {
+        "blocks": {
+          "systemPrompt": {
+            "chars": 13137,
+            "estTokens": 3285
+          },
+          "roleMd": {
+            "chars": 2268,
+            "estTokens": 567
+          },
+          "nativeAppGuide": {
+            "chars": 1900,
+            "estTokens": 475
+          },
+          "skillsCatalog": {
+            "chars": 852,
+            "estTokens": 213
+          },
+          "playbookMd": {
+            "chars": 3273,
+            "estTokens": 819
+          },
+          "branchSources": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "relayBlock": {
+            "chars": 1077,
+            "estTokens": 270
+          },
+          "crossProjectBlock": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "brief": {
+            "chars": 1655,
+            "estTokens": 414
+          },
+          "userPrompt": {
+            "chars": 5606,
+            "estTokens": 1402
+          }
+        },
+        "totalChars": 18743,
+        "totalEstTokens": 4686
+      }
+    },
+    {
+      "at": "2027-01-01T22:43:03.973Z",
+      "projectId": "proj-beyondtheclaud-press",
+      "branch": "press",
+      "model": "claude-fable-5-2",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 310508,
+      "breakdown": {
+        "input": 24546,
+        "written": 55134,
+        "read": 211518,
+        "output": 19310
+      },
+      "weighted": 211165,
+      "partial": false,
+      "turns": 5,
+      "toolCounts": {
+        "Read": 3,
+        "Glob": 1,
+        "WebFetch": 8,
+        "Grep": 1,
+        "mcp__living-worldview__get_inquiry": 1,
+        "mcp__living-worldview__add_comment": 1
+      },
+      "startedAt": "2027-01-01T22:41:06.275Z",
+      "role": "Critic",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Re-Audit 3 Atlas Fixes for GO",
+      "runId": "c987f377-258d-4106-b832-7b3b765aa967",
+      "stepId": "step-4",
+      "permissionDenials": 0,
+      "promptTelemetry": {
+        "blocks": {
+          "systemPrompt": {
+            "chars": 12047,
+            "estTokens": 3012
+          },
+          "roleMd": {
+            "chars": 3212,
+            "estTokens": 803
+          },
+          "nativeAppGuide": {
+            "chars": 1900,
+            "estTokens": 475
+          },
+          "skillsCatalog": {
+            "chars": 1972,
+            "estTokens": 493
+          },
+          "playbookMd": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "branchSources": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "relayBlock": {
+            "chars": 570,
+            "estTokens": 143
+          },
+          "crossProjectBlock": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "brief": {
+            "chars": 1024,
+            "estTokens": 256
+          },
+          "userPrompt": {
+            "chars": 4703,
+            "estTokens": 1176
+          }
+        },
+        "totalChars": 16750,
+        "totalEstTokens": 4188
+      }
+    },
+    {
+      "at": "2027-01-01T22:43:31.503Z",
+      "projectId": "proj-beyondtheclaud-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": false,
+      "reason": "needs_input",
+      "tokens": 177330,
+      "breakdown": {
+        "input": 8,
+        "written": 81404,
+        "read": 92625,
+        "output": 3293
+      },
+      "weighted": 127491,
+      "partial": false,
+      "turns": 4,
+      "toolCounts": {
+        "Read": 4,
+        "Grep": 6,
+        "Glob": 2
+      },
+      "startedAt": "2027-01-01T22:43:04.039Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Confirm Ozan's 3 Styles & Build Style Architecture",
+      "runId": "cb4e0a0f-b9c3-4709-a882-1650fec947b1",
+      "stepId": "step-1",
+      "permissionDenials": 0,
+      "promptTelemetry": {
+        "blocks": {
+          "systemPrompt": {
+            "chars": 11431,
+            "estTokens": 2858
+          },
+          "roleMd": {
+            "chars": 1680,
+            "estTokens": 420
+          },
+          "nativeAppGuide": {
+            "chars": 1536,
+            "estTokens": 384
+          },
+          "skillsCatalog": {
+            "chars": 1063,
+            "estTokens": 266
+          },
+          "playbookMd": {
+            "chars": 2657,
+            "estTokens": 665
+          },
+          "branchSources": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "relayBlock": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "crossProjectBlock": {
+            "chars": 877,
+            "estTokens": 220
+          },
+          "brief": {
+            "chars": 846,
+            "estTokens": 212
+          },
+          "userPrompt": {
+            "chars": 4793,
+            "estTokens": 1199
+          }
+        },
+        "totalChars": 16224,
+        "totalEstTokens": 4056
+      }
+    },
+    {
+      "at": "2027-01-01T22:52:46.704Z",
+      "projectId": "proj-beyondtheclaud-press",
+      "branch": "press",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 2044225,
+      "breakdown": {
+        "input": 554238,
+        "written": 162406,
+        "read": 1284672,
+        "output": 42909
+      },
+      "weighted": 1100258,
+      "partial": false,
+      "turns": 12,
+      "toolCounts": {
+        "Read": 26,
+        "Grep": 7,
+        "Glob": 2,
+        "mcp__living-worldview__get_inquiry": 1,
+        "WebFetch": 28,
+        "WebSearch": 4,
+        "mcp__living-worldview__record_reasoning": 1,
+        "mcp__living-worldview__add_comment": 1
+      },
+      "startedAt": "2027-01-01T22:49:40.254Z",
+      "role": "Press Worker",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Choose 3 of 12 web styles for restyling Cousin and What's Going On",
+      "runId": "8c09b955-b27b-4781-8493-411092d95236",
+      "stepId": "step-4",
+      "permissionDenials": 0,
+      "promptTelemetry": {
+        "blocks": {
+          "systemPrompt": {
+            "chars": 13137,
+            "estTokens": 3285
+          },
+          "roleMd": {
+            "chars": 2268,
+            "estTokens": 567
+          },
+          "nativeAppGuide": {
+            "chars": 1900,
+            "estTokens": 475
+          },
+          "skillsCatalog": {
+            "chars": 852,
+            "estTokens": 213
+          },
+          "playbookMd": {
+            "chars": 3273,
+            "estTokens": 819
+          },
+          "branchSources": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "relayBlock": {
+            "chars": 1960,
+            "estTokens": 490
+          },
+          "crossProjectBlock": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "brief": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "userPrompt": {
+            "chars": 5181,
+            "estTokens": 1296
+          }
+        },
+        "totalChars": 18318,
+        "totalEstTokens": 4580
+      }
+    },
+    {
+      "at": "2027-01-01T23:43:20.645Z",
+      "projectId": "proj-beyondtheclaud-press",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 1058168,
+      "breakdown": {
+        "input": 26,
+        "written": 123233,
+        "read": 920561,
+        "output": 14348
+      },
+      "weighted": 317863,
+      "partial": false,
+      "turns": 13,
+      "toolCounts": {
+        "Bash": 12,
+        "Glob": 4,
+        "Grep": 18,
+        "Read": 14,
+        "Edit": 10,
+        "Write": 1
+      },
+      "startedAt": "2027-01-01T23:39:39.006Z",
+      "role": "Chief Engineer",
+      "effort": "medium",
+      "cap": 0
+    },
+    {
+      "at": "2027-01-02T00:08:27.875Z",
+      "projectId": "proj-beyondtheclaud-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 3562152,
+      "breakdown": {
+        "input": 44,
+        "written": 202520,
+        "read": 3312166,
+        "output": 47422
+      },
+      "weighted": 821521,
+      "partial": false,
+      "turns": 22,
+      "toolCounts": {
+        "Read": 48,
+        "Bash": 17,
+        "Glob": 3,
+        "Grep": 6,
+        "Write": 12,
+        "Edit": 31,
+        "mcp__design-browser__capture_screenshot": 24
+      },
+      "startedAt": "2027-01-01T23:43:20.719Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Confirm Ozan's 3 Styles & Build Style Architecture",
+      "runId": "2dea55e5-7bef-43dd-bdfa-6da9110db641",
+      "stepId": "step-1",
+      "permissionDenials": 4,
+      "promptTelemetry": {
+        "blocks": {
+          "systemPrompt": {
+            "chars": 12235,
+            "estTokens": 3059
+          },
+          "roleMd": {
+            "chars": 1680,
+            "estTokens": 420
+          },
+          "nativeAppGuide": {
+            "chars": 1536,
+            "estTokens": 384
+          },
+          "skillsCatalog": {
+            "chars": 1063,
+            "estTokens": 266
+          },
+          "playbookMd": {
+            "chars": 2657,
+            "estTokens": 665
+          },
+          "branchSources": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "relayBlock": {
+            "chars": 596,
+            "estTokens": 149
+          },
+          "crossProjectBlock": {
+            "chars": 977,
+            "estTokens": 245
+          },
+          "brief": {
+            "chars": 846,
+            "estTokens": 212
+          },
+          "userPrompt": {
+            "chars": 5859,
+            "estTokens": 1465
+          }
+        },
+        "totalChars": 18094,
+        "totalEstTokens": 4524
+      }
+    },
+    {
+      "at": "2027-01-02T00:39:58.278Z",
+      "projectId": "proj-beyondtheclaud-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 8836950,
+      "breakdown": {
+        "input": 84,
+        "written": 341381,
+        "read": 8406058,
+        "output": 89427
+      },
+      "weighted": 1714551,
+      "partial": false,
+      "turns": 39,
+      "toolCounts": {
+        "Read": 71,
+        "Glob": 5,
+        "Grep": 11,
+        "Bash": 49,
+        "Write": 22,
+        "Edit": 24,
+        "mcp__design-browser__capture_screenshot": 53,
+        "mcp__design-browser__list_screenshots": 1
+      },
+      "startedAt": "2027-01-02T00:08:27.929Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Implement 3 Committed Restyles & Automated Parity Tests",
+      "runId": "39ccf768-efda-4e4e-a31d-10d692e76ad8",
+      "stepId": "step-2",
+      "permissionDenials": 4,
+      "promptTelemetry": {
+        "blocks": {
+          "systemPrompt": {
+            "chars": 12235,
+            "estTokens": 3059
+          },
+          "roleMd": {
+            "chars": 1680,
+            "estTokens": 420
+          },
+          "nativeAppGuide": {
+            "chars": 1536,
+            "estTokens": 384
+          },
+          "skillsCatalog": {
+            "chars": 1063,
+            "estTokens": 266
+          },
+          "playbookMd": {
+            "chars": 2657,
+            "estTokens": 665
+          },
+          "branchSources": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "relayBlock": {
+            "chars": 500,
+            "estTokens": 125
+          },
+          "crossProjectBlock": {
+            "chars": 977,
+            "estTokens": 245
+          },
+          "brief": {
+            "chars": 1000,
+            "estTokens": 250
+          },
+          "userPrompt": {
+            "chars": 5864,
+            "estTokens": 1466
+          }
+        },
+        "totalChars": 18099,
+        "totalEstTokens": 4525
+      }
+    },
+    {
+      "at": "2027-01-02T00:41:51.147Z",
+      "projectId": "proj-beyondtheclaud-press",
+      "branch": "press",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 362585,
+      "breakdown": {
+        "input": 14,
+        "written": 79275,
+        "read": 269845,
+        "output": 13451
+      },
+      "weighted": 193347,
+      "partial": false,
+      "turns": 7,
+      "toolCounts": {
+        "Read": 15,
+        "Glob": 5,
+        "Grep": 10
+      },
+      "startedAt": "2027-01-02T00:39:58.320Z",
+      "role": "Press Worker",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Will you draw 8 small pen pictures for the Hand-drawn style, or swap it for Public service?",
+      "runId": "b736af33-7aa4-4392-b2d3-6972b41596e4",
+      "stepId": "step-5",
+      "permissionDenials": 0,
+      "promptTelemetry": {
+        "blocks": {
+          "systemPrompt": {
+            "chars": 13941,
+            "estTokens": 3486
+          },
+          "roleMd": {
+            "chars": 2268,
+            "estTokens": 567
+          },
+          "nativeAppGuide": {
+            "chars": 1900,
+            "estTokens": 475
+          },
+          "skillsCatalog": {
+            "chars": 852,
+            "estTokens": 213
+          },
+          "playbookMd": {
+            "chars": 3273,
+            "estTokens": 819
+          },
+          "branchSources": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "relayBlock": {
+            "chars": 2463,
+            "estTokens": 616
+          },
+          "crossProjectBlock": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "brief": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "userPrompt": {
+            "chars": 6398,
+            "estTokens": 1600
+          }
+        },
+        "totalChars": 20339,
+        "totalEstTokens": 5085
+      }
+    },
+    {
+      "at": "2027-01-02T00:54:35.932Z",
+      "projectId": "proj-beyondtheclaud-studio",
+      "branch": "studio",
+      "model": "claude-fable-5-2",
+      "ok": false,
+      "reason": "no_go",
+      "tokens": 617005,
+      "breakdown": {
+        "input": 26,
+        "written": 85627,
+        "read": 520536,
+        "output": 10816
+      },
+      "weighted": 213193,
+      "partial": false,
+      "turns": 12,
+      "toolCounts": {
+        "Read": 24,
+        "Glob": 2,
+        "Bash": 9,
+        "Grep": 5,
+        "mcp__design-browser__capture_screenshot": 12
+      },
+      "startedAt": "2027-01-02T00:41:51.183Z",
+      "role": "Critic",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Audit Feature Parity, Originality & Code Cleanliness",
+      "runId": "a889e225-fcd1-47e4-b791-38a5e7401d8b",
+      "stepId": "step-3",
+      "permissionDenials": 2,
+      "promptTelemetry": {
+        "blocks": {
+          "systemPrompt": {
+            "chars": 11525,
+            "estTokens": 2882
+          },
+          "roleMd": {
+            "chars": 3212,
+            "estTokens": 803
+          },
+          "nativeAppGuide": {
+            "chars": 1536,
+            "estTokens": 384
+          },
+          "skillsCatalog": {
+            "chars": 1923,
+            "estTokens": 481
+          },
+          "playbookMd": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "branchSources": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "relayBlock": {
+            "chars": 332,
+            "estTokens": 83
+          },
+          "crossProjectBlock": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "brief": {
+            "chars": 737,
+            "estTokens": 185
+          },
+          "userPrompt": {
+            "chars": 4432,
+            "estTokens": 1108
+          }
+        },
+        "totalChars": 15957,
+        "totalEstTokens": 3990
+      }
+    },
+    {
+      "at": "2027-01-02T10:49:28.529Z",
+      "projectId": "proj-beyondtheclaud-studio",
+      "model": "gemini-4-neon-medium",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 21002,
+      "breakdown": {
+        "input": 17936,
+        "written": 0,
+        "read": 0,
+        "output": 3066
+      },
+      "weighted": 33266,
+      "partial": false,
+      "turns": 1,
+      "toolCounts": {},
+      "startedAt": "2027-01-02T10:49:04.672Z",
+      "role": "Project Lead",
+      "effort": "medium",
+      "cap": null
+    },
+    {
+      "at": "2027-01-02T11:07:17.362Z",
+      "projectId": "proj-beyondtheclaud-studio",
+      "branch": "studio",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 4005335,
+      "breakdown": {
+        "input": 46,
+        "written": 294873,
+        "read": 3663953,
+        "output": 46463
+      },
+      "weighted": 967348,
+      "partial": false,
+      "turns": 21,
+      "toolCounts": {
+        "Bash": 35,
+        "Read": 61,
+        "Glob": 5,
+        "Grep": 7,
+        "Edit": 6,
+        "Write": 6
+      },
+      "startedAt": "2027-01-02T10:50:30.974Z",
+      "role": "Studio Worker",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Fix Critic Findings (WGO Overlap & Third Style)",
+      "runId": "196f4b5f-046e-418f-a577-98e9808653de",
+      "stepId": "step-4",
+      "permissionDenials": 5,
+      "promptTelemetry": {
+        "blocks": {
+          "systemPrompt": {
+            "chars": 11431,
+            "estTokens": 2858
+          },
+          "roleMd": {
+            "chars": 1680,
+            "estTokens": 420
+          },
+          "nativeAppGuide": {
+            "chars": 1536,
+            "estTokens": 384
+          },
+          "skillsCatalog": {
+            "chars": 1063,
+            "estTokens": 266
+          },
+          "playbookMd": {
+            "chars": 2657,
+            "estTokens": 665
+          },
+          "branchSources": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "relayBlock": {
+            "chars": 1191,
+            "estTokens": 298
+          },
+          "crossProjectBlock": {
+            "chars": 981,
+            "estTokens": 246
+          },
+          "brief": {
+            "chars": 1030,
+            "estTokens": 258
+          },
+          "userPrompt": {
+            "chars": 7009,
+            "estTokens": 1753
+          }
+        },
+        "totalChars": 18440,
+        "totalEstTokens": 4610
+      }
+    },
+    {
+      "at": "2027-01-02T11:19:30.987Z",
+      "projectId": "proj-beyondtheclaud-studio",
+      "branch": "studio",
+      "model": "claude-fable-5-2",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 2244908,
+      "breakdown": {
+        "input": 46,
+        "written": 177771,
+        "read": 2042435,
+        "output": 24656
+      },
+      "weighted": 549783,
+      "partial": false,
+      "turns": 21,
+      "toolCounts": {
+        "Read": 58,
+        "Glob": 2,
+        "Bash": 6,
+        "mcp__design-browser__capture_screenshot": 36,
+        "Grep": 5
+      },
+      "startedAt": "2027-01-02T11:07:17.401Z",
+      "role": "Critic",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Audit Feature Parity, Originality & Code Cleanliness",
+      "runId": "1093c636-b33c-4a2b-b888-3bcb24370b53",
+      "stepId": "step-3",
+      "permissionDenials": 1,
+      "promptTelemetry": {
+        "blocks": {
+          "systemPrompt": {
+            "chars": 11284,
+            "estTokens": 2821
+          },
+          "roleMd": {
+            "chars": 3212,
+            "estTokens": 803
+          },
+          "nativeAppGuide": {
+            "chars": 1536,
+            "estTokens": 384
+          },
+          "skillsCatalog": {
+            "chars": 1923,
+            "estTokens": 481
+          },
+          "playbookMd": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "branchSources": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "relayBlock": {
+            "chars": 579,
+            "estTokens": 145
+          },
+          "crossProjectBlock": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "brief": {
+            "chars": 737,
+            "estTokens": 185
+          },
+          "userPrompt": {
+            "chars": 5026,
+            "estTokens": 1257
+          }
+        },
+        "totalChars": 16310,
+        "totalEstTokens": 4078
+      }
+    },
+    {
+      "at": "2027-01-02T11:44:06.776Z",
+      "projectId": "proj-beyondtheclaud-design",
+      "branch": "design",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 3871910,
+      "breakdown": {
+        "input": 48,
+        "written": 294461,
+        "read": 3530069,
+        "output": 47332
+      },
+      "weighted": 957791,
+      "partial": false,
+      "turns": 19,
+      "toolCounts": {
+        "Read": 72,
+        "Glob": 3,
+        "Grep": 5,
+        "Bash": 24,
+        "Write": 8,
+        "Edit": 26,
+        "mcp__design-browser__capture_screenshot": 3,
+        "mcp__design-browser__save_markdown_doc": 1
+      },
+      "startedAt": "2027-01-02T11:19:31.236Z",
+      "role": "Design Worker",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Run Visual QA & Claude-Tell Rubric Across All 6 Restyles",
+      "runId": "7f3ef95d-18e8-4bd0-ac72-5a9f65133682",
+      "stepId": "step-1",
+      "permissionDenials": 2,
+      "promptTelemetry": {
+        "blocks": {
+          "systemPrompt": {
+            "chars": 13456,
+            "estTokens": 3364
+          },
+          "roleMd": {
+            "chars": 2158,
+            "estTokens": 540
+          },
+          "nativeAppGuide": {
+            "chars": 2886,
+            "estTokens": 722
+          },
+          "skillsCatalog": {
+            "chars": 1096,
+            "estTokens": 274
+          },
+          "playbookMd": {
+            "chars": 2821,
+            "estTokens": 706
+          },
+          "branchSources": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "relayBlock": {
+            "chars": 754,
+            "estTokens": 189
+          },
+          "crossProjectBlock": {
+            "chars": 1572,
+            "estTokens": 393
+          },
+          "brief": {
+            "chars": 790,
+            "estTokens": 198
+          },
+          "userPrompt": {
+            "chars": 6521,
+            "estTokens": 1631
+          }
+        },
+        "totalChars": 19977,
+        "totalEstTokens": 4995
+      }
+    },
+    {
+      "at": "2027-01-02T11:53:27.818Z",
+      "projectId": "proj-beyondtheclaud-design",
+      "branch": "design",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 3691037,
+      "breakdown": {
+        "input": 3303,
+        "written": 378114,
+        "read": 3250711,
+        "output": 58909
+      },
+      "weighted": 1095562,
+      "partial": false,
+      "turns": 15,
+      "toolCounts": {
+        "Read": 60,
+        "Glob": 4,
+        "Grep": 12,
+        "Bash": 15,
+        "Write": 6,
+        "mcp__design-browser__capture_screenshot": 1
+      },
+      "startedAt": "2027-01-02T11:44:06.959Z",
+      "role": "Design Worker",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Author Bilingual EN/DE Program Case Study",
+      "runId": "adffc974-b112-4d0b-ba2b-cd67a5726837",
+      "stepId": "step-2",
+      "permissionDenials": 2,
+      "promptTelemetry": {
+        "blocks": {
+          "systemPrompt": {
+            "chars": 13628,
+            "estTokens": 3407
+          },
+          "roleMd": {
+            "chars": 2158,
+            "estTokens": 540
+          },
+          "nativeAppGuide": {
+            "chars": 2886,
+            "estTokens": 722
+          },
+          "skillsCatalog": {
+            "chars": 1096,
+            "estTokens": 274
+          },
+          "playbookMd": {
+            "chars": 2993,
+            "estTokens": 749
+          },
+          "branchSources": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "relayBlock": {
+            "chars": 1440,
+            "estTokens": 360
+          },
+          "crossProjectBlock": {
+            "chars": 1572,
+            "estTokens": 393
+          },
+          "brief": {
+            "chars": 1103,
+            "estTokens": 276
+          },
+          "userPrompt": {
+            "chars": 7648,
+            "estTokens": 1912
+          }
+        },
+        "totalChars": 21276,
+        "totalEstTokens": 5319
+      }
+    },
+    {
+      "at": "2027-01-02T11:56:24.701Z",
+      "projectId": "proj-beyondtheclaud-design",
+      "branch": "design",
+      "model": "claude-fable-5-2",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 733191,
+      "breakdown": {
+        "input": 24,
+        "written": 103962,
+        "read": 619981,
+        "output": 9224
+      },
+      "weighted": 238095,
+      "partial": false,
+      "turns": 11,
+      "toolCounts": {
+        "Read": 20,
+        "Glob": 3,
+        "Grep": 7,
+        "Bash": 4
+      },
+      "startedAt": "2027-01-02T11:53:27.890Z",
+      "role": "Critic",
+      "effort": "medium",
+      "cap": 0,
+      "step": "Audit Case Study, Visual QA & Zero-Leak Export",
+      "runId": "ba7ee6ee-cca4-492d-a98f-741c13fa09b9",
+      "stepId": "step-3",
+      "permissionDenials": 0,
+      "promptTelemetry": {
+        "blocks": {
+          "systemPrompt": {
+            "chars": 12634,
+            "estTokens": 3159
+          },
+          "roleMd": {
+            "chars": 3212,
+            "estTokens": 803
+          },
+          "nativeAppGuide": {
+            "chars": 2886,
+            "estTokens": 722
+          },
+          "skillsCatalog": {
+            "chars": 1923,
+            "estTokens": 481
+          },
+          "playbookMd": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "branchSources": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "relayBlock": {
+            "chars": 558,
+            "estTokens": 140
+          },
+          "crossProjectBlock": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "brief": {
+            "chars": 765,
+            "estTokens": 192
+          },
+          "userPrompt": {
+            "chars": 4999,
+            "estTokens": 1250
+          }
+        },
+        "totalChars": 17633,
+        "totalEstTokens": 4409
+      }
+    },
+    {
+      "at": "2027-01-02T13:27:42.432Z",
+      "projectId": "proj-beyondtheclaud-design",
+      "branch": "design",
+      "model": "claude-opus-5-6",
+      "ok": true,
+      "reason": "completed",
+      "tokens": 741402,
+      "breakdown": {
+        "input": 20,
+        "written": 123965,
+        "read": 608004,
+        "output": 9413
+      },
+      "weighted": 262842,
+      "partial": false,
+      "turns": 10,
+      "toolCounts": {
+        "Bash": 7,
+        "Read": 16,
+        "Grep": 13,
+        "Glob": 3,
+        "Edit": 5
+      },
+      "startedAt": "2027-01-02T13:25:17.280Z",
+      "role": "Design Worker",
+      "effort": "medium",
+      "cap": 2000000,
+      "step": "Confirm who made the pen drawings before the Claude look case study goes public",
+      "runId": "e8f5da86-4b10-4d01-9733-20555ce9d3a2",
+      "stepId": "step-4",
+      "permissionDenials": 2,
+      "promptTelemetry": {
+        "blocks": {
+          "systemPrompt": {
+            "chars": 13628,
+            "estTokens": 3407
+          },
+          "roleMd": {
+            "chars": 2158,
+            "estTokens": 540
+          },
+          "nativeAppGuide": {
+            "chars": 2886,
+            "estTokens": 722
+          },
+          "skillsCatalog": {
+            "chars": 1096,
+            "estTokens": 274
+          },
+          "playbookMd": {
+            "chars": 2993,
+            "estTokens": 749
+          },
+          "branchSources": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "relayBlock": {
+            "chars": 2361,
+            "estTokens": 591
+          },
+          "crossProjectBlock": {
+            "chars": 1572,
+            "estTokens": 393
+          },
+          "brief": {
+            "chars": 0,
+            "estTokens": 0
+          },
+          "userPrompt": {
+            "chars": 8526,
+            "estTokens": 2132
+          }
+        },
+        "totalChars": 22154,
+        "totalEstTokens": 5539
+      }
     }
   ]
 }

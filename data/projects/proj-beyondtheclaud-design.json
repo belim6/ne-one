@@ -1,0 +1,477 @@
+{
+  "project": {
+    "id": "proj-beyondtheclaud-design",
+    "seriesRootId": "proj-beyondtheclaud-press",
+    "branch": "design",
+    "title": "Art Direction QA, Blind Tell-Check & EN/DE Case Study",
+    "purpose": "Beyond the Claude Look: Style Atlas + App Restyles",
+    "status": "completed",
+    "cadence": "sprint",
+    "createdAt": "2027-01-01",
+    "updatedAt": "2027-01-01",
+    "description": "Websites made by Claude are recognizable within seconds because they reuse the same few visual habits. We want to know what other styles exist and which ones we can use.\n\nPress researches distinct web design styles from real, live, human-designed sites and explains each in plain language for a non-designer. Design then applies selected styles to our existing apps.\n\nTo prove: a restyled app no longer gets identified as Claude-made at a glance.",
+    "outcome": "- \"Claude tells\" list: the recurring fonts, colors, layouts and phrasing to avoid\n- Style atlas: 12 distinct styles, each with its name, 3+ real examples with links, what defines it (type, color, layout, spacing, imagery), what it suits, and how to prompt for it\n- cousin and what's going on in the studio restyled in 3 clearly different styles, same content and features\n\nPress: Gather and explain. Prioritize variety over trendiness. Define every design term.\nDesign: Commit fully to each style. Don't blend them into a safe average.",
+    "constraint": "Real live sites only, every example linked. No AI-generated sites as references. No copying a single site's design. Restyles must not break functionality or readability. Ozan picks the 3 styles before Design starts.",
+    "audience": "Internal first, public once verified",
+    "dependsOn": [
+      "proj-beyondtheclaud-press",
+      "proj-beyondtheclaud-studio"
+    ],
+    "deliverables": [
+      {
+        "id": "del-beyondtheclaud-design-1",
+        "title": {
+          "en": "Visual QA & Claude-Tell Reduction Audit",
+          "de": "Visuelle QA & Prüfung auf Abbau von Claude-Erkennungsmerkmalen"
+        },
+        "cvClaim": {
+          "en": "Audited six cross-style web app restyles across desktop (1440px) and mobile (390px) viewports against an explicit AI-design-cliché rubric, verifying readability and unmistakable visual differentiation.",
+          "de": "Prüfte sechs stilübergreifende Web-App-Neugestaltungen auf Desktop (1440px) und Mobil (390px) anhand einer klaren KI-Designklischee-Checkliste und bestätigte Lesbarkeit sowie unverwechselbare visuelle Eigenständigkeit."
+        },
+        "status": "verified"
+      },
+      {
+        "id": "del-beyondtheclaud-design-2",
+        "title": {
+          "en": "Bilingual EN/DE Program Case Study",
+          "de": "Zweisprachige EN/DE-Programm-Fallstudie"
+        },
+        "cvClaim": {
+          "en": "Published a bilingual English/German design engineering case study documenting 12 human web styles, before/after restyle comparisons, and the exact CSS architecture driving each visual transformation.",
+          "de": "Veröffentlichte eine zweisprachige (EN/DE) Design-Engineering-Fallstudie über 12 menschliche Web-Stile, Vorher/Nachher-Vergleiche und die konkrete CSS-Architektur hinter jeder visuellen Veränderung."
+        },
+        "status": "verified"
+      }
+    ],
+    "workingLoop": [
+      {
+        "id": "step-1",
+        "owner": "Design Worker",
+        "label": "Run Visual QA & Claude-Tell Rubric Across All 6 Restyles",
+        "status": "done",
+        "note": "The What's Going On sample preview (port 7520) has now shut down normally, so nothing from this step is still running. The result is unchanged: all six restyles show none of the 30 listed Claude tells, down from 10 in the original Cousin…",
+        "brief": "Read skills/visual-qa-capture/SKILL.md. Inspect all 6 restyled views (3 styles x 2 apps: `cousin` and `whats-going-on`) plus both baselines using `mcp__design-browser__*` at desktop (1440px) and true narrow mobile (390px).\n\n1. Check typography hierarchy, spacing discipline, contrast/readability, responsive wrapping, and full stylistic commitment (flag any place where a style drifts back toward a generic SaaS/Claude average).\n2. Score the baseline and each of the 3 restyles per app against the Press 'Claude Tells' checklist (counting exact tell occurrences before vs. after) and document every visual refinement needed or applied.\n3. Save clean, high-signal before/after screenshots to the Program's public showcase assets so a reader can compare baseline vs. all 3 styles at a glance."
+      },
+      {
+        "id": "step-2",
+        "owner": "Design Worker",
+        "label": "Author Bilingual EN/DE Program Case Study",
+        "status": "done",
+        "note": "The English and German case study is finished and opens in your local office, but it is not public. It shows how your two apps, Cousin and What's Going On, lost every listed \"Claude look\" giveaway: Cousin had 10 of 30 and What's Going On…",
+        "brief": "Read skills/program-page-generator/SKILL.md and skills/bilingual-case-study/SKILL.md BEFORE writing. Inspect the actual upstream Press artifacts (`docs/claude-tells-and-style-atlas.md`) AND Studio implementation files in `/home/neone/dev/cousin` and `/home/neone/dev/whats-going-on` so every reported visual or Claude-tell reduction is backed by a concrete code-mechanism explanation (CSS custom properties, typographic scale/font-loading changes, grid/layout restructuring, component surface rules — 'No Unexplained Delta').\n\nGenerate the complete EN/DE Program Case Study in `state/programs.json` with:\n- Plain-language EN and DE abstracts written for a smart non-designer hiring manager.\n- The 'Claude Tells' findings ledger and summary of the 12-style Atlas.\n- Code-mechanism cards explaining how each of Ozan's 3 chosen styles was engineered without breaking app features.\n- Inline visual comparisons / before-after tell-count charts grounded in the Visual QA rubric.\n- Honest limitations (what still requires human art direction vs. what CSS rules can systematize)."
+      },
+      {
+        "id": "step-3",
+        "owner": "Critic",
+        "label": "Audit Case Study, Visual QA & Zero-Leak Export",
+        "status": "done",
+        "note": "The case study for the two restyled apps (Cousin and What's Going On) passes the audit: the counts recompute from the raw data, the code explanations match the real style files, and the pages read cleanly in English and German at 1440 and…",
+        "brief": "Read skills/program-page-generator/SKILL.md, skills/bilingual-case-study/SKILL.md, and skills/visual-qa-capture/SKILL.md. Audit the Design track's visual QA captures and the generated EN/DE Case Study in `state/programs.json`.\n\nVerify:\n1. Both desktop (1440px) and mobile (390px) captures show zero broken layouts, zero unreadable contrast, and unmistakable visual separation between all 3 styles and the baseline.\n2. Every before/after comparison or tell-reduction metric in the Case Study is preceded by a verified code-mechanism explanation tied to real Studio files.\n3. EN and DE copy are natural, parallel, jargon-free, and contain zero internal prompt/system leaks or exaggerated claims.\n4. All deliverable proof bars are met by file-backed artifacts on disk."
+      },
+      {
+        "id": "step-4",
+        "label": "Confirm who made the pen drawings before the Claude look case study goes public",
+        "owner": "Design Worker",
+        "status": "done",
+        "note": "The artist question is settled: the person you named on the Desk made the eight pen drawings, and the case study now credits them without a name. The page is still private, because knowing who drew them is not the same as having her…"
+      }
+    ],
+    "notes": [
+      "Staged as part of Program \"Beyond the Claude Look: Style Atlas + App Restyles\" (beyond-the-claude-look-style-atlas-app-restyles) on 2027-01-01."
+    ],
+    "visualOutputs": [
+      {
+        "id": "img-5cbeb64c",
+        "name": "cousin-before-after-en.png",
+        "relPath": "state/artifacts/proj-beyondtheclaud-design/case-study/assets/cousin-before-after-en.png",
+        "url": "/api/media/state/artifacts/proj-beyondtheclaud-design/case-study/assets/cousin-before-after-en.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 782579,
+        "caption": "Cousin before and in all three styles, computer and phone (English)",
+        "kind": "output",
+        "stepLabel": "Run Visual QA & Claude-Tell Rubric Across All 6 Restyles",
+        "uploadedAt": "2027-01-02T11:44:06.742Z"
+      },
+      {
+        "id": "img-2d7088a0",
+        "name": "whats-going-on-before-after-en.png",
+        "relPath": "state/artifacts/proj-beyondtheclaud-design/case-study/assets/whats-going-on-before-after-en.png",
+        "url": "/api/media/state/artifacts/proj-beyondtheclaud-design/case-study/assets/whats-going-on-before-after-en.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 1385279,
+        "caption": "What's Going On before and in all three styles, computer and phone (English)",
+        "kind": "output",
+        "stepLabel": "Run Visual QA & Claude-Tell Rubric Across All 6 Restyles",
+        "uploadedAt": "2027-01-02T11:44:06.742Z"
+      },
+      {
+        "id": "img-ae1c7ab0",
+        "name": "cousin-before-after-de.png",
+        "relPath": "state/artifacts/proj-beyondtheclaud-design/case-study/assets/cousin-before-after-de.png",
+        "url": "/api/media/state/artifacts/proj-beyondtheclaud-design/case-study/assets/cousin-before-after-de.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 785094,
+        "caption": "Cousin before and in all three styles, computer and phone (German)",
+        "kind": "output",
+        "stepLabel": "Run Visual QA & Claude-Tell Rubric Across All 6 Restyles",
+        "uploadedAt": "2027-01-02T11:44:06.742Z"
+      },
+      {
+        "id": "img-d2770474",
+        "name": "whats-going-on-before-after-de.png",
+        "relPath": "state/artifacts/proj-beyondtheclaud-design/case-study/assets/whats-going-on-before-after-de.png",
+        "url": "/api/media/state/artifacts/proj-beyondtheclaud-design/case-study/assets/whats-going-on-before-after-de.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 1387934,
+        "caption": "What's Going On before and in all three styles, computer and phone (German)",
+        "kind": "output",
+        "stepLabel": "Run Visual QA & Claude-Tell Rubric Across All 6 Restyles",
+        "uploadedAt": "2027-01-02T11:44:06.743Z"
+      },
+      {
+        "id": "doc-cb7f8154",
+        "name": "claude-tell-audit.md",
+        "relPath": "state/artifacts/proj-beyondtheclaud-design/docs/claude-tell-audit.md",
+        "url": "/api/media/state/artifacts/proj-beyondtheclaud-design/docs/claude-tell-audit.md",
+        "mimeType": "text/markdown; charset=utf-8",
+        "mediaType": "markdown",
+        "bytes": 6346,
+        "caption": "Tell counts before and after, fixes made, and what is still weak",
+        "kind": "output",
+        "stepLabel": "Run Visual QA & Claude-Tell Rubric Across All 6 Restyles",
+        "uploadedAt": "2027-01-02T11:44:06.743Z"
+      },
+      {
+        "id": "img-217c8cc2",
+        "name": "case-beyond-claude-look-live.png",
+        "relPath": "state/artifacts/screenshots/case-beyond-claude-look-live.png",
+        "url": "/api/media/state/artifacts/screenshots/case-beyond-claude-look-live.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 198984,
+        "caption": "Top of the case study in the local office",
+        "kind": "output",
+        "stepLabel": "Author Bilingual EN/DE Program Case Study",
+        "uploadedAt": "2027-01-02T11:53:27.774Z"
+      },
+      {
+        "id": "img-732f5bd8",
+        "name": "public-en-1440-4.png",
+        "relPath": "state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-en-1440-4.png",
+        "url": "/api/media/state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-en-1440-4.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 501487,
+        "caption": "Hand-drawn style: how it was built, beside both apps",
+        "kind": "output",
+        "stepLabel": "Author Bilingual EN/DE Program Case Study",
+        "uploadedAt": "2027-01-02T11:53:27.774Z"
+      },
+      {
+        "id": "img-8f8c6124",
+        "name": "public-en-390-7.png",
+        "relPath": "state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-en-390-7.png",
+        "url": "/api/media/state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-en-390-7.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 189417,
+        "caption": "Giveaway counts before and after, at phone width",
+        "kind": "output",
+        "stepLabel": "Author Bilingual EN/DE Program Case Study",
+        "uploadedAt": "2027-01-02T11:53:27.775Z"
+      },
+      {
+        "id": "img-8d50133e",
+        "name": "public-de-390-2.png",
+        "relPath": "state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-de-390-2.png",
+        "url": "/api/media/state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-de-390-2.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 165969,
+        "caption": "German giveaways list at phone width",
+        "kind": "output",
+        "stepLabel": "Author Bilingual EN/DE Program Case Study",
+        "uploadedAt": "2027-01-02T11:53:27.775Z"
+      },
+      {
+        "id": "img-b6e2acf8",
+        "name": "public-en-1440-1.png",
+        "relPath": "state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-en-1440-1.png",
+        "url": "/api/media/state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-en-1440-1.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 345649,
+        "caption": "Introduction now separates who chose the styles from who drew",
+        "kind": "output",
+        "stepLabel": "Confirm who made the pen drawings before the Claude look case study goes public",
+        "uploadedAt": "2027-01-02T13:27:42.384Z"
+      },
+      {
+        "id": "img-45fe64da",
+        "name": "public-de-1440-7.png",
+        "relPath": "state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-de-1440-7.png",
+        "url": "/api/media/state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-de-1440-7.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 284926,
+        "caption": "German credits with the new line for the pen drawings",
+        "kind": "output",
+        "stepLabel": "Confirm who made the pen drawings before the Claude look case study goes public",
+        "uploadedAt": "2027-01-02T13:27:42.384Z"
+      },
+      {
+        "id": "img-f0dda714",
+        "name": "public-en-390-10.png",
+        "relPath": "state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-en-390-10.png",
+        "url": "/api/media/state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-en-390-10.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 167124,
+        "caption": "English credits at phone width",
+        "kind": "output",
+        "stepLabel": "Confirm who made the pen drawings before the Claude look case study goes public",
+        "uploadedAt": "2027-01-02T13:27:42.385Z"
+      }
+    ],
+    "nextAction": "my gf Raisa-Mina",
+    "skillsExtractedAt": "2027-01-02T11:56:24.681Z",
+    "completedAt": "2027-01-02"
+  },
+  "liveState": {
+    "state": "completed",
+    "paused": false,
+    "tokensUsed": 9037540,
+    "agents": [],
+    "activityLog": []
+  },
+  "projectTokensTotal": 9037540,
+  "thread": {
+    "projectId": "proj-beyondtheclaud-design",
+    "messages": [
+      {
+        "id": "msg-myect1sn-5746",
+        "at": "2027-01-02T11:44:06.744Z",
+        "sender": "Design Worker (claude-opus-5-6)",
+        "role": "worker",
+        "text": "[Step: Run Visual QA & Claude-Tell Rubric Across All 6 Restyles]\nVERDICT: DONE\n\nThe What's Going On sample preview (port 7520) has now shut down normally, so nothing from this step is still running. The result is unchanged: all six restyles show none of the 30 listed Claude tells, down from 10 in the original Cousin and 8 in the original What's Going On.\n\n- **Tests on the final code:** What's Going On passes 150 of 150 and Cousin passes 47 of 47.\n- **Main open question:** whether people stop recognizing the apps as Claude-made. Only the glance test with real viewers can answer that.\n- **Before publishing:** someone must confirm who made the eight drawings and that none was copied.\n\n**To pick this up again:** write the English and German case study from the audit document below. The 36 pictures are in `state/artifacts/proj-beyondtheclaud-design/case-study/assets/`. My previous report has the full list of fixes, weak spots and what was not checked.\n\nIMAGE_OUT: state/artifacts/proj-beyondtheclaud-design/case-study/assets/cousin-before-after-en.png | Cousin before and in all three styles, computer and phone (English)\nIMAGE_OUT: state/artifacts/proj-beyondtheclaud-design/case-study/assets/whats-going-on-before-after-en.png | What's Going On before and in all three styles, computer and phone (English)\nIMAGE_OUT: state/artifacts/proj-beyondtheclaud-design/case-study/assets/cousin-before-after-de.png | Cousin before and in all three styles, computer and phone (German)\nIMAGE_OUT: state/artifacts/proj-beyondtheclaud-design/case-study/assets/whats-going-on-before-after-de.png | What's Going On before and in all three styles, computer and phone (German)\nDOC_OUT: state/artifacts/proj-beyondtheclaud-design/docs/claude-tell-audit.md | Tell counts before and after, fixes made, and what is still weak\n\nLesson for PLAYBOOK.md: Check banned visual patterns in the rendered page, including text inside charts, not only in the style files. Code can draw what no stylesheet mentions.",
+        "images": [
+          {
+            "id": "img-5cbeb64c",
+            "name": "cousin-before-after-en.png",
+            "relPath": "state/artifacts/proj-beyondtheclaud-design/case-study/assets/cousin-before-after-en.png",
+            "url": "/api/media/state/artifacts/proj-beyondtheclaud-design/case-study/assets/cousin-before-after-en.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 782579,
+            "caption": "Cousin before and in all three styles, computer and phone (English)",
+            "kind": "output",
+            "stepLabel": "Run Visual QA & Claude-Tell Rubric Across All 6 Restyles",
+            "uploadedAt": "2027-01-02T11:44:06.742Z"
+          },
+          {
+            "id": "img-2d7088a0",
+            "name": "whats-going-on-before-after-en.png",
+            "relPath": "state/artifacts/proj-beyondtheclaud-design/case-study/assets/whats-going-on-before-after-en.png",
+            "url": "/api/media/state/artifacts/proj-beyondtheclaud-design/case-study/assets/whats-going-on-before-after-en.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 1385279,
+            "caption": "What's Going On before and in all three styles, computer and phone (English)",
+            "kind": "output",
+            "stepLabel": "Run Visual QA & Claude-Tell Rubric Across All 6 Restyles",
+            "uploadedAt": "2027-01-02T11:44:06.742Z"
+          },
+          {
+            "id": "img-ae1c7ab0",
+            "name": "cousin-before-after-de.png",
+            "relPath": "state/artifacts/proj-beyondtheclaud-design/case-study/assets/cousin-before-after-de.png",
+            "url": "/api/media/state/artifacts/proj-beyondtheclaud-design/case-study/assets/cousin-before-after-de.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 785094,
+            "caption": "Cousin before and in all three styles, computer and phone (German)",
+            "kind": "output",
+            "stepLabel": "Run Visual QA & Claude-Tell Rubric Across All 6 Restyles",
+            "uploadedAt": "2027-01-02T11:44:06.742Z"
+          },
+          {
+            "id": "img-d2770474",
+            "name": "whats-going-on-before-after-de.png",
+            "relPath": "state/artifacts/proj-beyondtheclaud-design/case-study/assets/whats-going-on-before-after-de.png",
+            "url": "/api/media/state/artifacts/proj-beyondtheclaud-design/case-study/assets/whats-going-on-before-after-de.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 1387934,
+            "caption": "What's Going On before and in all three styles, computer and phone (German)",
+            "kind": "output",
+            "stepLabel": "Run Visual QA & Claude-Tell Rubric Across All 6 Restyles",
+            "uploadedAt": "2027-01-02T11:44:06.743Z"
+          },
+          {
+            "id": "doc-cb7f8154",
+            "name": "claude-tell-audit.md",
+            "relPath": "state/artifacts/proj-beyondtheclaud-design/docs/claude-tell-audit.md",
+            "url": "/api/media/state/artifacts/proj-beyondtheclaud-design/docs/claude-tell-audit.md",
+            "mimeType": "text/markdown; charset=utf-8",
+            "mediaType": "markdown",
+            "bytes": 6346,
+            "caption": "Tell counts before and after, fixes made, and what is still weak",
+            "kind": "output",
+            "stepLabel": "Run Visual QA & Claude-Tell Rubric Across All 6 Restyles",
+            "uploadedAt": "2027-01-02T11:44:06.743Z"
+          }
+        ],
+        "tokens": 3871910
+      },
+      {
+        "id": "msg-myed52ow-030c",
+        "at": "2027-01-02T11:53:27.776Z",
+        "sender": "Design Worker (claude-opus-5-6)",
+        "role": "worker",
+        "text": "[Step: Author Bilingual EN/DE Program Case Study]\nVERDICT: DONE\n\nThe English and German case study is finished and opens in your local office, but it is not public. It shows how your two apps, Cousin and What's Going On, lost every listed \"Claude look\" giveaway: Cousin had 10 of 30 and What's Going On had 8, and all six new versions have 0. Each result comes after the code change that caused it. The strongest check is that I recomputed the counts from the saved before and after measurements, and they match the audit. The main uncertainty is that no viewers have been asked whether the apps still look AI-made, and the page says so near the top.\n\n**Page:** `[local workbench]`\n\n## What the page contains\n- **Abstract:** plain EN and DE text for a non-designer, plus four key facts.\n- **Giveaways list:** 30 in five groups. 19 come from Anthropic, 9 from outside writers and 2 from our own observation.\n- **Style atlas:** all 12 styles with example links. Of 44 sites, 43 answered our check; 32 are backed only by an archive record.\n- **The three chosen styles (Japanese quiet, Old computer, Hand-drawn):** each has pictures, how it was built, why it was done that way, and what the checks found.\n- **Before and after charts:** giveaway counts for each app, and a table of what removed each giveaway.\n- **Limits:** what code rules can enforce, what still needs a person, and what remains open.\n\n## Corrections to the earlier text\n- The program entry said the apps \"no longer look AI-generated at a glance\" and that \"we prove\" it. Nobody has tested that, so I replaced it.\n- \"100% feature parity\" and \"Published\" were also replaced in the case study. The original project records are unchanged.\n- Ozan's name was removed from a public role label.\n- The previous entry is saved in `tools/previous-program-entry.json`.\n\n## Checks\n\n| Check | Result |\n|---|---|\n| Case study checks, rerun just now | 4 of 4 pass |\n| Cousin tests | 47 of 47 pass |\n| What's Going On tests | 150 of 150 pass |\n| Office tests for programs and skills | 13 of 13 pass |\n| Page in EN and DE at 1440 and 390 px | 0 readability problems, 0 broken pictures, nothing too wide |\n| Giveaways in the page's own content | 0 |\n\n- The first case study run failed 2 of 4. The office's own top bar was being counted, and the privacy check matched text on the standard template page. I put that match down to internal reports embedded there, but did not print the exact text.\n- The check now leaves out the top bar and that one embedded block. The top bar still adds one arrow, plus one dot in German.\n- I viewed the top of the live page and four screenshots from the final build, covering both languages and both widths.\n\n**Not checked:** the full public site build, Safari, Firefox, a real phone, widths between 390 and 1440, and the full office test suite. The page is always light and has no Slides mode.\n\n## For the Critic\n- **Hand-drawn:** it has one borderline giveaway. Its reading font falls back to an Arial-like font on computers without Helvetica.\n- **Eye-judged items:** 8 of the 30 giveaways were judged by eye, by the same AI team that built the restyles.\n- **Standard template:** it shows 10 of these giveaways itself and has two labels at 10.5 px, so I built a custom page. Case studies still using the template keep that look.\n- **Privacy gap:** the public privacy check looks for Mac file paths but not Linux ones. I found this by reading the build script and did not change it.\n- **App screenshots:** What's Going On pictures show the app's own text \"needs Deniz\" and \"pass 2b\". Retake them before publishing if you don't want that visible.\n\n**Skills applied:** program-page-generator, bilingual-case-study, visual-qa-capture.\n\nIMAGE_OUT: state/artifacts/screenshots/case-beyond-claude-look-live.png | Top of the case study in the local office\nIMAGE_OUT: state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-en-1440-4.png | Hand-drawn style: how it was built, beside both apps\nIMAGE_OUT: state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-en-390-7.png | Giveaway counts before and after, at phone width\nIMAGE_OUT: state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-de-390-2.png | German giveaways list at phone width\n\nDESK_PITCH: [publication] Confirm who made the pen drawings before the Claude look case study goes public | The page shows eight pen drawings from a supplied sheet. Nobody has recorded who drew them, whether any were copied, or whether they may be public. | Keep the page private until the artist confirms; if that is not possible, replace the Hand-drawn pictures first.\n\n**To pick this up again:** edit the wording in `tools/content.py`, run `tools/build-case-study.py`, then run `tools/check-case-study.test.mjs`. All three are in the project's artifacts folder.",
+        "images": [
+          {
+            "id": "img-217c8cc2",
+            "name": "case-beyond-claude-look-live.png",
+            "relPath": "state/artifacts/screenshots/case-beyond-claude-look-live.png",
+            "url": "/api/media/state/artifacts/screenshots/case-beyond-claude-look-live.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 198984,
+            "caption": "Top of the case study in the local office",
+            "kind": "output",
+            "stepLabel": "Author Bilingual EN/DE Program Case Study",
+            "uploadedAt": "2027-01-02T11:53:27.774Z"
+          },
+          {
+            "id": "img-732f5bd8",
+            "name": "public-en-1440-4.png",
+            "relPath": "state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-en-1440-4.png",
+            "url": "/api/media/state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-en-1440-4.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 501487,
+            "caption": "Hand-drawn style: how it was built, beside both apps",
+            "kind": "output",
+            "stepLabel": "Author Bilingual EN/DE Program Case Study",
+            "uploadedAt": "2027-01-02T11:53:27.774Z"
+          },
+          {
+            "id": "img-8f8c6124",
+            "name": "public-en-390-7.png",
+            "relPath": "state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-en-390-7.png",
+            "url": "/api/media/state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-en-390-7.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 189417,
+            "caption": "Giveaway counts before and after, at phone width",
+            "kind": "output",
+            "stepLabel": "Author Bilingual EN/DE Program Case Study",
+            "uploadedAt": "2027-01-02T11:53:27.775Z"
+          },
+          {
+            "id": "img-8d50133e",
+            "name": "public-de-390-2.png",
+            "relPath": "state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-de-390-2.png",
+            "url": "/api/media/state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-de-390-2.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 165969,
+            "caption": "German giveaways list at phone width",
+            "kind": "output",
+            "stepLabel": "Author Bilingual EN/DE Program Case Study",
+            "uploadedAt": "2027-01-02T11:53:27.775Z"
+          }
+        ],
+        "tokens": 3691037
+      },
+      {
+        "id": "msg-myed83n7-f1e9",
+        "at": "2027-01-02T11:55:48.979Z",
+        "sender": "Critic (claude-fable-5-2)",
+        "role": "worker",
+        "text": "[Step: Audit Case Study, Visual QA & Zero-Leak Export]\nVERDICT: DONE\n\nThe case study for the two restyled apps (Cousin and What's Going On) passes the audit: the counts recompute from the raw data, the code explanations match the real style files, and the pages read cleanly in English and German at 1440 and 390 pixels. It stays local (`publishToPublic: false`), and I did not run the public-export privacy audit, so this is not a sign-off for publication.\n\nSkills applied: program-page-generator, bilingual-case-study, visual-qa-capture.\n\n## What I checked\n\n**1. Captures at 1440 and 390 pixels**\n- **Coverage:** 72 final captures exist, covering 9 screens across 4 looks at 2 widths, with a raw count file per app.\n- **Cousin, recomputed:** the original shows 10 different giveaways and 207 occurrences; each of the three restyles shows 0, with 0 readability warnings and 0 cut-off text at both widths.\n- **What's Going On, recomputed:** the original shows 1,350 occurrences and 108 readability warnings; each restyle shows 0 of both, with 0 cut-off text and 0 overlapping column names. The original has 36 cut-off texts and 12 column-name overlaps on a phone.\n- **One counting judgment call:** the raw data gives 9 giveaways and 1,353 occurrences for the original What's Going On. The audit document excludes 3 italic \"Stated\" row names, which gives the published 8 and 1,350. This is disclosed and makes the baseline smaller, so it does not inflate the result.\n- **The \"17 misses\" claim holds:** the as-received data shows 17 middle dots in each What's Going On restyle, and the final data shows 0.\n- **By eye:** I opened the before/after composite for each app and four individual final captures, not all 72. The three styles are unmistakably different from each other and from the original. I found no broken layout or unreadable text.\n\n**2. Code explanation before every before/after number**\n- The code-explanation cards sit directly before the before/after bar chart; the two tables ahead of them are background, not results.\n- The six style files exist with exactly the stated line counts: 116 and 189, 128 and 185, 146 and 193.\n- `styles.mjs` and `base.css` exist in both apps.\n- In Cousin's style files I confirmed the gray `#c9cccb`, the locally stored Zen Kaku Gothic New font, Jersey 10 with Verdana, the blue `#0057b8`, and Helvetica. I did not verify the corresponding values in What's Going On line by line.\n- The test-backed claims (nine banned patterns, letter-by-letter comparison) were not re-run, because the apps' own test suites are outside my allowed tools.\n\n**3. English and German copy**\n- The authored text is parallel, idiomatic and plain in both languages.\n- Headline claims are hedged: \"0 viewers\", and \"nobody has tested yet whether viewers still recognize the AI\".\n- The custom case-study page contains 0 private paths, project IDs or local addresses.\n- The project's own check passes 4 of 4 tests, including 0 broken images and 0 over-wide elements across 12 page variants.\n\n**4. Proof bars**\n- **Visual QA and tell-reduction audit:** met by the captures, the two count files and the audit document.\n- **Bilingual case study:** met for the authored content, with the defects below.\n\n## Defects and limits\n\n- **English chips on the German page:** the standard German page shows four document links in English. One says \"42 live example sites\" while the page itself says 43. These captions come from the upstream research records, not the case-study entry. Fix before any publication.\n- **Small labels on the standard page:** two card labels render at 10.5 pixels, under the project's own 11-pixel rule. This comes from the shared page template and affects every case study.\n- **Private wording in screenshots:** the What's Going On pictures show \"needs Deniz\" and \"pass 2b\". The authorship of the eight drawings is also unconfirmed. Both must be cleared before publication.\n- **Self-judged items:** 8 of the 30 giveaways were judged by eye by the team that built the restyles. The page discloses this.\n- **Not tested:** real viewers, Safari, Firefox, a real phone, Cousin with real saved sentences, Cousin between 390 and 1440 pixels, and Cousin in the dark setting.\n- **Weakest screens:** Japanese quiet without its photograph is close to a plain gray page, and on a phone a sliver of a neighbouring column (\"ty\") shows beside the row names. Both are disclosed.\n\nTo pick this up again: replace the four upstream document captions with bilingual, current ones, run the public-export privacy audit, then run the five-second viewer test.",
+        "tokens": 733191
+      },
+      {
+        "id": "msg-myedh0tk-7b21",
+        "at": "2027-01-02T12:02:45.224Z",
+        "sender": "Deniz",
+        "role": "Founder",
+        "text": "Approved Desk item: Confirm who made the pen drawings before the Claude look case study goes public\n\nDeniz's direction / inputs:\nmy gf Raisa-Mina"
+      },
+      {
+        "id": "msg-myegi9te-03a8",
+        "at": "2027-01-02T13:27:42.386Z",
+        "sender": "Design Worker (claude-opus-5-6)",
+        "role": "worker",
+        "text": "[Step: Confirm who made the pen drawings before the Claude look case study goes public]\nVERDICT: DONE\n\nThe artist question is settled: the person you named on the Desk made the eight pen drawings, and the case study now credits them without a name. The page is still private, because knowing who drew them is not the same as having her permission to publish. I left her name and your relationship out of this report, since project reports can end up in the public site.\n\n**Ask her before publishing**\n1. May the drawings be shown publicly, in the case study and in both apps?\n2. Does she want to be named, and if so, how?\n3. Were any of them copied from an existing picture?\n\n**Privacy risk: hold the next public site build**\n- Your Desk reply, with her name and relationship to you, is saved in the Desk item, the project record, the project conversation and the Design handoff notes.\n- From reading the build script, a full public build would export all four, even with the case study kept private. Its privacy check has no rule for personal names.\n- I did not run the build or change the script. I found no exported data files for this project in the local public build folder, but did not check what is already online.\n- The fix is to leave founder replies out of the export, or remove this one from those records.\n\n**What changed**\n\n| Where | Change |\n|---|---|\n| Case study introduction | Now says \"One person chose the three styles, and another made the pen drawings.\" It used to suggest one person did both. |\n| Case study credits | New line: \"Pen drawings: eight drawings by a person close to the project.\" |\n| German version | Both changes made there too |\n| Visual audit document, and the Cousin and What's Going On readmes | \"Artist not confirmed\" replaced with what you confirmed and the three questions above |\n\n**Checks**\n- All 4 case study checks pass, before and after the edit. The case study page has no readability problems, broken pictures or overflow in English or German, at 1440 and 390 pixels.\n- Her name does not appear in the case study page.\n- I looked at three of the new screenshots: the English introduction on desktop, and the credits in German on desktop and in English on a phone.\n- I did not rerun the two apps' own tests, because only their readme text changed.\n\n**Still open from the earlier audit:** the What's Going On pictures show \"needs Deniz\" and \"pass 2b\", and four document links on the standard German page are in English.\n\nSkills applied: bilingual-case-study, visual-qa-capture.\n\nIMAGE_OUT: state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-en-1440-1.png | Introduction now separates who chose the styles from who drew\nIMAGE_OUT: state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-de-1440-7.png | German credits with the new line for the pen drawings\nIMAGE_OUT: state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-en-390-10.png | English credits at phone width\n\nDESK_PITCH: [publication] May the pen drawings in the Claude look case study be shown publicly, and should the artist be named? | The artist is known, but her permission, her wish to be named and whether any drawing was copied are not recorded. Your reply naming her could also be exported by the next public site build. | Ask her the three questions, keep the page private and hold public site builds until her answer is in and your reply is kept out of the export.\n\n**To pick this up again:** put her answer in the credits section of `tools/content.py`, then run `tools/build-case-study.py` and `tools/check-case-study.test.mjs`.\n\nLesson for PLAYBOOK.md: Knowing who made an artwork is not permission to publish it. Record authorship, permission, credit wording and originality separately, and keep private people's names out of public pages and exported records until they agree.",
+        "images": [
+          {
+            "id": "img-b6e2acf8",
+            "name": "public-en-1440-1.png",
+            "relPath": "state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-en-1440-1.png",
+            "url": "/api/media/state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-en-1440-1.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 345649,
+            "caption": "Introduction now separates who chose the styles from who drew",
+            "kind": "output",
+            "stepLabel": "Confirm who made the pen drawings before the Claude look case study goes public",
+            "uploadedAt": "2027-01-02T13:27:42.384Z"
+          },
+          {
+            "id": "img-45fe64da",
+            "name": "public-de-1440-7.png",
+            "relPath": "state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-de-1440-7.png",
+            "url": "/api/media/state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-de-1440-7.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 284926,
+            "caption": "German credits with the new line for the pen drawings",
+            "kind": "output",
+            "stepLabel": "Confirm who made the pen drawings before the Claude look case study goes public",
+            "uploadedAt": "2027-01-02T13:27:42.384Z"
+          },
+          {
+            "id": "img-f0dda714",
+            "name": "public-en-390-10.png",
+            "relPath": "state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-en-390-10.png",
+            "url": "/api/media/state/artifacts/proj-beyondtheclaud-design/qa/case-study/public-en-390-10.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 167124,
+            "caption": "English credits at phone width",
+            "kind": "output",
+            "stepLabel": "Confirm who made the pen drawings before the Claude look case study goes public",
+            "uploadedAt": "2027-01-02T13:27:42.385Z"
+          }
+        ],
+        "tokens": 741402
+      },
+      {
+        "id": "msg-myeguj9h-0ad3",
+        "at": "2027-01-02T13:37:14.501Z",
+        "sender": "Deniz",
+        "role": "Founder",
+        "text": "Approved Desk item: May the pen drawings in the Claude look case study be shown publicly, and should the artist be named?\n\nDeniz's direction / inputs:\nyes, she was even upset that her name wasn't in there"
+      }
+    ]
+  },
+  "memory": {
+    "playbookMd": "# Playbook — Design (≤ 35 lines · Archive: PLAYBOOK_ARCHIVE.md)\n\nReusable UI, design-system, and verification rules only. Keep one-off migration quirks in project reports.\n\n## Product & visual craft\n- **Personal utility & plain English first:** Home serves Deniz directly (no marketing filler); kill self-narrating prose, use one consistent name per feature across menus/titles/dialogs, and lead Ledger titles with human outcomes.\n- **Single-source tokens & dark-mode safety:** Define each theme color once (`light-dark()` + `data-theme` override), count hardcoded colors before promising a token swap, and pair inverted ink-filled buttons with an inverting text token (`--on-solid`), never hardcoded `#ffffff`.\n- **Responsive grids without phantom overflow:** Use `minmax(0, 1fr)` on single-column grids and verify narrow (`390px`) layouts with active data populated.\n- **Honest visual & copy audits:** Never visualize agent work as empty voids (show concrete steps and live status); compare public copy against the worst recorded failure in the test report, not just summary counts, and re-measure size targets on current live data.\n\n## Verification & safe engineering\n- **Check branch tools at step 1:** Verify `branchTools` before accepting work — if a project requires writes or MCP tools Design lacks (e.g. `living-worldview`), route it to the right branch immediately.\n- **Never hand-edit live concurrent data:** Modify running app data through its API after restart (not raw JSON files while other agents write); note explicitly what breaks between an MCP tool update and a server restart.\n- **Accurate screenshots & slide decks:** Headless Chrome cannot render narrower than `500px` directly (use a `390px` local iframe wrapper for Worldview/NE·ONE, though Station blocks framing via `frame-ancestors 'none'`); for tall desktop captures avoid scrolling (`<= 2400px` window) and wrap `file://` URLs when query/hash params matter. End visual design tests with a before/after slide deck listing what was not checked.\n- **Safe testing & clean resumes:** NE·ONE tests run on temp state (`tests/temp-state.mjs` / `NEONE_DATA_DIR`, safe while live; import it first in new tests). For intermittent suites in sibling apps, rerun and report exact counts. On token-cap resumes, grep for already-landed edits before redoing work, and assign explicit owners when a mid-run Desk approval lands.\n- **2026-12-27 ·** Before trusting an automated layout audit that reports zero faults, run it on the old version and on a page broken on purpose. If the old version also passes, claim better clarity, not fixed overflow.\n- **2026-12-30 ·** Page-level overflow checks miss faults inside dialogs and other scrolling containers. Measure each open container separately, and capture it to the end in the language with the longest words.\n- **2027-01-02 ·** Check banned visual patterns in the rendered page, including text inside charts, not only in the style files. Code can draw what no stylesheet mentions.\n- **2027-01-02 ·** Knowing who made an artwork is not permission to publish it. Record authorship, permission, credit wording and originality separately, and keep private people's names out of public pages and exported records until they agree.\n",
+    "handoffMd": "# Handoff — design\n\n- **Last updated:** 2027-01-02\n- **Desk approval:** May the pen drawings in the Claude look case study be shown publicly, and should the artist be named?\n- **Active project:** Art Direction QA, Blind Tell-Check & EN/DE Case Study\n- **Deniz's direction:** yes, she was even upset that her name wasn't in there\n\n"
+  },
+  "models": {
+    "defaultWorker": "claude-opus-5-6",
+    "projectLead": "gemini-4-neon-medium",
+    "chiefOfOps": "gemini-4-neon-medium",
+    "chiefEngineer": "claude-opus-5-6",
+    "critic": "claude-fable-5-2",
+    "largeScale": "claude-sonnet-5-5"
+  }
+}

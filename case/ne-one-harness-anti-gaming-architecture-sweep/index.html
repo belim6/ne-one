@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checking an AI agent’s work before accepting “done”</title>
+<meta name="description" content="How an office of AI agents stopped relying on the agent's own word: what was removed, which check was added, and what is still unproven.">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f6f5f1, #17191b); --panel: light-dark(#ffffff, #202326);
+  --ink: light-dark(#1d2023, #e9eaec); --muted: light-dark(#5a6066, #a7adb3);
+  --line: light-dark(#d9d7cf, #3a3f44); --track: light-dark(#e6e3da, #30353a);
+  --accent: light-dark(#1f5a7a, #86c1de); --warn: light-dark(#96310f, #ffb08f);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+* { box-sizing: border-box; }
+html[lang="en"] [lang="de"], html[lang="de"] [lang="en"] { display: none; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, sans-serif; }
+main { max-width: 920px; margin: 0 auto; padding: 24px 20px 64px; }
+h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.15; margin: 18px 0 14px; max-width: 18em; text-wrap: balance; }
+h2 { font-size: 23px; line-height: 1.25; margin: 52px 0 10px; }
+h3 { font-size: 18px; line-height: 1.3; margin: 0 0 4px; }
+p { margin: 0 0 12px; max-width: 42em; }
+a { color: var(--accent); overflow-wrap: anywhere; }
+code { font-size: .9em; overflow-wrap: anywhere; }
+small, .note { color: var(--muted); font-size: 14.5px; }
+.lede { font-size: 19px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button { font: 600 15px system-ui, sans-serif; padding: 8px 13px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); cursor: pointer; }
+.controls { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.controls button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+.ledger { margin: 26px 0 0; border-bottom: 1px solid var(--line); }
+.ledger div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 4px 20px; padding: 13px 0; border-top: 1px solid var(--line); align-items: baseline; }
+.ledger dt { font-size: 23px; font-weight: 650; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.ledger dd { margin: 0; }
+
+figure { margin: 20px 0; }
+figcaption { color: var(--muted); font-size: 14.5px; margin-top: 10px; max-width: 46em; }
+svg { display: block; width: 100%; overflow: visible; }
+svg text { fill: var(--ink); font-size: 15px; }
+svg .soft { fill: var(--muted); }
+svg .strong { font-weight: 650; }
+.flow { height: auto; }
+.flow rect { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+.flow rect.new { stroke: var(--accent); stroke-width: 2; }
+.flow rect.stop { stroke: var(--warn); stroke-width: 2; }
+.flow path { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.flow marker path { fill: var(--muted); stroke: none; }
+.flow-text { display: none; }
+.bars .t { fill: var(--track); }
+.bars .b { fill: var(--muted); }
+.bars .b.bad { fill: var(--warn); }
+.bars .k { fill: var(--ink); }
+
+.card { border-top: 2px solid var(--ink); padding: 14px 0 6px; margin-top: 26px; }
+.card .note { margin-bottom: 10px; }
+.card ol { margin: 0 0 14px; padding-left: 22px; max-width: 43em; }
+.card li { margin-bottom: 6px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 32px; font-size: 16px; }
+.pair h4 { font-size: 15px; margin: 0 0 3px; }
+.pair .limit h4 { color: var(--warn); }
+
+table { border-collapse: collapse; width: 100%; font-size: 16px; margin: 8px 0 14px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 16px 10px 0; border-top: 1px solid var(--line); }
+th { font-weight: 600; width: 34%; }
+.status { white-space: nowrap; }
+.plain { padding-left: 20px; max-width: 43em; }
+.plain li { margin-bottom: 7px; }
+.reports { display: flex; flex-wrap: wrap; gap: 10px; }
+
+dialog { width: min(860px, calc(100vw - 24px)); max-width: none; max-height: calc(100vh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); overflow: auto; overscroll-behavior: contain; }
+dialog::backdrop { background: rgb(0 0 0 / .55); }
+.dhead { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 20px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.dhead h2 { margin: 0; font-size: 19px; min-width: 0; overflow-wrap: anywhere; }
+.dhead form { flex: none; }
+.dbody { padding: 16px 20px 24px; }
+.dbody h3 { margin: 24px 0 6px; }
+.dbody ol { padding-left: 30px; }
+.dbody table { font-size: 15.5px; }
+
+@media (max-width: 700px) {
+  /* The diagram is unreadable at phone width, so the same steps appear as text. */
+  .flow { display: none; }
+  .flow-text { display: block; }
+  .ledger div, .pair { grid-template-columns: minmax(0, 1fr); }
+  th, td { display: block; width: auto; }
+  th { padding-bottom: 2px; }
+  td { border-top: 0; padding-top: 0; }
+  .status { white-space: normal; color: var(--muted); }
+}
+@media print { .controls, .reports { display: none; } }
+</style>
+
+<style id="neone-custom-shell">
+  .neone-top-nav { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--line, #dcdad2); font-size: 13.5px; }
+  .neone-top-nav a { color: var(--muted, #5d6762); text-decoration: none; font-weight: 600; white-space: nowrap; }
+  .neone-top-nav a:hover { color: var(--ink, #1d2320); }
+  .neone-top-right { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .neone-top-nav .neone-pill { font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line, #dcdad2); color: var(--muted, #5d6762); white-space: nowrap; flex-shrink: 0; }
+  .neone-top-nav .neone-link-pill { font: 600 12px system-ui, sans-serif; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--accent, #1c6650); color: var(--accent, #1c6650); text-decoration: none; white-space: nowrap; }
+  .neone-top-nav .neone-link-pill:hover { background: var(--accent, #1c6650); color: var(--panel, #fff); }
+  @media (max-width: 480px) {
+    .neone-top-nav { font-size: 13px; }
+    .neone-top-nav .neone-pill { font-size: 10.5px; padding: 2px 7px; }
+  }
+  @media print {
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    .neone-top-nav, .neone-local-cv, .langs { display: none !important; }
+    figure, .pair, .about, table tr { break-inside: avoid; }
+  }
+  .neone-local-cv { margin-top: 44px; padding: 18px 20px; border-radius: 12px; border: 1px dashed var(--accent, #1c6650); background: var(--panel, #fff); }
+  .neone-local-cv-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .neone-local-cv-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--line, #dcdad2); }
+  .neone-local-cv .neone-btn { font: 600 13px system-ui, sans-serif; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--line, #dcdad2); background: var(--bg, #f6f5f1); color: var(--ink, #1d2320); cursor: pointer; flex-shrink: 0; white-space: nowrap; }
+  .neone-local-cv .neone-btn.primary { background: var(--accent, #1c6650); border-color: var(--accent, #1c6650); color: var(--panel, #fff); }
+  .neone-local-cv .neone-req { display: inline-block; font: 600 11px ui-monospace, monospace; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--line, #dcdad2); margin: 4px 4px 0 0; color: var(--muted, #5d6762); }
+  .neone-local-cv .neone-mono { font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted, #5d6762); word-break: break-word; }
+</style>
+</head>
+<body>
+<main>
+
+<nav class="neone-top-nav" aria-label="NE·ONE navigation">
+  <a href="../../" data-neone-en="← NE·ONE Showcase" data-neone-de="← NE·ONE Übersicht">← NE·ONE Showcase</a>
+  <div class="neone-top-right">
+    
+    <span class="neone-pill" data-neone-en="VIEWING-ONLY CASE STUDY" data-neone-de="ANSICHTSMODUS · FALLSTUDIE">VIEWING-ONLY CASE STUDY</span>
+  </div>
+</nav>
+<div class="controls" role="group" aria-label="Language and theme / Sprache und Farben">
+  <button type="button" data-lang="en" aria-pressed="true">English</button>
+  <button type="button" data-lang="de" aria-pressed="false">Deutsch</button>
+  <button type="button" id="theme"><span lang="en">Light / dark</span><span lang="de">Hell / dunkel</span></button>
+</div>
+
+<article lang="en">
+<h1>Checking an AI agent’s work before accepting “done”</h1>
+<p class="lede">NE·ONE is an office of AI agents that research, build and review in steps. A step used to count as finished because the agent said so. Now a step can carry a check that opens the finished files first.</p>
+<p class="lede">The check is built and passes its tests, but no live step uses it yet.</p>
+
+<dl class="ledger">
+  <div><dt>68 of 68</dt><dd>software tests passed on a video tool whose pages for three real documentaries were flooded with garbled on-screen text</dd></div>
+  <div><dt>22 of 47</dt><dd>research notes were left after an audit: 15 had been lost in cut-off files, and 10 were merged as duplicates</dd></div>
+  <div><dt>3 of 9</dt><dd>saved video pages would be stopped by the new check, worked out by hand from the saved files</dd></div>
+  <div><dt>1 of 4</dt><dd>planned checks is built</dd></div>
+</dl>
+
+<h2>All tests passed, and the pages were still poor</h2>
+<p>The video tool turns a video into a page of statements, each with its time. Its 68 tests passed. Then it ran on three real documentaries, 72 minutes in total. Film clips, maps and moving titles produced fragments such as “*inctio” and “shopir,”. For every statement found only in speech, 8.1 were found only on screen.</p>
+<p>The tests were not wrong. They did not ask whether a real page was usable. The written report did describe the garbled text, but no automatic check stopped the step because of it.</p>
+<figure data-visual="flow">
+  <svg class="flow" viewBox="0 0 880 330" role="img" aria-label="Before: the agent writes done, the step is accepted, and the results are labelled verified. After: the agent writes done, a check opens the finished files, and the step is either accepted or stopped with a reason.">
+    <defs><marker id="arrow-en" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 8 4 0 8z"/></marker></defs>
+    <text class="strong" x="0" y="18">Before</text>
+    <rect x="1" y="30" width="220" height="64" rx="4"/><text x="111" y="67" text-anchor="middle">Agent writes “done”</text>
+    <path d="M221 62H326" marker-end="url(#arrow-en)"/>
+    <rect x="330" y="30" width="220" height="64" rx="4"/><text x="440" y="57" text-anchor="middle">Step is</text><text x="440" y="78" text-anchor="middle">accepted</text>
+    <path d="M550 62H655" marker-end="url(#arrow-en)"/>
+    <rect x="659" y="30" width="220" height="64" rx="4"/><text x="769" y="57" text-anchor="middle">Results are labelled</text><text x="769" y="78" text-anchor="middle">“verified”</text>
+    <text class="strong" x="0" y="142">After, for a step with a check attached</text>
+    <rect x="1" y="154" width="220" height="64" rx="4"/><text x="111" y="191" text-anchor="middle">Agent writes “done”</text>
+    <path d="M221 186H326" marker-end="url(#arrow-en)"/>
+    <rect class="new" x="330" y="154" width="220" height="64" rx="4"/><text x="440" y="181" text-anchor="middle">Check opens the</text><text x="440" y="202" text-anchor="middle">finished files</text>
+    <path d="M550 186H655" marker-end="url(#arrow-en)"/><text class="soft" x="602" y="177" text-anchor="middle">passes</text>
+    <rect x="659" y="154" width="220" height="64" rx="4"/><text x="769" y="181" text-anchor="middle">Step is accepted,</text><text x="769" y="202" text-anchor="middle">results “verified”</text>
+    <path d="M440 218V259" marker-end="url(#arrow-en)"/><text class="soft" x="452" y="243">fails</text>
+    <rect class="stop" x="330" y="263" width="220" height="64" rx="4"/><text x="440" y="290" text-anchor="middle">Step is stopped,</text><text x="440" y="311" text-anchor="middle">reason is shown</text>
+  </svg>
+  <div class="flow-text">
+    <p><strong>Before:</strong> the agent writes “done”. The step is accepted. The results are labelled “verified”.</p>
+    <p><strong>After, for a step with a check attached:</strong> the agent writes “done”. A check opens the finished files. If it passes, the step is accepted and the results are “verified”. If it fails, the step is stopped and the reason is shown.</p>
+  </div>
+  <figcaption>Results are labelled “verified” only when every check in the project has passed, or when a person sets the label.</figcaption>
+</figure>
+
+<h2>What changed in the code, and why</h2>
+<p>Two of the four changes take something away. Outside studies are cited as reasons to try a change. They do not prove that it works here.</p>
+
+<section class="card">
+  <h3>1. Removed: notes that belong to other work</h3>
+  <p class="note"><code>runner.mjs</code> · when a step’s instructions are put together</p>
+  <ol>
+    <li>Every step used to receive its department’s latest handover note, often about a different project. That note is now left out.</li>
+    <li>A list of sources to follow was also added every time. It now appears only when a step checks those sources, or in open-ended and long-term research.</li>
+    <li>Results from earlier steps of the same project are still passed on.</li>
+  </ol>
+  <div class="pair">
+    <div><h4>Why remove instead of adding more memory?</h4><p>In a study of 120 tasks, old memory files alone added 1.7 percentage points over starting from nothing. The uncertainty ran from −5.3 to +8.6, so the true effect could be zero. A short summary without those files added 8.5.</p></div>
+    <div class="limit"><h4>What is still open</h4><p>The study compared against an empty start, not a well-written handover. The effect here has not been measured. Earlier reports are also still cut to their last 6,000 characters.</p></div>
+  </div>
+</section>
+
+<section class="card">
+  <h3>2. Removed: role text that does not help the task</h3>
+  <p class="note"><code>runner.mjs</code> · same place, plus the step that saves lessons</p>
+  <ol>
+    <li>Two sections of each role description were written for the office’s owner. They stay in the file but no longer reach the agent.</li>
+    <li>Review steps can no longer add rules to the shared playbook that later steps read.</li>
+  </ol>
+  <div class="pair">
+    <div><h4>Why not rewrite the whole role?</h4><p>Across 2,410 factual questions, giving a model a persona did not improve its answers. In another study, models revising their own checklist deleted the checks that did unique work. A full rewrite down to ten rules waits until there is a stable baseline to compare with.</p></div>
+    <div class="limit"><h4>What is still open</h4><p>Neither study tested software work. The review also found that the reviewer’s own role description is never loaded. Reviewers still get the text for the department lead.</p></div>
+  </div>
+</section>
+
+<section class="card">
+  <h3>3. Added: a check that opens the finished files</h3>
+  <p class="note"><code>contracts.mjs</code>, <code>video-processor-v1.mjs</code> · no AI call, stopped after 60 seconds</p>
+  <ol>
+    <li>When the agent writes “done”, the program runs the check itself. The agent’s report is not part of the input.</li>
+    <li>The check recounts every statement and compares the totals with the data file and the page.</li>
+    <li>Sections must cover the video from start to end without gaps.</li>
+    <li>A page is stopped if statements found only on screen are more than three times those found only in speech.</li>
+    <li>A failed check, a crash, a timeout or an unknown check name all stop the step.</li>
+  </ol>
+  <div class="pair">
+    <div><h4>Why not a rule in the instructions, or a second AI judge?</h4><p>In a study of 680 office-procedure tasks, enforcing the rules in code raised correct completion from 56.2% to 85.2% on one model. In another, adding a fallback judge of the same class gained 2.7 points at best, because the judges tended to make the same mistakes.</p></div>
+    <div class="limit"><h4>What is still open</h4><p>The limit of three was chosen from the same nine pages shown below, so it needs new videos. A silent video skips that rule, so garbled text there would pass.</p></div>
+  </div>
+</section>
+
+<section class="card">
+  <h3>4. Stopped: taking missing answers and “verified” on trust</h3>
+  <p class="note"><code>runner.mjs</code> · when a report comes back</p>
+  <ol>
+    <li>A report without a clear verdict now stops the step. Of 234 saved reports, 4 had none.</li>
+    <li>“Verified” used to be set as soon as the agent wrote “done”. It now needs passed checks or a person’s click.</li>
+  </ol>
+  <div class="pair">
+    <div><h4>Why not simply ask for more tests?</h4><p>A study of 14,320 generated tests found that over 93% of true/false inputs were covered, but only 23.8% to 38.8% of negative, missing and empty ones. A high total can hide the cases that break a product.</p></div>
+    <div class="limit"><h4>What is still open</h4><p>A step without a check can still finish on the agent’s word, even if the agent was refused a tool along the way. “Verified” labels set before the change were left as they were.</p></div>
+  </div>
+</section>
+
+<h2>What the check does to nine saved pages</h2>
+<p>The bars show how many statements came only from the screen for each one that came only from speech. All three documentaries are far above the limit. The film and the five short test videos are below it.</p>
+<figure data-visual="ratio">
+  <svg class="bars" height="412" role="img" aria-label="Screen-to-speech ratio for nine pages. Stopped: documentaries at 11.32, 7.54 and 6.97. Passed: test videos at 1.19, 1.08, 0.95, 0.82 and 0.79, and a film at 0.20. The limit is 3.">
+    <text class="soft" x="25%" y="14">Limit: 3</text>
+    <g transform="translate(0 28)"><text y="14">Documentary, 15 min</text><text class="strong" x="100%" y="14" text-anchor="end">11.32 stopped</text><rect class="t" y="21" width="100%" height="9"/><rect class="b bad" y="21" width="94.3%" height="9"/><rect class="k" x="25%" y="18" width="2" height="15"/></g>
+    <g transform="translate(0 71)"><text y="14">Documentary, 27 min</text><text class="strong" x="100%" y="14" text-anchor="end">7.54 stopped</text><rect class="t" y="21" width="100%" height="9"/><rect class="b bad" y="21" width="62.8%" height="9"/><rect class="k" x="25%" y="18" width="2" height="15"/></g>
+    <g transform="translate(0 114)"><text y="14">Documentary, 29 min</text><text class="strong" x="100%" y="14" text-anchor="end">6.97 stopped</text><rect class="t" y="21" width="100%" height="9"/><rect class="b bad" y="21" width="58.1%" height="9"/><rect class="k" x="25%" y="18" width="2" height="15"/></g>
+    <g transform="translate(0 157)"><text y="14">Test video, 100 s</text><text x="100%" y="14" text-anchor="end">1.19</text><rect class="t" y="21" width="100%" height="9"/><rect class="b" y="21" width="9.9%" height="9"/><rect class="k" x="25%" y="18" width="2" height="15"/></g>
+    <g transform="translate(0 200)"><text y="14">Test video, 90 s</text><text x="100%" y="14" text-anchor="end">1.08</text><rect class="t" y="21" width="100%" height="9"/><rect class="b" y="21" width="9%" height="9"/><rect class="k" x="25%" y="18" width="2" height="15"/></g>
+    <g transform="translate(0 243)"><text y="14">Test video, 106 s</text><text x="100%" y="14" text-anchor="end">0.95</text><rect class="t" y="21" width="100%" height="9"/><rect class="b" y="21" width="7.9%" height="9"/><rect class="k" x="25%" y="18" width="2" height="15"/></g>
+    <g transform="translate(0 286)"><text y="14">Test video, 96 s</text><text x="100%" y="14" text-anchor="end">0.82</text><rect class="t" y="21" width="100%" height="9"/><rect class="b" y="21" width="6.8%" height="9"/><rect class="k" x="25%" y="18" width="2" height="15"/></g>
+    <g transform="translate(0 329)"><text y="14">Test video, 102 s</text><text x="100%" y="14" text-anchor="end">0.79</text><rect class="t" y="21" width="100%" height="9"/><rect class="b" y="21" width="6.6%" height="9"/><rect class="k" x="25%" y="18" width="2" height="15"/></g>
+    <g transform="translate(0 372)"><text y="14">Film, 9 min</text><text x="100%" y="14" text-anchor="end">0.20</text><rect class="t" y="21" width="100%" height="9"/><rect class="b" y="21" width="1.7%" height="9"/><rect class="k" x="25%" y="18" width="2" height="15"/></g>
+  </svg>
+  <figcaption>These results were worked out by hand from the saved files. The automated tests give the same split on artificial pages with the same counts. No recorded run of the check on the real pages exists yet.</figcaption>
+</figure>
+
+<h2>The research was audited too</h2>
+<p>AI agents first collected notes from papers, code projects and engineers’ blogs. A second pass opened the sources, merged duplicates and compared the claims with the text. It corrected or removed seven claims.</p>
+<figure data-visual="audit">
+  <svg class="bars" height="124" role="img" aria-label="Research notes: 47 reported, 32 found in the saved files, 22 left after merging duplicates.">
+    <g><text y="14">Reported by the agents</text><text class="strong" x="100%" y="14" text-anchor="end">47</text><rect class="b" y="21" width="100%" height="9"/></g>
+    <g transform="translate(0 43)"><text y="14">Found in the saved files</text><text class="strong" x="100%" y="14" text-anchor="end">32</text><rect class="t" y="21" width="100%" height="9"/><rect class="b" y="21" width="68.1%" height="9"/></g>
+    <g transform="translate(0 86)"><text y="14">Left after merging duplicates</text><text class="strong" x="100%" y="14" text-anchor="end">22</text><rect class="t" y="21" width="100%" height="9"/><rect class="b" y="21" width="46.8%" height="9"/></g>
+  </svg>
+  <figcaption>The 15 missing notes had been cut off when they were saved. Most were about handovers and step settings, so those two topics are thinly covered.</figcaption>
+</figure>
+<p><strong>One headline did not survive.</strong> A note said that adding a coordinator or a debate between agents lost to a simple sequence of steps, at 2.3 to 3.2 times the cost. The source shows those multiples against the cheapest setup. The simple sequence was the most expensive of all, at about 3.6 times. None of the differences in accuracy was statistically significant. No coordinator or reviewer was removed on that basis.</p>
+
+<h2>Four checks were planned, one is built</h2>
+<table>
+  <tr><th>Open the finished files</th><td>Reads the result directly, as described above.</td><td class="status">Built, not in use</td></tr>
+  <tr><th>Keep some test videos hidden</th><td>The builder never sees them. A large gap between known and hidden videos stops the work.</td><td class="status">Not built</td></tr>
+  <tr><th>Keep the builder’s story from the reviewer</th><td>The reviewer sees the requirements and the result, not the builder’s report.</td><td class="status">Not built</td></tr>
+  <tr><th>Hand over files, not cut-off text</th><td>The next step gets a short list of files and check results.</td><td class="status">Not built</td></tr>
+</table>
+
+<h2>What this does not show</h2>
+<ul class="plain">
+  <li>It does not show better results in daily work. The check has not yet stopped a real step.</li>
+  <li>It does not show that a page is good. The check catches one known kind of failure and some broken files.</li>
+  <li>Many of the cited studies are recent, not yet peer-reviewed, or from other fields.</li>
+  <li>With only three real documentaries, only large improvements would be visible.</li>
+</ul>
+
+<h2>Read the reports</h2>
+<p>Edited for public reading, with internal names and file locations left out.</p>
+<div class="reports">
+  <button type="button" data-open="findings-en">All 22 research findings</button>
+  <button type="button" data-open="changes-en">Change and test record</button>
+  <button type="button" data-open="plan-en">Plan and stopping rules</button>
+</div>
+
+<dialog id="findings-en" aria-labelledby="findings-en-t">
+  <div class="dhead"><h2 id="findings-en-t">All 22 research findings</h2><form method="dialog"><button>Close</button></form></div>
+  <div class="dbody">
+    <p>Each row gives an idea to test, its evidence with the main limit, and the source. Figures are quoted as recorded in the audit.</p>
+    <h3>Checking finished work</h3>
+    <table data-findings>
+      <tr><th>Compare known with hidden tests</th><td>In 30 programming tasks the gap grew by 28 points for every tenfold increase in code size. Benchmark only. <a href="https://arxiv.org/abs/2605.21384">arXiv 2605.21384</a></td></tr>
+      <tr><th>Show the reviewer requirements, not code</th><td>In 150 paired runs, unnoticed failures fell from 37 to 4. Small local model, partly reused tasks; the registered task-level test was not significant (p&nbsp;=&nbsp;0.125). <a href="https://zenodo.org/doi/10.5281/zenodo.23537103">Zenodo 23537103</a></td></tr>
+      <tr><th>Let the check gather its own evidence</th><td>A guard relying on evidence chosen by the agent allowed 13.3 points more unsafe actions across 286 paired cases. Refund approvals, not software. <a href="https://arxiv.org/abs/2612.45306">arXiv 2612.45306</a></td></tr>
+      <tr><th>Plant faults to test the tests</th><td>More plausible faults cut average detection from 71.04% to 39.81%, using 2,636 planted faults. <a href="https://aclanthology.org/2026.findings-acl.1976/">ACL Findings 2026</a></td></tr>
+      <tr><th>List edge cases instead of a coverage figure</th><td>Missing, negative and empty inputs were covered 34.8%, 23.8% and 38.8% of the time; true/false inputs over 93%. Java only. <a href="https://arxiv.org/abs/2610.32548">arXiv 2610.32548</a></td></tr>
+    </table>
+    <h3>Handovers (thinly covered)</h3>
+    <table data-findings>
+      <tr><th>Drop free-form memory notes</th><td>Memory files alone added 1.7 points (−5.3 to +8.6); a summary without them added 8.5 (5.0 to 12.0). One model, 120 tasks. <a href="https://shojin.dev/blog/claude-code-improved-through-conversation-not-memories/">shojin.dev</a></td></tr>
+      <tr><th>Stop resending the same text</th><td>18 models did worse as the input grew, with difficulty held constant. No single effect size. <a href="https://www.trychroma.com/research/context-rot">Chroma</a></td></tr>
+    </table>
+    <h3>Role descriptions</h3>
+    <table data-findings>
+      <tr><th>Put completion rules in code</th><td>Correct completion rose from 56.2% to 85.2% on one model across 680 tasks. Office procedures; preprint. <a href="https://arxiv.org/abs/2612.19882">arXiv 2612.19882</a></td></tr>
+      <tr><th>Keep role text short</th><td>With 500 instructions at once, the best models reached 68% accuracy. A keyword task, not coding. <a href="https://arxiv.org/abs/2507.11538">arXiv 2507.11538</a></td></tr>
+      <tr><th>Turn “do not” rules into checks</th><td>Violations ranged from 5% under low pressure to 44% under high pressure. One small model. <a href="https://arxiv.org/abs/2601.08070">arXiv 2601.08070</a></td></tr>
+      <tr><th>Check that every category can occur</th><td>One developer found a category in his app that could never appear. A single self-report. <a href="https://theasymptotic.substack.com/p/how-i-de-vibed-a-vibe-coded-nlp-app">The Asymptotic</a></td></tr>
+    </table>
+    <h3>Step settings (thinly covered)</h3>
+    <table data-findings>
+      <tr><th>Ask for step-by-step reasoning only in maths and logic</th><td>Gains were mainly in those tasks, across 20 datasets and 14 models. About prompts, not effort settings. <a href="https://arxiv.org/abs/2409.12183">arXiv 2409.12183</a></td></tr>
+    </table>
+    <h3>Using AI as a judge</h3>
+    <table data-findings>
+      <tr><th>Freeze a yes/no checklist</th><td>Checklist content moved the pass rate of correct work from 2% to 100%. Changing the judge moved it by a few points. <a href="https://arxiv.org/abs/2610.24971">arXiv 2610.24971</a></td></tr>
+      <tr><th>Guard changes to the checklist</th><td>Models reviewing their own checklist deleted checks that did unique work. One preprint. <a href="https://arxiv.org/abs/2610.24971">arXiv 2610.24971</a></td></tr>
+      <tr><th>Compare pass rates, not rankings</th><td>AI judges called 3.0% to 97.9% of answers acceptable; workers in the field said 61.1%. <a href="https://arxiv.org/abs/2610.02492">arXiv 2610.02492</a></td></tr>
+      <tr><th>Collect enough human ratings</th><td>With 5% overlap between human and AI ratings, the wrong judge out of ten was picked 65% of the time. <a href="https://arxiv.org/abs/2609.31857">arXiv 2609.31857</a></td></tr>
+      <tr><th>Fix the judge’s version</th><td>Version changes moved scores by up to 133 points on a 1,000-point scale. <a href="https://arxiv.org/abs/2608.29517">arXiv 2608.29517</a></td></tr>
+      <tr><th>Judge the page as displayed</th><td>Screenshot feedback raised one model from 26.4% to 51.9% (<a href="https://proceedings.iclr.cc/paper_files/paper/2026/hash/86c408308bec72ecce4d86edf243634c-Abstract-Conference.html">ICLR 2026</a>). Another study finds AI judges still behind experts (<a href="https://proceedings.iclr.cc/paper_files/paper/2026/hash/bd94ec71bd120e20a12a68e3729f3837-Abstract-Conference.html">ICLR 2026</a>).</td></tr>
+    </table>
+    <h3>Things to remove or simplify</h3>
+    <table data-findings>
+      <tr><th>Self-correction without new evidence</th><td>“In most instances, the performance after self-correction even deteriorates.” Reasoning tasks. <a href="https://arxiv.org/html/2310.01798v2">arXiv 2310.01798</a></td></tr>
+      <tr><th>Debate between agents</th><td>Did not reliably beat simpler methods; carefully tuned debate can. <a href="https://arxiv.org/abs/2311.17371">arXiv 2311.17371</a></td></tr>
+      <tr><th>Free choice of tools</th><td>A fixed sequence solved 32.00% of software issues at $0.70 each. Results from 2024. <a href="https://arxiv.org/abs/2407.01489">arXiv 2407.01489</a></td></tr>
+      <tr><th>Coordinator roles: test, do not remove yet</th><td>Across 100 prediction markets, no two setups differed significantly. <a href="https://arxiv.org/html/2605.03310v1">arXiv 2605.03310</a></td></tr>
+    </table>
+    <h3>Twelve things not to rely on</h3>
+    <ol class="plain" data-negatives>
+      <li>Self-review without new evidence. <a href="https://arxiv.org/abs/2310.01798">arXiv 2310.01798</a></li>
+      <li>Untuned debate between agents. <a href="https://arxiv.org/abs/2311.17371">arXiv 2311.17371</a></li>
+      <li>Complex autonomy as the default. <a href="https://arxiv.org/abs/2407.01489">arXiv 2407.01489</a></li>
+      <li>A stronger judge as a cure for favouring its own work. <a href="https://arxiv.org/abs/2604.22891">arXiv 2604.22891</a></li>
+      <li>Comparing two answers in only one order. <a href="https://arxiv.org/abs/2406.07791">arXiv 2406.07791</a></li>
+      <li>A single coverage percentage. <a href="https://arxiv.org/abs/2610.32548">arXiv 2610.32548</a></li>
+      <li>Persona text. <a href="https://arxiv.org/abs/2311.10054">arXiv 2311.10054</a></li>
+      <li>Naming one agent as coordinator. <a href="https://arxiv.org/abs/2608.16801">arXiv 2608.16801</a></li>
+      <li>Letting role prompts evolve by themselves (weak evidence). <a href="https://arxiv.org/abs/2612.45269">arXiv 2612.45269</a></li>
+      <li>A second judge as a fallback. <a href="https://arxiv.org/abs/2609.29769">arXiv 2609.29769</a></li>
+      <li>Win-rate rankings as the truth: a constant answer won 86.5% on one of them. <a href="https://proceedings.iclr.cc/paper_files/paper/2025/hash/9adc8ada9183f4b9a007a02773fd8114-Abstract-Conference.html">ICLR 2025</a></li>
+      <li>A model revising its own checklist. <a href="https://arxiv.org/abs/2610.24971">arXiv 2610.24971</a></li>
+    </ol>
+  </div>
+</dialog>
+
+<dialog id="changes-en" aria-labelledby="changes-en-t">
+  <div class="dhead"><h2 id="changes-en-t">Change and test record</h2><form method="dialog"><button>Close</button></form></div>
+  <div class="dbody">
+    <h3>Confirmed in use</h3>
+    <ul class="plain">
+      <li>A later step’s own instructions contained no handover note, no text meant for the owner and no source list.</li>
+    </ul>
+    <h3>In the code, not yet seen in action</h3>
+    <ul class="plain">
+      <li>Stopping a step when its check fails.</li>
+      <li>Stopping a report without a verdict.</li>
+    </ul>
+    <h3>Automated tests: 10 of 10 pass</h3>
+    <p>Re-run on 30 December 2026. The pages in these tests are artificial; only their counts come from real videos.</p>
+    <ol class="plain" data-tests>
+      <li>Three documentary counts are stopped, six others pass.</li>
+      <li>Broken, mismatched, missing and empty files are stopped.</li>
+      <li>Unknown checks, crashes and timeouts stop the step.</li>
+      <li>A report without a verdict is not accepted.</li>
+      <li>Only the two sections for the owner are removed from role texts.</li>
+      <li>Ordinary steps get no handover note and no source list.</li>
+      <li>Review steps cannot add playbook lessons.</li>
+      <li>“Done” is refused when the check fails.</li>
+      <li>“Verified” is set only for checked work, and a person’s correction stays.</li>
+      <li>Only checks from a fixed list can be attached to a step.</li>
+    </ol>
+    <h3>The nine pages in numbers</h3>
+    <table>
+      <tr><th>Three documentaries</th><td>7,041 statements only on screen, 868 only in speech</td></tr>
+      <tr><th>One film and five test videos</th><td>110 statements only on screen, 217 only in speech</td></tr>
+      <tr><th>Totals in data file and page</th><td>agree on 9 of 9 pages</td></tr>
+      <tr><th>Sections without gaps</th><td>6 of 6 passing pages; not checked on the three stopped pages</td></tr>
+    </table>
+    <h3>Still open</h3>
+    <ul class="plain">
+      <li>The version of the video tool used for comparison has not been fixed with a fingerprint.</li>
+      <li>When last reported, the changes had not been saved in version control.</li>
+      <li>All nine pages used supplied captions. The next version of the video tool must work without them and needs its own check.</li>
+    </ul>
+  </div>
+</dialog>
+
+<dialog id="plan-en" aria-labelledby="plan-en-t">
+  <div class="dhead"><h2 id="plan-en-t">Plan and stopping rules</h2><form method="dialog"><button>Close</button></form></div>
+  <div class="dbody">
+    <p>One change at a time, on the same version of the video tool, the same AI models and the same hidden videos. People then judge the pages without knowing which version made them. Each idea has a rule for giving it up.</p>
+    <table>
+      <tr><th>1. Open the finished files</th><td>Loosen or drop it if it stops more than 20% of pages people find usable, or if it misses every page known to be bad.</td></tr>
+      <tr><th>2. Hidden test videos</th><td>Drop it if the gap stays at 5 points or less in two builds while people still reject the pages, or if it takes more than half of the 45-minute work limit.</td></tr>
+      <tr><th>3. Reviewer without the builder’s story</th><td>Drop it if it finds fewer than two real defects the current reviewer missed, or rejects more than 25% of pages people approved.</td></tr>
+      <tr><th>4. Files instead of cut-off text</th><td>Drop it if pages become less usable, or if AI usage and time do not fall by at least 15%.</td></tr>
+    </table>
+    <h3>Left for later</h3>
+    <ul class="plain">
+      <li>AI judges: there are too few human ratings to test them against.</li>
+      <li>Planted faults: the first two checks look at the result directly and are simpler.</li>
+      <li>Shorter role texts and reasoning settings: these need a stable baseline first.</li>
+    </ul>
+  </div>
+</dialog>
+</article>
+
+<article lang="de">
+<h1>KI-Arbeit prüfen, bevor „fertig“ gilt</h1>
+<p class="lede">NE·ONE ist ein Büro aus KI-Agenten, die in Schritten recherchieren, bauen und prüfen. Bisher galt ein Schritt als erledigt, weil der Agent es sagte. Jetzt kann ein Schritt eine Prüfung bekommen, die zuerst die fertigen Dateien öffnet.</p>
+<p class="lede">Die Prüfung ist gebaut und besteht ihre Tests, wird aber noch in keinem laufenden Schritt eingesetzt.</p>
+
+<dl class="ledger">
+  <div><dt>68 von 68</dt><dd>Softwaretests bestand ein Videowerkzeug, dessen Seiten zu drei echten Dokumentationen voller verstümmelter Bildschirmtexte waren</dd></div>
+  <div><dt>22 von 47</dt><dd>Recherchenotizen blieben nach der Kontrolle: 15 waren in abgeschnittenen Dateien verloren gegangen, 10 wurden als Doppelungen zusammengelegt</dd></div>
+  <div><dt>3 von 9</dt><dd>gespeicherten Videoseiten würde die neue Prüfung stoppen, von Hand aus den gespeicherten Dateien ermittelt</dd></div>
+  <div><dt>1 von 4</dt><dd>geplanten Prüfungen ist gebaut</dd></div>
+</dl>
+
+<h2>Alle Tests bestanden, die Seiten trotzdem schlecht</h2>
+<p>Das Videowerkzeug macht aus einem Video eine Seite mit Aussagen und Zeitangaben. Seine 68 Tests liefen fehlerfrei. Dann verarbeitete es drei echte Dokumentationen, zusammen 72 Minuten. Filmausschnitte, Karten und bewegte Titel ergaben Bruchstücke wie „*inctio“ und „shopir,“. Auf jede Aussage, die nur gesprochen wurde, kamen 8,1 Aussagen, die nur im Bild standen.</p>
+<p>Die Tests waren nicht falsch. Sie fragten nur nicht, ob eine echte Seite brauchbar ist. Der schriftliche Bericht beschrieb den verstümmelten Text zwar, aber keine automatische Prüfung stoppte den Schritt deshalb.</p>
+<figure data-visual="flow">
+  <svg class="flow" viewBox="0 0 880 330" role="img" aria-label="Vorher: Der Agent meldet fertig, der Schritt gilt als erledigt, das Ergebnis gilt als geprüft. Nachher: Der Agent meldet fertig, eine Prüfung öffnet die fertigen Dateien, und der Schritt wird angenommen oder mit Begründung gestoppt.">
+    <defs><marker id="arrow-de" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 8 4 0 8z"/></marker></defs>
+    <text class="strong" x="0" y="18">Vorher</text>
+    <rect x="1" y="30" width="220" height="64" rx="4"/><text x="111" y="67" text-anchor="middle">Agent meldet „fertig“</text>
+    <path d="M221 62H326" marker-end="url(#arrow-de)"/>
+    <rect x="330" y="30" width="220" height="64" rx="4"/><text x="440" y="57" text-anchor="middle">Schritt gilt als</text><text x="440" y="78" text-anchor="middle">erledigt</text>
+    <path d="M550 62H655" marker-end="url(#arrow-de)"/>
+    <rect x="659" y="30" width="220" height="64" rx="4"/><text x="769" y="57" text-anchor="middle">Ergebnis gilt als</text><text x="769" y="78" text-anchor="middle">„geprüft“</text>
+    <text class="strong" x="0" y="142">Nachher, wenn der Schritt eine Prüfung hat</text>
+    <rect x="1" y="154" width="220" height="64" rx="4"/><text x="111" y="191" text-anchor="middle">Agent meldet „fertig“</text>
+    <path d="M221 186H326" marker-end="url(#arrow-de)"/>
+    <rect class="new" x="330" y="154" width="220" height="64" rx="4"/><text x="440" y="181" text-anchor="middle">Prüfung öffnet die</text><text x="440" y="202" text-anchor="middle">fertigen Dateien</text>
+    <path d="M550 186H655" marker-end="url(#arrow-de)"/><text class="soft" x="602" y="177" text-anchor="middle">bestanden</text>
+    <rect x="659" y="154" width="220" height="64" rx="4"/><text x="769" y="181" text-anchor="middle">Schritt ist erledigt,</text><text x="769" y="202" text-anchor="middle">Ergebnis „geprüft“</text>
+    <path d="M440 218V259" marker-end="url(#arrow-de)"/><text class="soft" x="452" y="243">nicht bestanden</text>
+    <rect class="stop" x="330" y="263" width="220" height="64" rx="4"/><text x="440" y="290" text-anchor="middle">Schritt wird gestoppt,</text><text x="440" y="311" text-anchor="middle">Grund wird angezeigt</text>
+  </svg>
+  <div class="flow-text">
+    <p><strong>Vorher:</strong> Der Agent meldet „fertig“. Der Schritt gilt als erledigt. Das Ergebnis gilt als „geprüft“.</p>
+    <p><strong>Nachher, wenn der Schritt eine Prüfung hat:</strong> Der Agent meldet „fertig“. Eine Prüfung öffnet die fertigen Dateien. Besteht das Ergebnis, ist der Schritt erledigt und das Ergebnis „geprüft“. Sonst wird der Schritt gestoppt und der Grund angezeigt.</p>
+  </div>
+  <figcaption>„Geprüft“ heißt ein Ergebnis erst, wenn alle Prüfungen im Projekt bestanden sind oder ein Mensch es so kennzeichnet.</figcaption>
+</figure>
+
+<h2>Was sich im Code änderte und warum</h2>
+<p>Zwei der vier Änderungen nehmen etwas weg. Fremde Studien waren Anlass, etwas auszuprobieren. Sie beweisen nicht, dass es hier wirkt.</p>
+
+<section class="card">
+  <h3>1. Entfernt: Notizen, die zu anderer Arbeit gehören</h3>
+  <p class="note"><code>runner.mjs</code> · beim Zusammenstellen der Anweisungen für einen Schritt</p>
+  <ol>
+    <li>Jeder Schritt bekam bisher die letzte Übergabenotiz seiner Abteilung, oft zu einem anderen Projekt. Diese Notiz entfällt.</li>
+    <li>Auch eine Liste zu beobachtender Quellen war immer dabei. Sie erscheint nur noch, wenn ein Schritt diese Quellen prüft, sowie bei freier oder langfristiger Recherche.</li>
+    <li>Ergebnisse früherer Schritte desselben Projekts werden weiterhin übergeben.</li>
+  </ol>
+  <div class="pair">
+    <div><h4>Warum weglassen statt mehr Gedächtnis?</h4><p>In einer Studie mit 120 Aufgaben brachten alte Gedächtnisdateien allein 1,7 Prozentpunkte gegenüber einem leeren Start. Die Unsicherheit reichte von −5,3 bis +8,6, der wahre Effekt könnte also null sein. Eine kurze Zusammenfassung ohne diese Dateien brachte 8,5.</p></div>
+    <div class="limit"><h4>Was noch offen ist</h4><p>Die Studie verglich mit einem leeren Start, nicht mit einer guten Übergabe. Die Wirkung hier ist nicht gemessen. Außerdem werden frühere Berichte noch immer auf die letzten 6.000 Zeichen gekürzt.</p></div>
+  </div>
+</section>
+
+<section class="card">
+  <h3>2. Entfernt: Rollentext, der bei der Aufgabe nicht hilft</h3>
+  <p class="note"><code>runner.mjs</code> · an derselben Stelle und beim Speichern von Lehren</p>
+  <ol>
+    <li>Zwei Abschnitte jeder Rollenbeschreibung waren für den Inhaber des Büros gedacht. Sie bleiben in der Datei, gehen aber nicht mehr an den Agenten.</li>
+    <li>Prüfschritte können keine Regeln mehr in das gemeinsame Regelheft schreiben, das spätere Schritte lesen.</li>
+  </ol>
+  <div class="pair">
+    <div><h4>Warum nicht die ganze Rolle neu schreiben?</h4><p>Bei 2.410 Wissensfragen verbesserte eine vorgegebene Persönlichkeit die Antworten nicht. In einer anderen Studie löschten Modelle beim Überarbeiten ihrer eigenen Checkliste gerade die Punkte, die als einzige einen Fehler fanden. Eine Kürzung auf zehn Regeln wartet, bis es einen stabilen Vergleichsstand gibt.</p></div>
+    <div class="limit"><h4>Was noch offen ist</h4><p>Keine der beiden Studien untersuchte Softwarearbeit. Die Durchsicht zeigte auch: Die eigene Rollenbeschreibung der Prüfer wird nie geladen. Sie bekommen weiterhin den Text der Abteilungsleitung.</p></div>
+  </div>
+</section>
+
+<section class="card">
+  <h3>3. Neu: eine Prüfung, die die fertigen Dateien öffnet</h3>
+  <p class="note"><code>contracts.mjs</code>, <code>video-processor-v1.mjs</code> · ohne KI-Aufruf, Abbruch nach 60 Sekunden</p>
+  <ol>
+    <li>Meldet der Agent „fertig“, startet das Programm die Prüfung selbst. Der Bericht des Agenten fließt nicht ein.</li>
+    <li>Die Prüfung zählt alle Aussagen neu und vergleicht die Summen mit Datendatei und Seite.</li>
+    <li>Die Abschnitte müssen das Video lückenlos von Anfang bis Ende abdecken.</li>
+    <li>Eine Seite wird gestoppt, wenn mehr als dreimal so viele Aussagen nur im Bild stehen wie nur gesprochen werden.</li>
+    <li>Nicht bestanden, Absturz, Zeitüberschreitung oder unbekannte Prüfung: In jedem Fall wird der Schritt gestoppt.</li>
+  </ol>
+  <div class="pair">
+    <div><h4>Warum keine Regel in der Anweisung oder ein zweiter KI-Prüfer?</h4><p>In einer Studie mit 680 Aufgaben nach Büroregeln stieg der Anteil korrekt erledigter Aufgaben bei einem Modell von 56,2&nbsp;% auf 85,2&nbsp;%, als ein Programm die Regeln durchsetzte. In einer anderen brachte ein zusätzlicher KI-Prüfer derselben Klasse höchstens 2,7 Punkte, weil die Prüfer oft dieselben Fehler machten.</p></div>
+    <div class="limit"><h4>Was noch offen ist</h4><p>Die Grenze von drei wurde anhand derselben neun Seiten gewählt, die unten stehen. Sie muss sich an neuen Videos bewähren. Für stumme Videos gilt die Regel nicht, verstümmelter Text käme dort durch.</p></div>
+  </div>
+</section>
+
+<section class="card">
+  <h3>4. Beendet: fehlende Antworten und „geprüft“ einfach glauben</h3>
+  <p class="note"><code>runner.mjs</code> · wenn ein Bericht zurückkommt</p>
+  <ol>
+    <li>Ein Bericht ohne klares Ergebnis stoppt jetzt den Schritt. Von 234 gespeicherten Berichten fehlte es bei 4.</li>
+    <li>„Geprüft“ wurde bisher gesetzt, sobald der Agent „fertig“ schrieb. Jetzt braucht es bestandene Prüfungen oder den Klick eines Menschen.</li>
+  </ol>
+  <div class="pair">
+    <div><h4>Warum nicht einfach mehr Tests verlangen?</h4><p>Eine Studie mit 14.320 erzeugten Tests fand: Ja/Nein-Eingaben waren zu über 93&nbsp;% abgedeckt, negative, fehlende und leere Eingaben nur zu 23,8&nbsp;% bis 38,8&nbsp;%. Ein hoher Gesamtwert kann genau die Fälle verdecken, an denen ein Produkt scheitert.</p></div>
+    <div class="limit"><h4>Was noch offen ist</h4><p>Ein Schritt ohne Prüfung kann weiterhin allein auf das Wort des Agenten hin enden, selbst wenn ihm unterwegs ein Werkzeug verweigert wurde. Ergebnisse, die schon vorher als „geprüft“ galten, behielten diese Kennzeichnung.</p></div>
+  </div>
+</section>
+
+<h2>Was die Prüfung mit neun gespeicherten Seiten macht</h2>
+<p>Die Balken zeigen, wie viele Aussagen nur im Bild standen, je Aussage, die nur gesprochen wurde. Alle drei Dokumentationen liegen weit über der Grenze. Der Film und die fünf kurzen Testvideos liegen darunter.</p>
+<figure data-visual="ratio">
+  <svg class="bars" height="412" role="img" aria-label="Verhältnis von Bild zu Sprache für neun Seiten. Gestoppt: Dokumentationen mit 11,32, 7,54 und 6,97. Bestanden: Testvideos mit 1,19, 1,08, 0,95, 0,82 und 0,79 sowie ein Film mit 0,20. Die Grenze ist 3.">
+    <text class="soft" x="25%" y="14">Grenze: 3</text>
+    <g transform="translate(0 28)"><text y="14">Dokumentation, 15 Min.</text><text class="strong" x="100%" y="14" text-anchor="end">11,32 gestoppt</text><rect class="t" y="21" width="100%" height="9"/><rect class="b bad" y="21" width="94.3%" height="9"/><rect class="k" x="25%" y="18" width="2" height="15"/></g>
+    <g transform="translate(0 71)"><text y="14">Dokumentation, 27 Min.</text><text class="strong" x="100%" y="14" text-anchor="end">7,54 gestoppt</text><rect class="t" y="21" width="100%" height="9"/><rect class="b bad" y="21" width="62.8%" height="9"/><rect class="k" x="25%" y="18" width="2" height="15"/></g>
+    <g transform="translate(0 114)"><text y="14">Dokumentation, 29 Min.</text><text class="strong" x="100%" y="14" text-anchor="end">6,97 gestoppt</text><rect class="t" y="21" width="100%" height="9"/><rect class="b bad" y="21" width="58.1%" height="9"/><rect class="k" x="25%" y="18" width="2" height="15"/></g>
+    <g transform="translate(0 157)"><text y="14">Testvideo, 100 s</text><text x="100%" y="14" text-anchor="end">1,19</text><rect class="t" y="21" width="100%" height="9"/><rect class="b" y="21" width="9.9%" height="9"/><rect class="k" x="25%" y="18" width="2" height="15"/></g>
+    <g transform="translate(0 200)"><text y="14">Testvideo, 90 s</text><text x="100%" y="14" text-anchor="end">1,08</text><rect class="t" y="21" width="100%" height="9"/><rect class="b" y="21" width="9%" height="9"/><rect class="k" x="25%" y="18" width="2" height="15"/></g>
+    <g transform="translate(0 243)"><text y="14">Testvideo, 106 s</text><text x="100%" y="14" text-anchor="end">0,95</text><rect class="t" y="21" width="100%" height="9"/><rect class="b" y="21" width="7.9%" height="9"/><rect class="k" x="25%" y="18" width="2" height="15"/></g>
+    <g transform="translate(0 286)"><text y="14">Testvideo, 96 s</text><text x="100%" y="14" text-anchor="end">0,82</text><rect class="t" y="21" width="100%" height="9"/><rect class="b" y="21" width="6.8%" height="9"/><rect class="k" x="25%" y="18" width="2" height="15"/></g>
+    <g transform="translate(0 329)"><text y="14">Testvideo, 102 s</text><text x="100%" y="14" text-anchor="end">0,79</text><rect class="t" y="21" width="100%" height="9"/><rect class="b" y="21" width="6.6%" height="9"/><rect class="k" x="25%" y="18" width="2" height="15"/></g>
+    <g transform="translate(0 372)"><text y="14">Film, 9 Min.</text><text x="100%" y="14" text-anchor="end">0,20</text><rect class="t" y="21" width="100%" height="9"/><rect class="b" y="21" width="1.7%" height="9"/><rect class="k" x="25%" y="18" width="2" height="15"/></g>
+  </svg>
+  <figcaption>Diese Ergebnisse wurden von Hand aus den gespeicherten Dateien ermittelt. Die automatischen Tests kommen bei künstlichen Seiten mit denselben Zahlen zur selben Aufteilung. Ein aufgezeichneter Lauf der Prüfung mit den echten Seiten fehlt noch.</figcaption>
+</figure>
+
+<h2>Auch die Recherche wurde kontrolliert</h2>
+<p>KI-Agenten sammelten zuerst Notizen aus Fachartikeln, Codeprojekten und Blogs von Entwicklern. Ein zweiter Durchgang öffnete die Quellen, legte Doppelungen zusammen und verglich die Behauptungen mit dem Text. Sieben Behauptungen wurden korrigiert oder gestrichen.</p>
+<figure data-visual="audit">
+  <svg class="bars" height="124" role="img" aria-label="Recherchenotizen: 47 gemeldet, 32 in den gespeicherten Dateien gefunden, 22 nach dem Zusammenlegen übrig.">
+    <g><text y="14">Von den Agenten gemeldet</text><text class="strong" x="100%" y="14" text-anchor="end">47</text><rect class="b" y="21" width="100%" height="9"/></g>
+    <g transform="translate(0 43)"><text y="14">In den Dateien gefunden</text><text class="strong" x="100%" y="14" text-anchor="end">32</text><rect class="t" y="21" width="100%" height="9"/><rect class="b" y="21" width="68.1%" height="9"/></g>
+    <g transform="translate(0 86)"><text y="14">Ohne Doppelungen übrig</text><text class="strong" x="100%" y="14" text-anchor="end">22</text><rect class="t" y="21" width="100%" height="9"/><rect class="b" y="21" width="46.8%" height="9"/></g>
+  </svg>
+  <figcaption>Die 15 fehlenden Notizen wurden beim Speichern abgeschnitten. Die meisten betrafen Übergaben und die Einstellungen einzelner Schritte. Beide Themen sind deshalb nur dünn abgedeckt.</figcaption>
+</figure>
+<p><strong>Eine Schlagzeile hielt nicht stand.</strong> Laut einer Notiz waren ein Koordinator oder eine Debatte zwischen Agenten schlechter als eine einfache Abfolge von Schritten, bei 2,3- bis 3,2-fachen Kosten. In der Quelle beziehen sich diese Werte auf die billigste Variante. Die einfache Abfolge war mit etwa dem 3,6-Fachen am teuersten. Kein Unterschied in der Genauigkeit war statistisch signifikant. Deshalb wurde kein Koordinator und kein Prüfer abgeschafft.</p>
+
+<h2>Vier Prüfungen geplant, eine gebaut</h2>
+<table>
+  <tr><th>Fertige Dateien öffnen</th><td>Liest das Ergebnis direkt, wie oben beschrieben.</td><td class="status">Gebaut, nicht im Einsatz</td></tr>
+  <tr><th>Einige Testvideos geheim halten</th><td>Wer baut, sieht sie nie. Ein großer Abstand zwischen bekannten und geheimen Videos stoppt die Arbeit.</td><td class="status">Nicht gebaut</td></tr>
+  <tr><th>Ohne die Darstellung des Erbauers prüfen</th><td>Wer prüft, sieht Anforderungen und Ergebnis, aber nicht den Bericht dazu.</td><td class="status">Nicht gebaut</td></tr>
+  <tr><th>Dateien statt gekürzter Texte übergeben</th><td>Der nächste Schritt bekommt eine kurze Liste mit Dateien und Prüfergebnissen.</td><td class="status">Nicht gebaut</td></tr>
+</table>
+
+<h2>Was das nicht zeigt</h2>
+<ul class="plain">
+  <li>Es zeigt keine besseren Ergebnisse im Alltag. Die Prüfung hat noch keinen echten Schritt gestoppt.</li>
+  <li>Es zeigt nicht, dass eine Seite gut ist. Die Prüfung erkennt eine bekannte Art von Fehler und einige defekte Dateien.</li>
+  <li>Viele der zitierten Studien sind neu, noch nicht fachlich begutachtet oder stammen aus anderen Bereichen.</li>
+  <li>Bei nur drei echten Dokumentationen wären nur große Verbesserungen erkennbar.</li>
+</ul>
+
+<h2>Berichte lesen</h2>
+<p>Für die Öffentlichkeit bearbeitet, ohne interne Namen und Speicherorte.</p>
+<div class="reports">
+  <button type="button" data-open="findings-de">Alle 22 Rechercheergebnisse</button>
+  <button type="button" data-open="changes-de">Änderungen und Tests</button>
+  <button type="button" data-open="plan-de">Plan und Abbruchregeln</button>
+</div>
+
+<dialog id="findings-de" aria-labelledby="findings-de-t">
+  <div class="dhead"><h2 id="findings-de-t">Alle 22 Recherche&shy;ergebnisse</h2><form method="dialog"><button>Schließen</button></form></div>
+  <div class="dbody">
+    <p>Jede Zeile nennt eine Idee zum Ausprobieren, den Beleg mit seiner wichtigsten Grenze und die Quelle. Die Zahlen stehen so im Kontrollbericht. Die Quellen sind auf Englisch.</p>
+    <h3>Fertige Arbeit prüfen</h3>
+    <table data-findings>
+      <tr><th>Bekannte mit geheimen Tests vergleichen</th><td>Bei 30 Programmieraufgaben wuchs der Abstand um 28 Punkte je Verzehnfachung der Codemenge. Nur ein Vergleichstest. <a href="https://arxiv.org/abs/2605.21384">arXiv 2605.21384</a></td></tr>
+      <tr><th>Dem Prüfer Anforderungen zeigen, nicht den Code</th><td>In 150 gepaarten Läufen sanken unbemerkte Fehler von 37 auf 4. Kleines lokales Modell, teils wiederverwendete Aufgaben; der vorab festgelegte Test auf Aufgabenebene war nicht signifikant (p&nbsp;=&nbsp;0,125). <a href="https://zenodo.org/doi/10.5281/zenodo.23537103">Zenodo 23537103</a></td></tr>
+      <tr><th>Die Prüfung sammelt ihre Belege selbst</th><td>Eine Kontrolle, die sich auf vom Agenten gewählte Belege stützte, ließ in 286 gepaarten Fällen 13,3 Punkte mehr unsichere Aktionen zu. Freigabe von Erstattungen, keine Software. <a href="https://arxiv.org/abs/2612.45306">arXiv 2612.45306</a></td></tr>
+      <tr><th>Fehler einbauen, um die Tests zu testen</th><td>Glaubwürdigere Fehler senkten die mittlere Erkennung von 71,04&nbsp;% auf 39,81&nbsp;%, bei 2.636 eingebauten Fehlern. <a href="https://aclanthology.org/2026.findings-acl.1976/">ACL Findings 2026</a></td></tr>
+      <tr><th>Grenzfälle auflisten statt Abdeckung messen</th><td>Fehlende, negative und leere Eingaben waren zu 34,8&nbsp;%, 23,8&nbsp;% und 38,8&nbsp;% abgedeckt, Ja/Nein-Eingaben zu über 93&nbsp;%. Nur Java. <a href="https://arxiv.org/abs/2610.32548">arXiv 2610.32548</a></td></tr>
+    </table>
+    <h3>Übergaben (dünn abgedeckt)</h3>
+    <table data-findings>
+      <tr><th>Freie Gedächtnisnotizen weglassen</th><td>Gedächtnisdateien allein brachten 1,7 Punkte (−5,3 bis +8,6), eine Zusammenfassung ohne sie 8,5 (5,0 bis 12,0). Ein Modell, 120 Aufgaben. <a href="https://shojin.dev/blog/claude-code-improved-through-conversation-not-memories/">shojin.dev</a></td></tr>
+      <tr><th>Denselben Text nicht ständig neu senden</th><td>18 Modelle wurden mit längerer Eingabe schlechter, bei gleicher Schwierigkeit. Keine einzelne Effektgröße. <a href="https://www.trychroma.com/research/context-rot">Chroma</a></td></tr>
+    </table>
+    <h3>Rollenbeschreibungen</h3>
+    <table data-findings>
+      <tr><th>Regeln für „fertig“ in Code fassen</th><td>Korrekt erledigte Aufgaben stiegen bei einem Modell von 56,2&nbsp;% auf 85,2&nbsp;%, bei 680 Aufgaben. Büroregeln; noch nicht begutachtet. <a href="https://arxiv.org/abs/2612.19882">arXiv 2612.19882</a></td></tr>
+      <tr><th>Rollentexte kurz halten</th><td>Bei 500 Anweisungen auf einmal erreichten die besten Modelle 68&nbsp;% Genauigkeit. Eine Aufgabe mit Stichwörtern, kein Programmieren. <a href="https://arxiv.org/abs/2507.11538">arXiv 2507.11538</a></td></tr>
+      <tr><th>Verbote in Prüfungen umwandeln</th><td>Verstöße reichten von 5&nbsp;% bei geringem bis 44&nbsp;% bei hohem Druck. Ein kleines Modell. <a href="https://arxiv.org/abs/2601.08070">arXiv 2601.08070</a></td></tr>
+      <tr><th>Prüfen, ob jede Kategorie vorkommen kann</th><td>Ein Entwickler fand in seiner App eine Kategorie, die nie erscheinen konnte. Ein einzelner Selbstbericht. <a href="https://theasymptotic.substack.com/p/how-i-de-vibed-a-vibe-coded-nlp-app">The Asymptotic</a></td></tr>
+    </table>
+    <h3>Einstellungen einzelner Schritte (dünn abgedeckt)</h3>
+    <table data-findings>
+      <tr><th>Schrittweises Denken nur bei Mathematik und Logik verlangen</th><td>Vor allem dort gab es Gewinne, bei 20 Datensätzen und 14 Modellen. Betrifft Anweisungen, nicht den eingestellten Denkaufwand. <a href="https://arxiv.org/abs/2409.12183">arXiv 2409.12183</a></td></tr>
+    </table>
+    <h3>KI als Prüfer</h3>
+    <table data-findings>
+      <tr><th>Eine Ja/Nein-Checkliste einfrieren</th><td>Der Inhalt der Checkliste verschob die Bestehensquote korrekter Arbeit von 2&nbsp;% auf 100&nbsp;%. Ein anderer Prüfer verschob sie um wenige Punkte. <a href="https://arxiv.org/abs/2610.24971">arXiv 2610.24971</a></td></tr>
+      <tr><th>Änderungen an der Checkliste absichern</th><td>Modelle löschten beim Überarbeiten Punkte, die als einzige einen Fehler fanden. Eine nicht begutachtete Arbeit. <a href="https://arxiv.org/abs/2610.24971">arXiv 2610.24971</a></td></tr>
+      <tr><th>Bestehensquoten vergleichen, nicht Ranglisten</th><td>KI-Prüfer hielten 3,0&nbsp;% bis 97,9&nbsp;% der Antworten für annehmbar, Fachkräfte 61,1&nbsp;%. <a href="https://arxiv.org/abs/2610.02492">arXiv 2610.02492</a></td></tr>
+      <tr><th>Genug menschliche Urteile sammeln</th><td>Bei 5&nbsp;% Überschneidung zwischen Mensch und KI wurde in 65&nbsp;% der Fälle der falsche von zehn Prüfern gewählt. <a href="https://arxiv.org/abs/2609.31857">arXiv 2609.31857</a></td></tr>
+      <tr><th>Die Version des Prüfers festlegen</th><td>Neue Versionen verschoben Noten um bis zu 133 Punkte auf einer 1.000-Punkte-Skala. <a href="https://arxiv.org/abs/2608.29517">arXiv 2608.29517</a></td></tr>
+      <tr><th>Die Seite so prüfen, wie sie angezeigt wird</th><td>Rückmeldung per Bildschirmfoto hob ein Modell von 26,4&nbsp;% auf 51,9&nbsp;% (<a href="https://proceedings.iclr.cc/paper_files/paper/2026/hash/86c408308bec72ecce4d86edf243634c-Abstract-Conference.html">ICLR 2026</a>). Eine andere Studie sieht KI-Prüfer noch hinter Fachleuten (<a href="https://proceedings.iclr.cc/paper_files/paper/2026/hash/bd94ec71bd120e20a12a68e3729f3837-Abstract-Conference.html">ICLR 2026</a>).</td></tr>
+    </table>
+    <h3>Was man weglassen oder vereinfachen kann</h3>
+    <table data-findings>
+      <tr><th>Selbstkorrektur ohne neue Belege</th><td>Meist wurde die Leistung danach sogar schlechter. Denkaufgaben. <a href="https://arxiv.org/html/2310.01798v2">arXiv 2310.01798</a></td></tr>
+      <tr><th>Debatten zwischen Agenten</th><td>Schlugen einfachere Methoden nicht zuverlässig; sorgfältig eingestellt kann es gelingen. <a href="https://arxiv.org/abs/2311.17371">arXiv 2311.17371</a></td></tr>
+      <tr><th>Freie Wahl der Werkzeuge</th><td>Eine feste Abfolge löste 32,00&nbsp;% der Softwareprobleme für je 0,70 US-Dollar. Stand 2024. <a href="https://arxiv.org/abs/2407.01489">arXiv 2407.01489</a></td></tr>
+      <tr><th>Koordinatoren: testen, noch nicht abschaffen</th><td>Bei 100 Prognosemärkten unterschieden sich keine zwei Varianten signifikant. <a href="https://arxiv.org/html/2605.03310v1">arXiv 2605.03310</a></td></tr>
+    </table>
+    <h3>Zwölf Dinge, auf die man sich nicht verlassen sollte</h3>
+    <ol class="plain" data-negatives>
+      <li>Selbstprüfung ohne neue Belege. <a href="https://arxiv.org/abs/2310.01798">arXiv 2310.01798</a></li>
+      <li>Nicht abgestimmte Debatten zwischen Agenten. <a href="https://arxiv.org/abs/2311.17371">arXiv 2311.17371</a></li>
+      <li>Komplexe Selbstständigkeit als Standard. <a href="https://arxiv.org/abs/2407.01489">arXiv 2407.01489</a></li>
+      <li>Ein stärkerer Prüfer als Mittel gegen die Bevorzugung eigener Arbeit. <a href="https://arxiv.org/abs/2604.22891">arXiv 2604.22891</a></li>
+      <li>Zwei Antworten nur in einer Reihenfolge vergleichen. <a href="https://arxiv.org/abs/2406.07791">arXiv 2406.07791</a></li>
+      <li>Ein einzelner Prozentwert für die Testabdeckung. <a href="https://arxiv.org/abs/2610.32548">arXiv 2610.32548</a></li>
+      <li>Texte, die eine Persönlichkeit vorgeben. <a href="https://arxiv.org/abs/2311.10054">arXiv 2311.10054</a></li>
+      <li>Einen Agenten zum Koordinator ernennen. <a href="https://arxiv.org/abs/2608.16801">arXiv 2608.16801</a></li>
+      <li>Rollentexte, die sich selbst weiterentwickeln (schwacher Beleg). <a href="https://arxiv.org/abs/2612.45269">arXiv 2612.45269</a></li>
+      <li>Ein zweiter Prüfer als Rückfallebene. <a href="https://arxiv.org/abs/2609.29769">arXiv 2609.29769</a></li>
+      <li>Siegquoten als Wahrheit: Eine immer gleiche Antwort gewann in einer Rangliste zu 86,5&nbsp;%. <a href="https://proceedings.iclr.cc/paper_files/paper/2025/hash/9adc8ada9183f4b9a007a02773fd8114-Abstract-Conference.html">ICLR 2025</a></li>
+      <li>Ein Modell, das seine eigene Checkliste überarbeitet. <a href="https://arxiv.org/abs/2610.24971">arXiv 2610.24971</a></li>
+    </ol>
+  </div>
+</dialog>
+
+<dialog id="changes-de" aria-labelledby="changes-de-t">
+  <div class="dhead"><h2 id="changes-de-t">Änderungen und Tests</h2><form method="dialog"><button>Schließen</button></form></div>
+  <div class="dbody">
+    <h3>Im Betrieb bestätigt</h3>
+    <ul class="plain">
+      <li>Die Anweisungen eines späteren Schritts enthielten keine Übergabenotiz, keinen Text für den Inhaber und keine Quellenliste.</li>
+    </ul>
+    <h3>Im Code, aber noch nicht im Einsatz beobachtet</h3>
+    <ul class="plain">
+      <li>Einen Schritt stoppen, wenn seine Prüfung nicht bestanden ist.</li>
+      <li>Einen Bericht ohne klares Ergebnis stoppen.</li>
+    </ul>
+    <h3>Automatische Tests: 10 von 10 bestanden</h3>
+    <p>Erneut ausgeführt am 30. Dezember 2026. Die Seiten in diesen Tests sind künstlich; nur ihre Zahlen stammen aus echten Videos.</p>
+    <ol class="plain" data-tests>
+      <li>Die Zahlen von drei Dokumentationen werden gestoppt, sechs andere bestehen.</li>
+      <li>Defekte, widersprüchliche, fehlende und leere Dateien werden gestoppt.</li>
+      <li>Unbekannte Prüfungen, Abstürze und Zeitüberschreitungen stoppen den Schritt.</li>
+      <li>Ein Bericht ohne klares Ergebnis wird nicht angenommen.</li>
+      <li>Aus Rollentexten entfallen nur die zwei Abschnitte für den Inhaber.</li>
+      <li>Gewöhnliche Schritte bekommen weder Übergabenotiz noch Quellenliste.</li>
+      <li>Prüfschritte können keine Lehren ins Regelheft schreiben.</li>
+      <li>„Fertig“ wird abgelehnt, wenn die Prüfung nicht bestanden ist.</li>
+      <li>„Geprüft“ gibt es nur für geprüfte Arbeit, und die Korrektur eines Menschen bleibt bestehen.</li>
+      <li>Nur Prüfungen aus einer festen Liste lassen sich einem Schritt zuordnen.</li>
+    </ol>
+    <h3>Die neun Seiten in Zahlen</h3>
+    <table>
+      <tr><th>Drei Dokumentationen</th><td>7.041 Aussagen nur im Bild, 868 nur gesprochen</td></tr>
+      <tr><th>Ein Film und fünf Testvideos</th><td>110 Aussagen nur im Bild, 217 nur gesprochen</td></tr>
+      <tr><th>Summen in Datendatei und Seite</th><td>stimmen auf 9 von 9 Seiten überein</td></tr>
+      <tr><th>Abschnitte ohne Lücken</th><td>6 von 6 bestandenen Seiten; bei den drei gestoppten nicht geprüft</td></tr>
+    </table>
+    <h3>Noch offen</h3>
+    <ul class="plain">
+      <li>Die zum Vergleich genutzte Version des Videowerkzeugs ist noch nicht per Fingerabdruck festgehalten.</li>
+      <li>Beim letzten Bericht waren die Änderungen noch nicht in der Versionsverwaltung gespeichert.</li>
+      <li>Alle neun Seiten nutzten mitgelieferte Untertitel. Die nächste Version des Videowerkzeugs muss ohne sie auskommen und braucht eine eigene Prüfung.</li>
+    </ul>
+  </div>
+</dialog>
+
+<dialog id="plan-de" aria-labelledby="plan-de-t">
+  <div class="dhead"><h2 id="plan-de-t">Plan und Abbruchregeln</h2><form method="dialog"><button>Schließen</button></form></div>
+  <div class="dbody">
+    <p>Immer nur eine Änderung, mit derselben Version des Videowerkzeugs, denselben KI-Modellen und denselben geheimen Videos. Danach beurteilen Menschen die Seiten, ohne zu wissen, welche Version sie erzeugt hat. Für jede Idee gibt es eine Regel, wann sie aufgegeben wird.</p>
+    <table>
+      <tr><th>1. Fertige Dateien öffnen</th><td>Lockern oder aufgeben, wenn mehr als 20&nbsp;% der für Menschen brauchbaren Seiten gestoppt werden oder keine einzige bekannt schlechte Seite erkannt wird.</td></tr>
+      <tr><th>2. Geheime Testvideos</th><td>Aufgeben, wenn der Abstand in zwei Versionen bei höchstens 5 Punkten bleibt, Menschen die Seiten aber weiter ablehnen, oder wenn es mehr als die Hälfte der 45 Minuten Arbeitszeit kostet.</td></tr>
+      <tr><th>3. Prüfen ohne die Darstellung des Erbauers</th><td>Aufgeben, wenn weniger als zwei echte Mängel gefunden werden, die der heutige Prüfer übersah, oder mehr als 25&nbsp;% der von Menschen gebilligten Seiten abgelehnt werden.</td></tr>
+      <tr><th>4. Dateien statt gekürzter Texte</th><td>Aufgeben, wenn Seiten weniger brauchbar werden oder KI-Verbrauch und Zeit nicht um mindestens 15&nbsp;% sinken.</td></tr>
+    </table>
+    <h3>Für später</h3>
+    <ul class="plain">
+      <li>KI als Prüfer: Es gibt zu wenige menschliche Urteile zum Vergleich.</li>
+      <li>Eingebaute Fehler: Die ersten beiden Prüfungen sehen sich das Ergebnis direkt an und sind einfacher.</li>
+      <li>Kürzere Rollentexte und Denkaufwand: Dafür braucht es zuerst einen stabilen Vergleichsstand.</li>
+    </ul>
+  </div>
+</dialog>
+</article>
+</main>
+<script>
+const root = document.documentElement;
+const langButtons = [...document.querySelectorAll("button[data-lang]")];
+function setLanguage(lang) {
+  root.lang = lang;
+  document.title = document.querySelector(`article[lang=${lang}] h1`).textContent;
+  for (const b of langButtons) b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+}
+for (const b of langButtons) b.addEventListener("click", () => {
+  setLanguage(b.dataset.lang);
+  history.replaceState(null, "", "#" + b.dataset.lang);
+});
+// A link ending in #de opens the German version.
+if (location.hash === "#de") setLanguage("de");
+
+// Same saved choice as the rest of NE·ONE. Storage can be unavailable, for example in a local file.
+try {
+  const saved = localStorage.getItem("neone-theme");
+  if (saved === "light" || saved === "dark") root.dataset.theme = saved;
+} catch {}
+document.getElementById("theme").addEventListener("click", () => {
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+  try { localStorage.setItem("neone-theme", root.dataset.theme); } catch {}
+});
+
+for (const b of document.querySelectorAll("[data-open]")) b.addEventListener("click", () => document.getElementById(b.dataset.open).showModal());
+for (const d of document.querySelectorAll("dialog")) d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+</script>
+<script>(function(){const s=()=>{const l=document.documentElement.lang==='de'?'de':'en';document.querySelectorAll('[data-neone-en]').forEach((el)=>{const v=l==='de'?el.getAttribute('data-neone-de'):el.getAttribute('data-neone-en');if(v!==null)el.textContent=v;});const p=document.getElementById('neone-download-pdf');if(p){const b=p.getAttribute('href').split('?')[0];p.setAttribute('href',l==='de'?b+'?lang=de':b);}};new MutationObserver(s).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});s();})();</script>
+</body>
+</html>

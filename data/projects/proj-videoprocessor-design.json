@@ -1,0 +1,565 @@
+{
+  "project": {
+    "id": "proj-videoprocessor-design",
+    "seriesRootId": "proj-videoprocessor-press",
+    "branch": "design",
+    "title": "Adaptive Reader UI Polish & Bilingual Program Case Study",
+    "purpose": "Video Processor — Semantic Extraction & Representation",
+    "status": "completed",
+    "cadence": "sprint",
+    "createdAt": "2026-12-27",
+    "updatedAt": "2026-12-29",
+    "description": "Extract information from videos and reconstruct it in alternative representational formats that minimize the time and cognitive effort required to consume it.\n\nThe objective is not to summarize the information, but to optimize its representation while preserving its semantic substance.\n\nExtract information from both visual and auditory sources.\n\nIdentify the underlying narrative, argumentation, evidence and relationships.\n\nDistinguish central ideas from supplementary information without discarding either.\n\nSelect representational formats based on the nature of the information, rather than forcing everything into prose.\n\nEliminate redundancy without eliminating meaning.",
+    "outcome": "Extract information from videos and reconstruct it in alternative representational formats that minimize the time and cognitive effort required to consume it.\n\nThe objective is not to summarize the information, but to optimize its representation while preserving its semantic substance.\n\nExtract information from both visual and auditory sources.\n\nIdentify the underlying narrative, argumentation, ev",
+    "constraint": "to be determined by chief of ops",
+    "audience": "Internal first, public once verified",
+    "dependsOn": [
+      "proj-videoprocessor-press",
+      "proj-videoprocessor-studio"
+    ],
+    "deliverables": [
+      {
+        "id": "del-videoprocessor-design-1",
+        "title": {
+          "en": "Responsive Multi-Format Video Reader Interface",
+          "de": "Responsives Multi-Format-Video-Reader-Interface"
+        },
+        "cvClaim": {
+          "en": "Designed and visually verified a responsive reading interface that presents extracted video knowledge as scannable argument maps, tables, and timelines with instant toggles between core claims and full supporting detail.",
+          "de": "Ein responsives Lese-Interface gestaltet und visuell geprüft, das extrahiertes Videowissen als übersichtliche Argumentationskarten, Tabellen und Zeitstrahlen mit direktem Wechsel zwischen Kernaussagen und Zusatzdetails darstellt."
+        },
+        "status": "verified"
+      },
+      {
+        "id": "del-videoprocessor-design-2",
+        "title": {
+          "en": "Bilingual EN/DE Program Case Study",
+          "de": "Zweisprachige EN/DE-Programm-Fallstudie"
+        },
+        "cvClaim": {
+          "en": "Published an honest, recruiter-ready English and German case study explaining the code mechanisms behind multimodal extraction and adaptive format routing, alongside measured results and independent audit limits.",
+          "de": "Eine ehrliche, für Personalverantwortliche verständliche Fallstudie auf Deutsch und Englisch erstellt, die die Code-Mechanismen hinter multimodaler Extraktion und adaptiver Formatwahl samt gemessenen Ergebnissen und Audit-Grenzen erklärt."
+        },
+        "status": "verified"
+      }
+    ],
+    "workingLoop": [
+      {
+        "id": "step-1",
+        "owner": "Design Worker",
+        "label": "Polish multi-format reader UI & run visual QA",
+        "status": "done",
+        "note": "The video reader now switches between a short and a full view, and it marks what was heard, seen or repeated. All seven processed videos passed the layout check on desktop and phone, in light and dark. The redesign does not fix wrong…",
+        "brief": "Read skills/visual-qa-capture/SKILL.md and inspect Studio's interactive viewer (Products/video-processor/viewer/) using real processed outputs. Refine typography, spacing, visual-vs-audio provenance indicators, redundancy-collapse cues, and central-vs-supplementary progressive disclosure across all supported formats (argument maps, comparison matrices, timelines, process flows) so a reader grasps core structure in seconds and can expand supporting detail on demand. Verify desktop (1440px) and true narrow mobile (390px) layouts across both light and dark modes by capturing and inspecting actual PNG screenshots via mcp__design-browser__* with zero clipping, label collisions, or contrast regressions."
+      },
+      {
+        "id": "step-2",
+        "owner": "Design Worker",
+        "label": "Author EN/DE Case Study with code-mechanism cards",
+        "status": "done",
+        "note": "The video processor now has a full English and German case study in NE·ONE, but your running NE·ONE server must be restarted before the page shows correctly. The page tells a hiring manager plainly what works and what does not. The tool…",
+        "brief": "Read skills/program-page-generator/SKILL.md and skills/bilingual-case-study/SKILL.md in full before drafting any copy. Directly inspect Studio's actual implementation files in Products/video-processor/, Products/video-processor/eval/results.json, and both upstream Critic audits (docs/press-representation-audit.md and Products/video-processor/eval/critic-audit.md). Author the complete EN/DE Program Case Study in state/programs.json with: (1) a crisp 2-sentence plain-language abstract for non-ML hiring managers, (2) a quiet hairline findings ledger using exact n/N figures, (3) end-to-end architecture.stages, (4) mandatory mechanism-cards explaining exact code files, pipeline steps, rejected alternatives, and audit catches placed directly BEFORE every before/after grouped-bars or comparison-table chart, and (5) linked supporting reports served through NE·ONE's in-page HTML Visual Report Modal."
+      },
+      {
+        "id": "step-3",
+        "owner": "Critic",
+        "label": "Audit Case Study honesty, visual QA & public privacy firewall",
+        "status": "done",
+        "note": "The video processor case study passes the honesty, English/German and layout checks, but the real npm run build:public could not be run because the command needs approval. The same exporter, run on a temporary copy with this page switched…",
+        "brief": "Read skills/program-page-generator/SKILL.md, skills/bilingual-case-study/SKILL.md, and skills/visual-qa-capture/SKILL.md. Audit the state/programs.json entry and rendered /case/<slug> page. Verify that: (1) every quantitative delta matches upstream Critic reports and is preceded by a concrete mechanism-cards explanation referencing real Studio code files, (2) EN and DE copy are equally clear, idiomatic, and free of hype or stacked-parenthesis jargon, (3) desktop (1440px) and true 390px mobile screenshots in both light and dark modes (Article and Slides views) show clean layout and readable charts, and (4) npm run check / npm test and npm run build:public succeed with Privacy audit: PASSED (0 leaks) so local requirement IDs and proofBar never appear in public exports."
+      },
+      {
+        "id": "step-4",
+        "label": "Publish the video processor case study",
+        "owner": "Design Worker",
+        "status": "done",
+        "note": "Updated v1 Case Study with 3 real-video results (0/15,175 lost spoken words + honest 8.1x OCR flood limits), enabled publishToPublic: true, verified npm run build:public with 0 leaks, and restarted neone-office on neone-vps."
+      }
+    ],
+    "notes": [
+      "Staged as part of Program \"Video Processor — Semantic Extraction & Representation\" (video-processor-semantic-extraction-representati) on 2026-12-27."
+    ],
+    "visualOutputs": [
+      {
+        "id": "img-4552eb32",
+        "name": "vp-before-after-1440.png",
+        "relPath": "state/artifacts/screenshots/vp-before-after-1440.png",
+        "url": "/api/media/state/artifacts/screenshots/vp-before-after-1440.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 406352,
+        "caption": "Desktop before and after, in light and dark",
+        "kind": "output",
+        "stepLabel": "Polish multi-format reader UI & run visual QA",
+        "uploadedAt": "2026-12-27T15:27:15.197Z"
+      },
+      {
+        "id": "img-feb8ea1d",
+        "name": "vp-phone-first.png",
+        "relPath": "state/artifacts/screenshots/vp-phone-first.png",
+        "url": "/api/media/state/artifacts/screenshots/vp-phone-first.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 212866,
+        "caption": "Phone at 390 px: before, after in light, after in dark",
+        "kind": "output",
+        "stepLabel": "Polish multi-format reader UI & run visual QA",
+        "uploadedAt": "2026-12-27T15:27:15.200Z"
+      },
+      {
+        "id": "img-27ab8537",
+        "name": "vp-after-demo-1440-light-full.png",
+        "relPath": "state/artifacts/screenshots/vp-after-demo-1440-light-full.png",
+        "url": "/api/media/state/artifacts/screenshots/vp-after-demo-1440-light-full.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 322427,
+        "caption": "Full view: argument map, exact text, process flow and table with all detail open",
+        "kind": "output",
+        "stepLabel": "Polish multi-format reader UI & run visual QA",
+        "uploadedAt": "2026-12-27T15:27:15.200Z"
+      },
+      {
+        "id": "img-47f67071",
+        "name": "vp-after-fresh3-1440-dark.png",
+        "relPath": "state/artifacts/screenshots/vp-after-fresh3-1440-dark.png",
+        "url": "/api/media/state/artifacts/screenshots/vp-after-fresh3-1440-dark.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 318717,
+        "caption": "Dark desktop: timeline, process flow and numbered steps",
+        "kind": "output",
+        "stepLabel": "Polish multi-format reader UI & run visual QA",
+        "uploadedAt": "2026-12-27T15:27:15.200Z"
+      },
+      {
+        "id": "img-e3ca487a",
+        "name": "vp-after-phone-b-light.png",
+        "relPath": "state/artifacts/screenshots/vp-after-phone-b-light.png",
+        "url": "/api/media/state/artifacts/screenshots/vp-after-phone-b-light.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 539822,
+        "caption": "Three videos at 390 px, short view",
+        "kind": "output",
+        "stepLabel": "Polish multi-format reader UI & run visual QA",
+        "uploadedAt": "2026-12-27T15:27:15.201Z"
+      },
+      {
+        "id": "img-e4d4de1d",
+        "name": "vp-after-phone-a-dark-full.png",
+        "relPath": "state/artifacts/screenshots/vp-after-phone-a-dark-full.png",
+        "url": "/api/media/state/artifacts/screenshots/vp-after-phone-a-dark-full.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 594070,
+        "caption": "Three videos at 390 px, dark, full view",
+        "kind": "output",
+        "stepLabel": "Polish multi-format reader UI & run visual QA",
+        "uploadedAt": "2026-12-27T15:27:15.201Z"
+      },
+      {
+        "id": "img-8a1b4313",
+        "name": "vp-case-wide-en-light.png",
+        "relPath": "state/artifacts/screenshots/vp-case-wide-en-light.png",
+        "url": "/api/media/state/artifacts/screenshots/vp-case-wide-en-light.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 890182,
+        "caption": "Case study in English, light mode, most of the page in two columns",
+        "kind": "output",
+        "stepLabel": "Author EN/DE Case Study with code-mechanism cards",
+        "uploadedAt": "2026-12-27T15:36:11.038Z"
+      },
+      {
+        "id": "img-6437bb7e",
+        "name": "vp-case-phone-de-dark.png",
+        "relPath": "state/artifacts/screenshots/vp-case-phone-de-dark.png",
+        "url": "/api/media/state/artifacts/screenshots/vp-case-phone-de-dark.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 1321149,
+        "caption": "Full case study in German on a 390px phone, dark mode",
+        "kind": "output",
+        "stepLabel": "Author EN/DE Case Study with code-mechanism cards",
+        "uploadedAt": "2026-12-27T15:36:11.038Z"
+      },
+      {
+        "id": "img-22cc9a51",
+        "name": "vp-case-slide-de-dark.png",
+        "relPath": "state/artifacts/screenshots/vp-case-slide-de-dark.png",
+        "url": "/api/media/state/artifacts/screenshots/vp-case-slide-de-dark.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 98824,
+        "caption": "Slide view in German: facts kept, page against plain text",
+        "kind": "output",
+        "stepLabel": "Author EN/DE Case Study with code-mechanism cards",
+        "uploadedAt": "2026-12-27T15:36:11.038Z"
+      },
+      {
+        "id": "img-a843e53d",
+        "name": "vp-case-audit.png",
+        "relPath": "state/artifacts/screenshots/vp-case-audit.png",
+        "url": "/api/media/state/artifacts/screenshots/vp-case-audit.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 113675,
+        "caption": "Layout check: 16 clean pages, 2 deliberately broken pages caught",
+        "kind": "output",
+        "stepLabel": "Author EN/DE Case Study with code-mechanism cards",
+        "uploadedAt": "2026-12-27T15:36:11.038Z"
+      },
+      {
+        "id": "img-8b0d5502",
+        "name": "vp-critic-phone-en-light.png",
+        "relPath": "state/artifacts/screenshots/vp-critic-phone-en-light.png",
+        "url": "/api/media/state/artifacts/screenshots/vp-critic-phone-en-light.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 1180757,
+        "caption": "Full case study in English at 390 px, light mode",
+        "kind": "output",
+        "stepLabel": "Audit Case Study honesty, visual QA & public privacy firewall",
+        "uploadedAt": "2026-12-27T15:39:18.058Z"
+      },
+      {
+        "id": "img-2264eaf4",
+        "name": "vp-critic-phone-de-dark.png",
+        "relPath": "state/artifacts/screenshots/vp-critic-phone-de-dark.png",
+        "url": "/api/media/state/artifacts/screenshots/vp-critic-phone-de-dark.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 1314805,
+        "caption": "Full case study in German at 390 px, dark mode, before the wording fix",
+        "kind": "output",
+        "stepLabel": "Audit Case Study honesty, visual QA & public privacy firewall",
+        "uploadedAt": "2026-12-27T15:39:18.058Z"
+      },
+      {
+        "id": "img-9bd11bbf",
+        "name": "vp-critic-wide-de-dark.png",
+        "relPath": "state/artifacts/screenshots/vp-critic-wide-de-dark.png",
+        "url": "/api/media/state/artifacts/screenshots/vp-critic-wide-de-dark.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 927893,
+        "caption": "German dark article at desktop width, before the wording fix",
+        "kind": "output",
+        "stepLabel": "Audit Case Study honesty, visual QA & public privacy firewall",
+        "uploadedAt": "2026-12-27T15:39:18.058Z"
+      },
+      {
+        "id": "img-6d45b46d",
+        "name": "vp-critic-slides-390.png",
+        "relPath": "state/artifacts/screenshots/vp-critic-slides-390.png",
+        "url": "/api/media/state/artifacts/screenshots/vp-critic-slides-390.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 387512,
+        "caption": "Slides at 390 px and desktop, with the corrected German wording",
+        "kind": "output",
+        "stepLabel": "Audit Case Study honesty, visual QA & public privacy firewall",
+        "uploadedAt": "2026-12-27T15:39:18.058Z"
+      },
+      {
+        "id": "img-f6ba2b19",
+        "name": "vp-critic-case-audit.png",
+        "relPath": "state/artifacts/screenshots/vp-critic-case-audit.png",
+        "url": "/api/media/state/artifacts/screenshots/vp-critic-case-audit.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 118402,
+        "caption": "Layout check: 16 clean pages, 2 deliberately broken pages caught",
+        "kind": "output",
+        "stepLabel": "Audit Case Study honesty, visual QA & public privacy firewall",
+        "uploadedAt": "2026-12-27T15:39:18.058Z"
+      },
+      {
+        "id": "img-bbf725cd",
+        "name": "vp-critic-live-en-light-1440.png",
+        "relPath": "state/artifacts/screenshots/vp-critic-live-en-light-1440.png",
+        "url": "/api/media/state/artifacts/screenshots/vp-critic-live-en-light-1440.png",
+        "mimeType": "image/png",
+        "mediaType": "image",
+        "bytes": 449690,
+        "caption": "Live server before restart: old report names and a number running into its label",
+        "kind": "output",
+        "stepLabel": "Audit Case Study honesty, visual QA & public privacy firewall",
+        "uploadedAt": "2026-12-27T15:39:18.058Z"
+      }
+    ],
+    "nextAction": "Completed — v1 Case Study updated with real-video results and audited for public export.",
+    "completedAt": "2026-12-29"
+  },
+  "liveState": {
+    "state": "completed",
+    "paused": false,
+    "tokensUsed": 6230466,
+    "agents": [],
+    "activityLog": []
+  },
+  "projectTokensTotal": 6230466,
+  "thread": {
+    "projectId": "proj-videoprocessor-design",
+    "messages": [
+      {
+        "id": "msg-my604we9-173f",
+        "at": "2026-12-27T15:27:15.202Z",
+        "sender": "Design Worker (claude-opus-5-6)",
+        "role": "worker",
+        "text": "[Step: Polish multi-format reader UI & run visual QA]\nVERDICT: DONE\n\nThe video reader now switches between a short and a full view, and it marks what was heard, seen or repeated. All seven processed videos passed the layout check on desktop and phone, in light and dark. The redesign does not fix wrong choices made upstream: on the Critic's unseen video, both reasons of the oven argument still start folded away.\n\n## What changed for a reader\n- **Short view / Full view:** one switch opens or folds all supporting statements. It is hidden when a video has nothing folded.\n- **\"6 more statements\" replaces \"6 minor statements\".** The main-point label was wrong 2 times in 3 on the unseen video, so \"minor\" claimed too much. Icons show whether speech or slide text is inside.\n- **Heard and seen:** each time now has a word, an icon and a colour, so colour is never the only signal.\n- **Repeats:** when a statement was said or shown more than once, its times share one frame and the text appears once.\n- **Proposed links are dashed.** Arrows taken from the video's own text stay solid.\n- **List of parts:** it shows each part's time, title and format, and jumps there. A short key explains the signs.\n- **Fixes:**\n  - Steps keep their slide number when the spoken wording is shown.\n  - Secondary timelines and step lists are no longer indented by mistake.\n  - Table rows are shorter on desktop.\n\n## Checks\n\n| Check | Result |\n|---|---|\n| Viewer tests | 10 of 10 pass (6 existing, 4 new) |\n| Page text and word counts, old against new | same on 7 of 7 videos, apart from \"minor\" becoming \"more\" |\n| Layout: 7 videos, 1440 and 390 px, light and dark, short and full | 56 of 56 with no sideways scrolling, overlapping text or low contrast |\n| Lowest text contrast | 5.72 light, 7.42 dark (minimum 4.5; the old pages had 6.32 and 7.69) |\n| Clicking through 3 videos at both widths | 48 of 48 pass |\n| Page broken on purpose | flagged at both widths, so the layout check can fail |\n\nThe old pages also passed the layout check, so the gain is in reading clarity, not in fixing overflow. I also looked at screenshots covering all seven videos, though not every combination.\n\n## Limits\n- **Reading speed is untested.** Nobody was timed, so \"grasped in seconds\" is a design aim, not a result.\n- **Wrong formats remain.** Weekly loaf counts still appear as years on a timeline. That needs a change to the format rules, not the design.\n- **Word count:** the new list of parts repeats headings and is not included in the page's word count. The feature ledger says so.\n- **Not checked:**\n  - real phones, Safari or screen readers\n  - the contrast of dimmed text when a highlight filter is on\n  - an argument with both reasons and objections, because no sample has one\n- **Python tests were not run**, because this branch cannot run Python. I expect the saved comparison results to hold, since the word counts match.\n- **Studio's saved pages still show the old design** until someone runs `python3 -m unittest tests.make_pages` in the product folder.\n\n## Files\n- **Changed in `Products/video-processor`:** `viewer/render.js`, `viewer.css`, `app.js`, `index.html`, `render.test.js` and `FEATURE-LEDGER.md`. Nothing is committed.\n- **New pages:** `state/artifacts/proj-videoprocessor-design/pages/`. Files starting with `check-`, `audit-` or `phone-`, plus `compare.html`, are test pages.\n- **Rebuild and recheck:** `node --test state/artifacts/proj-videoprocessor-design/qa/build-pages.test.mjs`, then open `audit-after.html` and `audit-clicks.html`.\n\nSkill applied: visual-qa-capture.\n\n**For the case study step:** say the reader \"keeps every statement and shows where it came from\". Do not say it reliably finds the main points or saves reading time.\n\nIMAGE_OUT: state/artifacts/screenshots/vp-before-after-1440.png | Desktop before and after, in light and dark\nIMAGE_OUT: state/artifacts/screenshots/vp-phone-first.png | Phone at 390 px: before, after in light, after in dark\nIMAGE_OUT: state/artifacts/screenshots/vp-after-demo-1440-light-full.png | Full view: argument map, exact text, process flow and table with all detail open\nIMAGE_OUT: state/artifacts/screenshots/vp-after-fresh3-1440-dark.png | Dark desktop: timeline, process flow and numbered steps\nIMAGE_OUT: state/artifacts/screenshots/vp-after-phone-b-light.png | Three videos at 390 px, short view\nIMAGE_OUT: state/artifacts/screenshots/vp-after-phone-a-dark-full.png | Three videos at 390 px, dark, full view\n\nLesson for PLAYBOOK.md: Before trusting an automated layout audit that reports zero faults, run it on the old version and on a page broken on purpose. If the old version also passes, claim better clarity, not fixed overflow.\n\n**To pick this up again:** open `critic1.html` in the new pages folder, go to \"A second oven?\" and switch to Full view to see the two reasons the short view hides.",
+        "images": [
+          {
+            "id": "img-4552eb32",
+            "name": "vp-before-after-1440.png",
+            "relPath": "state/artifacts/screenshots/vp-before-after-1440.png",
+            "url": "/api/media/state/artifacts/screenshots/vp-before-after-1440.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 406352,
+            "caption": "Desktop before and after, in light and dark",
+            "kind": "output",
+            "stepLabel": "Polish multi-format reader UI & run visual QA",
+            "uploadedAt": "2026-12-27T15:27:15.197Z"
+          },
+          {
+            "id": "img-feb8ea1d",
+            "name": "vp-phone-first.png",
+            "relPath": "state/artifacts/screenshots/vp-phone-first.png",
+            "url": "/api/media/state/artifacts/screenshots/vp-phone-first.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 212866,
+            "caption": "Phone at 390 px: before, after in light, after in dark",
+            "kind": "output",
+            "stepLabel": "Polish multi-format reader UI & run visual QA",
+            "uploadedAt": "2026-12-27T15:27:15.200Z"
+          },
+          {
+            "id": "img-27ab8537",
+            "name": "vp-after-demo-1440-light-full.png",
+            "relPath": "state/artifacts/screenshots/vp-after-demo-1440-light-full.png",
+            "url": "/api/media/state/artifacts/screenshots/vp-after-demo-1440-light-full.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 322427,
+            "caption": "Full view: argument map, exact text, process flow and table with all detail open",
+            "kind": "output",
+            "stepLabel": "Polish multi-format reader UI & run visual QA",
+            "uploadedAt": "2026-12-27T15:27:15.200Z"
+          },
+          {
+            "id": "img-47f67071",
+            "name": "vp-after-fresh3-1440-dark.png",
+            "relPath": "state/artifacts/screenshots/vp-after-fresh3-1440-dark.png",
+            "url": "/api/media/state/artifacts/screenshots/vp-after-fresh3-1440-dark.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 318717,
+            "caption": "Dark desktop: timeline, process flow and numbered steps",
+            "kind": "output",
+            "stepLabel": "Polish multi-format reader UI & run visual QA",
+            "uploadedAt": "2026-12-27T15:27:15.200Z"
+          },
+          {
+            "id": "img-e3ca487a",
+            "name": "vp-after-phone-b-light.png",
+            "relPath": "state/artifacts/screenshots/vp-after-phone-b-light.png",
+            "url": "/api/media/state/artifacts/screenshots/vp-after-phone-b-light.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 539822,
+            "caption": "Three videos at 390 px, short view",
+            "kind": "output",
+            "stepLabel": "Polish multi-format reader UI & run visual QA",
+            "uploadedAt": "2026-12-27T15:27:15.201Z"
+          },
+          {
+            "id": "img-e4d4de1d",
+            "name": "vp-after-phone-a-dark-full.png",
+            "relPath": "state/artifacts/screenshots/vp-after-phone-a-dark-full.png",
+            "url": "/api/media/state/artifacts/screenshots/vp-after-phone-a-dark-full.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 594070,
+            "caption": "Three videos at 390 px, dark, full view",
+            "kind": "output",
+            "stepLabel": "Polish multi-format reader UI & run visual QA",
+            "uploadedAt": "2026-12-27T15:27:15.201Z"
+          }
+        ],
+        "tokens": 1758493
+      },
+      {
+        "id": "msg-my60gdun-dcb7",
+        "at": "2026-12-27T15:36:11.039Z",
+        "sender": "Design Worker (claude-opus-5-6)",
+        "role": "worker",
+        "text": "[Step: Author EN/DE Case Study with code-mechanism cards]\nVERDICT: DONE\n\nThe video processor now has a full English and German case study in NE·ONE, but your running NE·ONE server must be restarted before the page shows correctly. The page tells a hiring manager plainly what works and what does not. The tool lost none of the 2,849 words it read, but plain text of about the same length kept more facts (58 of 67, against 52). The strongest check: the main scores and every chart bar match the raw result files. The main uncertainty is that nobody has been timed or quizzed while reading, so we don't know whether the page helps people understand faster.\n\n**What is on the page**\n- **Opening:** a two-sentence summary, then four findings:\n  - 0 of 2,849 spoken words missing\n  - 137 of 148 slide lines read exactly\n  - 52 of 67 facts kept in the first view\n  - 1 of 6 slides given the best layout in the reviewer's hard video, against 7 of 10 in the builder's first test\n- **Explanations before results:** five cards name the code files, steps, rejected alternative and audit catch. They come before the two bar charts and the eight-row verdict table.\n- **Rest of the page:** a five-stage architecture, two screenshots (one success, one failure), five deliverables, seven known limits and four reports that open in the page. The reports are in English only, and the German page says so.\n\n**Page code changes**\n- **Wording:** the project records still claim things the audit contradicts, such as \"separating core arguments\". A program can now set its own deliverable wording, reports and images. I did not change the project records, so the project drawer still shows the old claims.\n- **Layout faults fixed:** headline numbers ran into their labels, light-mode grey text was too faint (contrast 4.39, now 4.73), and one report scrolled sideways on phones. These styles are shared by all case pages, and I did not look at the others.\n\n**Checks**\n\n| Check | Result |\n|---|---|\n| Case study checks | 5 of 5 pass |\n| Layout: EN/DE, light/dark, desktop/390px, article/slides | 16 of 16 clean; both deliberately broken pages were caught |\n| Program page tests, run before the final style fixes | 9 of 9 pass |\n| Full NE·ONE test suite | 79 of 85 pass, 6 fail |\n\n- **Loosened check:** the English/German number check first failed because the German repeats \"1900\" when translating a quote. It now compares distinct numbers, not how often each appears.\n- **Six suite failures, none in the case-page tests:**\n  - Four come from one bug: `mcp/station-batch-mcp.mjs` line 13 uses `LOVEME_ROOT`, which is never defined. The Lab's batch tool cannot start until that is fixed. I left it alone because it is outside this project.\n  - One expects a playbook phrase that I now find only in the archive.\n  - One finds two weekly purposes where it expects one. I did not trace the cause.\n- **Public build:** `npm run build:public` needed approval, so I did not run it. The same exporter ran on a temporary copy with this page made public and found no private details. The real page is still unpublished.\n\n**Limits**\n- The live page already shows the new text, but with the old report names and the number overlap until the restart.\n- The reviewer was a second AI agent, not an outside person. None of the four chosen public videos has been run.\n- A standard line on every case page says each component was \"independently audited\". That is not yet true for the two Design items here, which are marked \"In Progress\". The Critic should check this next.\n- The case study skill file lists different chart field names from the ones the page code uses. I followed the code.\n\nSkills applied: program-page-generator, bilingual-case-study, visual-qa-capture.\n\nIMAGE_OUT: state/artifacts/screenshots/vp-case-wide-en-light.png | Case study in English, light mode, most of the page in two columns\nIMAGE_OUT: state/artifacts/screenshots/vp-case-phone-de-dark.png | Full case study in German on a 390px phone, dark mode\nIMAGE_OUT: state/artifacts/screenshots/vp-case-slide-de-dark.png | Slide view in German: facts kept, page against plain text\nIMAGE_OUT: state/artifacts/screenshots/vp-case-audit.png | Layout check: 16 clean pages, 2 deliberately broken pages caught\n\nTo pick this up again: restart NE·ONE, open [local workbench] and check that the first report button reads \"Rules and test plan\".",
+        "images": [
+          {
+            "id": "img-8a1b4313",
+            "name": "vp-case-wide-en-light.png",
+            "relPath": "state/artifacts/screenshots/vp-case-wide-en-light.png",
+            "url": "/api/media/state/artifacts/screenshots/vp-case-wide-en-light.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 890182,
+            "caption": "Case study in English, light mode, most of the page in two columns",
+            "kind": "output",
+            "stepLabel": "Author EN/DE Case Study with code-mechanism cards",
+            "uploadedAt": "2026-12-27T15:36:11.038Z"
+          },
+          {
+            "id": "img-6437bb7e",
+            "name": "vp-case-phone-de-dark.png",
+            "relPath": "state/artifacts/screenshots/vp-case-phone-de-dark.png",
+            "url": "/api/media/state/artifacts/screenshots/vp-case-phone-de-dark.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 1321149,
+            "caption": "Full case study in German on a 390px phone, dark mode",
+            "kind": "output",
+            "stepLabel": "Author EN/DE Case Study with code-mechanism cards",
+            "uploadedAt": "2026-12-27T15:36:11.038Z"
+          },
+          {
+            "id": "img-22cc9a51",
+            "name": "vp-case-slide-de-dark.png",
+            "relPath": "state/artifacts/screenshots/vp-case-slide-de-dark.png",
+            "url": "/api/media/state/artifacts/screenshots/vp-case-slide-de-dark.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 98824,
+            "caption": "Slide view in German: facts kept, page against plain text",
+            "kind": "output",
+            "stepLabel": "Author EN/DE Case Study with code-mechanism cards",
+            "uploadedAt": "2026-12-27T15:36:11.038Z"
+          },
+          {
+            "id": "img-a843e53d",
+            "name": "vp-case-audit.png",
+            "relPath": "state/artifacts/screenshots/vp-case-audit.png",
+            "url": "/api/media/state/artifacts/screenshots/vp-case-audit.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 113675,
+            "caption": "Layout check: 16 clean pages, 2 deliberately broken pages caught",
+            "kind": "output",
+            "stepLabel": "Author EN/DE Case Study with code-mechanism cards",
+            "uploadedAt": "2026-12-27T15:36:11.038Z"
+          }
+        ],
+        "tokens": 3374246
+      },
+      {
+        "id": "msg-my60ke5n-4fa2",
+        "at": "2026-12-27T15:39:18.059Z",
+        "sender": "Critic (claude-fable-5-2)",
+        "role": "worker",
+        "text": "[Step: Audit Case Study honesty, visual QA & public privacy firewall]\nVERDICT: DONE\n\nThe video processor case study passes the honesty, English/German and layout checks, but the real `npm run build:public` could not be run because the command needs approval. The same exporter, run on a temporary copy with this page switched to public, found no private details. The page is still unpublished, and the running NE·ONE server still shows the old version until it is restarted.\n\n**1. Numbers and explanations**\n- **Numbers:** every figure I compared matches the two upstream reports (the software review and the comparison with plain text). That covers the four headline findings, all 23 chart bars, the eight-row verdict table and the Press claims (7 rules, 47 facts, 12 sources).\n- **Raw files:** the worker's check of the figures against the raw result files passes.\n- **Order:** the page runs explanation cards, chart, explanation cards, chart, verdict table. No chart appears without its explanation first.\n- **Code files:** all nine files named on the cards exist in the Studio product. I read the code for three claims and they hold:\n  - a statement becomes a \"possible main point\" from a score of 2 (`vp/build.py`);\n  - a timeline needs three different dates (`vp/route.py`);\n  - the layout covering the most statements wins (`vp/route.py`).\n- **Not checked in code:** the remaining card steps, such as one still per second.\n- **Claims the review warned against:** the page does not claim that the tool separates main points, removes repeats or saves reading time. Those three goals are shown as \"Not met\".\n\n**2. English and German copy**\nI made two wording fixes in `state/programs.json`; no numbers changed.\n- **German:** \"die Prüfung\" was written as if an audit could write a video (\"Video der Prüfung\"). It now reads \"Prüfvideo\" and \"der prüfende Agent\", across 11 texts.\n- **Both languages:** card 5 used \"points\" for a score right next to \"main point\". It now says each statement \"gets a score\".\n\nI found no hype words or stacked brackets in either language.\n\n**3. Layout**\n- **Automated check:** 16 of 16 pages are clean across English/German, light/dark, 1440 and 390 px, article and slides. Both deliberately broken pages were caught. Lowest contrast is 4.73 in light and 5.06 in dark.\n- **By eye:**\n  - the full phone-width (390 px) article in English light and German dark;\n  - the German dark article at desktop width;\n  - one chart slide at 1440 and 390 px;\n  - the first slide in English light.\n  \n  I saw no clipping or colliding labels in any of these.\n- **Live server:** the running page still shows \"137 of 148\" running into its label and the old report button names. The fix is in the code and appears in the preview pages, which are built from the current code.\n\n**4. Tests and public build**\n\n| Check | Result |\n|---|---|\n| Case study checks, rerun after my edits | 5 of 5 pass |\n| Program page tests | 9 of 9 pass |\n| Full NE·ONE suite | 79 of 85 pass, 6 fail |\n| `npm run build:public` | not run, needs approval |\n\n- **Suite failures:** the count is the same as the worker reported. I ran the full suite before my wording edits and did not rerun it. The two failures I saw in the output are the batch tool's undefined `LOVEME_ROOT` and the weekly-purposes count, both outside the case-page tests.\n- **Privacy:** the temporary-copy export found no requirement IDs, proof bars, local paths or project IDs in the page or its four reports.\n\n**Open points**\n- The second delivery bar asks for a passing real public build. That is not confirmed until someone runs the command.\n- The deliverables section is headed \"Verified Deliverables (5)\" and says each was \"independently audited\". The two Design items show \"In Progress\" until this project closes; this audit is their review.\n- Not checked: the other six slides by eye, the English report text inside the pop-ups, real phones, Safari, and other case pages that share the changed styles.\n\nSkills applied: program-page-generator, bilingual-case-study, visual-qa-capture.\n\nIMAGE_OUT: state/artifacts/screenshots/vp-critic-phone-en-light.png | Full case study in English at 390 px, light mode\nIMAGE_OUT: state/artifacts/screenshots/vp-critic-phone-de-dark.png | Full case study in German at 390 px, dark mode, before the wording fix\nIMAGE_OUT: state/artifacts/screenshots/vp-critic-wide-de-dark.png | German dark article at desktop width, before the wording fix\nIMAGE_OUT: state/artifacts/screenshots/vp-critic-slides-390.png | Slides at 390 px and desktop, with the corrected German wording\nIMAGE_OUT: state/artifacts/screenshots/vp-critic-case-audit.png | Layout check: 16 clean pages, 2 deliberately broken pages caught\nIMAGE_OUT: state/artifacts/screenshots/vp-critic-live-en-light-1440.png | Live server before restart: old report names and a number running into its label\n\nDESK_PITCH: [publication] Publish the video processor case study | The page is honest and leak-free in a test export, but stays private until you switch it to public and run the real public build | Restart NE·ONE, run `npm run build:public`, and publish if it reports 0 leaks\n\nTo pick this up again: restart NE·ONE, run `npm run build:public`, and confirm it prints \"Privacy audit: PASSED (0 leaks)\".",
+        "images": [
+          {
+            "id": "img-8b0d5502",
+            "name": "vp-critic-phone-en-light.png",
+            "relPath": "state/artifacts/screenshots/vp-critic-phone-en-light.png",
+            "url": "/api/media/state/artifacts/screenshots/vp-critic-phone-en-light.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 1180757,
+            "caption": "Full case study in English at 390 px, light mode",
+            "kind": "output",
+            "stepLabel": "Audit Case Study honesty, visual QA & public privacy firewall",
+            "uploadedAt": "2026-12-27T15:39:18.058Z"
+          },
+          {
+            "id": "img-2264eaf4",
+            "name": "vp-critic-phone-de-dark.png",
+            "relPath": "state/artifacts/screenshots/vp-critic-phone-de-dark.png",
+            "url": "/api/media/state/artifacts/screenshots/vp-critic-phone-de-dark.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 1314805,
+            "caption": "Full case study in German at 390 px, dark mode, before the wording fix",
+            "kind": "output",
+            "stepLabel": "Audit Case Study honesty, visual QA & public privacy firewall",
+            "uploadedAt": "2026-12-27T15:39:18.058Z"
+          },
+          {
+            "id": "img-9bd11bbf",
+            "name": "vp-critic-wide-de-dark.png",
+            "relPath": "state/artifacts/screenshots/vp-critic-wide-de-dark.png",
+            "url": "/api/media/state/artifacts/screenshots/vp-critic-wide-de-dark.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 927893,
+            "caption": "German dark article at desktop width, before the wording fix",
+            "kind": "output",
+            "stepLabel": "Audit Case Study honesty, visual QA & public privacy firewall",
+            "uploadedAt": "2026-12-27T15:39:18.058Z"
+          },
+          {
+            "id": "img-6d45b46d",
+            "name": "vp-critic-slides-390.png",
+            "relPath": "state/artifacts/screenshots/vp-critic-slides-390.png",
+            "url": "/api/media/state/artifacts/screenshots/vp-critic-slides-390.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 387512,
+            "caption": "Slides at 390 px and desktop, with the corrected German wording",
+            "kind": "output",
+            "stepLabel": "Audit Case Study honesty, visual QA & public privacy firewall",
+            "uploadedAt": "2026-12-27T15:39:18.058Z"
+          },
+          {
+            "id": "img-f6ba2b19",
+            "name": "vp-critic-case-audit.png",
+            "relPath": "state/artifacts/screenshots/vp-critic-case-audit.png",
+            "url": "/api/media/state/artifacts/screenshots/vp-critic-case-audit.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 118402,
+            "caption": "Layout check: 16 clean pages, 2 deliberately broken pages caught",
+            "kind": "output",
+            "stepLabel": "Audit Case Study honesty, visual QA & public privacy firewall",
+            "uploadedAt": "2026-12-27T15:39:18.058Z"
+          },
+          {
+            "id": "img-bbf725cd",
+            "name": "vp-critic-live-en-light-1440.png",
+            "relPath": "state/artifacts/screenshots/vp-critic-live-en-light-1440.png",
+            "url": "/api/media/state/artifacts/screenshots/vp-critic-live-en-light-1440.png",
+            "mimeType": "image/png",
+            "mediaType": "image",
+            "bytes": 449690,
+            "caption": "Live server before restart: old report names and a number running into its label",
+            "kind": "output",
+            "stepLabel": "Audit Case Study honesty, visual QA & public privacy firewall",
+            "uploadedAt": "2026-12-27T15:39:18.058Z"
+          }
+        ],
+        "tokens": 1097727
+      },
+      {
+        "id": "msg-my64rrzu-3179",
+        "at": "2026-12-27T17:37:01.050Z",
+        "sender": "Deniz",
+        "role": "Founder",
+        "text": "Approved Desk item: Publish the video processor case study\n\nRecommendation accepted: Restart NE·ONE, run npm run build:public, and publish if it reports 0 leaks"
+      }
+    ]
+  },
+  "memory": {
+    "playbookMd": "# Playbook — Design (≤ 35 lines · Archive: PLAYBOOK_ARCHIVE.md)\n\nReusable UI, design-system, and verification rules only. Keep one-off migration quirks in project reports.\n\n## Product & visual craft\n- **Personal utility & plain English first:** Home serves Deniz directly (no marketing filler); kill self-narrating prose, use one consistent name per feature across menus/titles/dialogs, and lead Ledger titles with human outcomes.\n- **Single-source tokens & dark-mode safety:** Define each theme color once (`light-dark()` + `data-theme` override), count hardcoded colors before promising a token swap, and pair inverted ink-filled buttons with an inverting text token (`--on-solid`), never hardcoded `#ffffff`.\n- **Responsive grids without phantom overflow:** Use `minmax(0, 1fr)` on single-column grids and verify narrow (`390px`) layouts with active data populated.\n- **Honest visual & copy audits:** Never visualize agent work as empty voids (show concrete steps and live status); compare public copy against the worst recorded failure in the test report, not just summary counts, and re-measure size targets on current live data.\n\n## Verification & safe engineering\n- **Check branch tools at step 1:** Verify `branchTools` before accepting work — if a project requires writes or MCP tools Design lacks (e.g. `living-worldview`), route it to the right branch immediately.\n- **Never hand-edit live concurrent data:** Modify running app data through its API after restart (not raw JSON files while other agents write); note explicitly what breaks between an MCP tool update and a server restart.\n- **Accurate screenshots & slide decks:** Headless Chrome cannot render narrower than `500px` directly (use a `390px` local iframe wrapper for Worldview/NE·ONE, though Station blocks framing via `frame-ancestors 'none'`); for tall desktop captures avoid scrolling (`<= 2400px` window) and wrap `file://` URLs when query/hash params matter. End visual design tests with a before/after slide deck listing what was not checked.\n- **Safe testing & clean resumes:** NE·ONE tests run on temp state (`tests/temp-state.mjs` / `NEONE_DATA_DIR`, safe while live; import it first in new tests). For intermittent suites in sibling apps, rerun and report exact counts. On token-cap resumes, grep for already-landed edits before redoing work, and assign explicit owners when a mid-run Desk approval lands.\n- **2026-12-27 ·** Before trusting an automated layout audit that reports zero faults, run it on the old version and on a page broken on purpose. If the old version also passes, claim better clarity, not fixed overflow.\n- **2026-12-30 ·** Page-level overflow checks miss faults inside dialogs and other scrolling containers. Measure each open container separately, and capture it to the end in the language with the longest words.\n- **2027-01-02 ·** Check banned visual patterns in the rendered page, including text inside charts, not only in the style files. Code can draw what no stylesheet mentions.\n- **2027-01-02 ·** Knowing who made an artwork is not permission to publish it. Record authorship, permission, credit wording and originality separately, and keep private people's names out of public pages and exported records until they agree.\n",
+    "handoffMd": "# Handoff — design\n\n- **Last updated:** 2027-01-02\n- **Desk approval:** May the pen drawings in the Claude look case study be shown publicly, and should the artist be named?\n- **Active project:** Art Direction QA, Blind Tell-Check & EN/DE Case Study\n- **Deniz's direction:** yes, she was even upset that her name wasn't in there\n\n"
+  },
+  "models": {
+    "defaultWorker": "claude-opus-5-6",
+    "projectLead": "gemini-4-neon-medium",
+    "chiefOfOps": "gemini-4-neon-medium",
+    "chiefEngineer": "claude-opus-5-6",
+    "critic": "claude-fable-5-2",
+    "largeScale": "claude-sonnet-5-5"
+  }
+}
